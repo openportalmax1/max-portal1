@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { configDefaults, defineConfig } from "vitest/config";
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
+import { nodeOnlySuites } from "./tests/unit/vitest.marketplace.config.ts";
 const migrations = await readD1Migrations("./apps/worker/d1/migrations");
 export default defineConfig({
   plugins: [
@@ -31,7 +32,7 @@ export default defineConfig({
     }),
   ],
   test: {
-    exclude: [...configDefaults.exclude, "tests/playwright/**"],
+    exclude: [...configDefaults.exclude, "tests/playwright/**", ...nodeOnlySuites],
     include: [
       "apps/worker/test/**/*.test.ts",
       "tests/**/*.spec.ts",

@@ -135,6 +135,9 @@ async function approve(event: Fact, who = reviewer) {
   return post(
     {
       ...fact(event.orderId, "approve-" + event.id, "approval", 0),
+      basis: event.basis,
+      currency: event.currency,
+      correlation: event.correlation,
       reference: event.id,
       proposal: await proposalDigest(event, "governor", rev),
       expires: Date.now() + 60000,
@@ -347,7 +350,7 @@ it("rejects expired and stale approvals, wrong evidence basis and revoked reader
   expect((await call(request(session))).status).toBe(401);
 });
 
-it("replays test checkout evidence through a separate outbox without inventing refund movements", async () => {
+it("reconciles a test checkout observation with a separately approved refund", async () => {
   const adapter = lab.OTHER_DB;
   await applyD1Migrations(adapter, lab.TEST_PAYMENT_MIGRATIONS);
   await applyD1Migrations(
@@ -497,6 +500,39 @@ it("replays test checkout evidence through a separate outbox without inventing r
   const order = (await view()).orders.find((o) => o.orderId === "adapter");
   expect(order?.issues).toContain("Provider refund discrepancy");
   expect(order?.totals).toMatchObject({ refunded: 0, remaining: 1200 });
+
+  const reserve: Fact = {
+    ...fact("adapter", "reserve", "reserve", 300),
+    basis: "test",
+    correlation: session.id,
+    reference: session.payment_intent.latest_charge.id,
+  };
+  await post(reserve);
+  const refund: Fact = {
+    ...reserve,
+    id: "adapter-refund",
+    source: "synthetic-refund-outcome:adapter",
+    kind: "refund",
+    reference: reserve.id,
+  };
+  await expect(post(refund)).rejects.toThrow();
+  await approve(refund);
+  const approved = await post(refund);
+  const reconciled = await pairedCheckpoint(DB, adapter);
+  expect(await post(refund)).toEqual(approved);
+  expect(await run()).toBe(receipt);
+  await verifyPair(DB, adapter, reconciled);
+  const current = await view();
+  const position = current.orders.find((o) => o.orderId === "adapter");
+  expect(position?.issues).not.toContain("Provider refund discrepancy");
+  expect(position?.totals).toMatchObject({
+    captured: 1200,
+    refunded: 300,
+    remaining: 900,
+    reserved: 0,
+    bank: null,
+  });
+  expect(current.events.filter(({ event }) => event.id === refund.id)).toHaveLength(1);
   expect(
     await adapter
       .prepare(

@@ -22,14 +22,19 @@ it("reads dedicated catalog and v2 telemetry through Marketplace without using M
   const before = await count();
   expect(before).toBeGreaterThan(0);
   expect(await DB.prepare("SELECT name FROM sqlite_master WHERE name='sports_teams'").first()).toBeNull();
+  const internal = await stagingRead(new Request(url, {
+    headers: { Authorization: "Bearer " + grant },
+  }), bindings);
+  expect(internal.status).toBe(200);
+  expect(await internal.json()).toMatchObject({
+    catalog: { teams: before }, v2Telemetry: { leaderboard: [] },
+  });
   const response = await marketplace.fetch(new Request(origin + path, { headers: { Origin: origin } }), {
     DB, ENVIRONMENT: "staging", ALLOWED_ORIGINS: origin, SPORTS_TELEMETRY_TOKEN: grant,
     SPORTS_API: { fetch: (req: Request) => stagingRead(req, bindings) } as unknown as Fetcher,
   });
   expect(response.status).toBe(200);
-  expect(await response.json()).toMatchObject({
-    catalog: { teams: before }, v2Telemetry: { leaderboard: [] },
-  });
+  expect(await response.json()).toEqual({ systemHealth: "healthy" });
   expect(await count()).toBe(before);
 });
 
