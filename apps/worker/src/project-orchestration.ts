@@ -123,6 +123,22 @@ export async function processProject(env: Env, projectId: string): Promise<void>
     await env.DB.prepare(`UPDATE orchestration_steps SET status='failed',failure_code='RETRIES_EXHAUSTED',updated_at=?,lease_owner=NULL,lease_expires_at=NULL
       WHERE project_id=? AND ((status='running' AND lease_expires_at<=?) OR (status='pending' AND next_attempt_at<=?)) AND attempts>=3
       AND EXISTS (SELECT 1 FROM orchestration_projects p WHERE p.id=project_id AND p.status='running' AND p.session_id IS ? AND ${liveSession})`).bind(timestamp, project.id, timestamp,timestamp,project.session_id).run();
+    // An expired lease after inputs were bound is an uncertain external dispatch.
+    // Never invoke the adapter a second time merely because its response was delayed.
+    const reclaimed = await env.DB.prepare(`UPDATE orchestration_steps AS s SET status='failed',failure_code='RECONCILIATION_REQUIRED',updated_at=?,lease_owner=NULL,lease_expires_at=NULL
+      WHERE s.project_id=? AND s.status='running' AND s.lease_expires_at<=?
+        AND EXISTS (SELECT 1 FROM orchestration_events e WHERE e.project_id=s.project_id AND e.step_id=s.id
+          AND e.event_type='inputs_bound' AND json_extract(e.details,'$.attempt')=s.attempts)
+        AND NOT EXISTS (SELECT 1 FROM orchestration_results r WHERE r.step_id=s.id)
+        AND EXISTS (SELECT 1 FROM orchestration_projects p WHERE p.id=s.project_id AND p.status='running' AND p.session_id IS ? AND ${liveSession})`).bind(timestamp,project.id,timestamp,project.session_id).run();
+    if (reclaimed.meta.changes) {
+      await env.DB.prepare(`INSERT INTO orchestration_events(id,project_id,step_id,event_type,actor,correlation_id,details,created_at)
+        SELECT ?,s.project_id,s.id,'step_reclaimed',p.actor,p.correlation_id,
+          json_object('failureCode','RECONCILIATION_REQUIRED','attempt',s.attempts),?
+        FROM orchestration_steps s JOIN orchestration_projects p ON p.id=s.project_id
+        WHERE s.project_id=? AND s.status='failed' AND s.failure_code='RECONCILIATION_REQUIRED' AND s.updated_at=?`).bind(crypto.randomUUID(),timestamp,project.id,timestamp).run();
+      return;
+    }
     const step = await env.DB.prepare(`UPDATE orchestration_steps AS s SET status='running',lease_owner=?,lease_expires_at=?,attempts=attempts+1,updated_at=?
       WHERE s.id=(SELECT s.id FROM orchestration_steps s WHERE project_id=? AND attempts<3 AND ((status='pending' AND next_attempt_at<=?) OR (status='running' AND lease_expires_at<=?))
       AND ${readyDependencies}
