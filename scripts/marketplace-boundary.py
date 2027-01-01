@@ -132,6 +132,8 @@ def inspect():
                 and not any(key in bindings for key in ("CUSTOMER_IDENTITY", "PAYMENTS", "DOWNLOADS", "SPORTS_API", "PORTAL_MISSION_CONTROL", "MARKETPLACE_CONTROL"))
                 and 'env.MARKETPLACE_DOMAIN === "staging" && !isStagingCatalogueRequest(request)' in worker_source
                 and bool(migration_files)
+                and "CREATE TABLE marketplace_commerce_control" in sql
+                and "'hold'" in sql
                 and not any(__import__("re").search(r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?"+name+r"\b", sql, __import__("re").I) for name in forbidden)
             )
             edge("catalogue-only staging manifest", "release", "verified" if safe else "mismatch",
