@@ -12,6 +12,7 @@ import type { Env } from "../../apps/worker/src/types";
 const bindings = env as unknown as {
   OTHER_DB: D1Database;
   TEST_MARKET: D1Migration[];
+  TEST_RUNTIME_SEED: string;
 };
 const store = bindings.OTHER_DB;
 const isolated = {
@@ -28,6 +29,8 @@ const request = (overrides: Partial<Env> = {}, path = "/api/products") =>
 
 beforeAll(async () => {
   await applyD1Migrations(store, bindings.TEST_MARKET);
+  await applyD1Migrations(bindings.OTHER_DB, []);
+  await bindings.OTHER_DB.exec(bindings.TEST_RUNTIME_SEED);
 });
 
 it("serves the customer catalogue without any Portal bindings and refuses incorrect or unavailable storage", async () => {
