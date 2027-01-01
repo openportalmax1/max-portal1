@@ -124,6 +124,8 @@ jobs:
       - run: node scripts/export-portal-staging-migration.mjs staging
       - run: node scripts/export-marketplace-staging-migration.mjs staging
       - run: node --test tests/migrations/portal-isolated-schema.spec.mjs
+      - run: node --test tests/migrations/marketplace-isolated-schema.spec.mjs
+      - run: node --test tests/migrations/project-icv-isolation.spec.mjs
       - run: python3 scripts/marketplace-boundary.py staging
       - name: Verify new-account target and apply only isolated staging migrations
         env:
