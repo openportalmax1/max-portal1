@@ -131,3 +131,18 @@ No production deployment, database migration, PR merge or live-money operation i
 **Objective:** recover the exact original eight archetypes and the first-generation commentary, game-flow, interplay and hidden-layer specifications.
 
 **Immediate deliverable:** immutable source/evidence inventory, exact original definitions where found, and a gap-by-gap implementation map that keeps original, reconstructed and operationally verified work separate.
+
+
+## 9. Cross-generation recovery records consulted
+
+The separate WP012-R7 Gemini recovery work is relevant to this feature recovery:
+
+- `docs/recovery/WP012-R7-BEEMAX-GEMINI-RECOVERY-INVENTORY.md` records repository-side recovery as partial and explicitly states that the external Gemini archive remains outstanding. It does not contain the original eight archetype definitions.
+- `docs/recovery/WP012-R7C-MAX-QGA-COMPLETE-DISTRIBUTION-AND-CHESS-ENGINE-RECOVERY-PROMPT.md` is the standing retrieval directive for the complete MAX-QGA corpus and every connected MAX-CHESS engine. It requires searching accessible Gemini/Copilot exports, all repositories/branches/forks, archives and connective works, preserving lineage and not redesigning before recovery. It is a prompt/directive, not evidence that the full corpus has already been retrieved.
+- The WP001 Core Engine adapter package (`MAX-CHESS-WP001-Core-Engine/`) is an implementation candidate around `chess.js` for legal moves, validated move application, FEN/PGN, status and deterministic replay. Its README explicitly excludes engine evaluation, MAX-FLOW, archetypes and QGA experiments and says integration is not verified. It must not be represented as the proprietary MAX-CHESS intelligence engine.
+
+These records reinforce the recovery boundary: the current local rules adapter, later heuristic analysis and MAX-QGA archive are distinct components. The original engine and original eight-archetype/flow/commentary corpus remain separate retrieval targets.
+
+## 10. Source retrieval dependency
+
+The repository-side Gemini recovery inventory says the external Gemini archive has not yet been exported or inspected. The next recovery step is to search accessible repository history and archives fully, then ingest the user's authorized Gemini export (Gemini Apps activity/Gems where available) if the original source is not present in those repositories. The user must not provide passwords, authentication codes or API tokens in chat.
