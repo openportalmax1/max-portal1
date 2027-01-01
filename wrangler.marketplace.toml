@@ -43,29 +43,3 @@ ALLOWED_ORIGINS = "https://marketplace-worker-staging2.maxjurrreau1350.workers.d
 
 # No inherited Portal service or shared-schema database. Keep staging closed
 # until an independently approved MARKETPLACE_DB and hosted schema are available.
-
-# Preserve the namespaces provisioned by the previous Portal staging deployment.
-# These declarations keep the classes live without adding Marketplace bindings.
-[env.staging.exports.ExaSearchQuota]
-type = "durable-object"
-storage = "sqlite"
-
-[env.staging.exports.InstantSpaceDurableObject]
-type = "durable-object"
-storage = "sqlite"
-
-[env.staging.exports.MicrokernelProcessActor]
-type = "durable-object"
-storage = "sqlite"
-
-[env.staging.exports.ProductFactoryActor]
-type = "durable-object"
-storage = "sqlite"
-
-[env.staging.exports.ResearchReaderQuota]
-type = "durable-object"
-storage = "sqlite"
-
-[env.staging.exports.WebDomainReader]
-type = "durable-object"
-storage = "sqlite"
