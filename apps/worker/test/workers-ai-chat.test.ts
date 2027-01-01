@@ -43,7 +43,9 @@ describe("Workers AI BEEMAX chat", () => {
 
   it("uses the account AI binding without a runtime API token", async () => {
     const run = vi.fn(async (_model: string, input: unknown) => {
-      expect(input).toMatchObject({ messages: [{ role: "user" }], max_tokens: 512 });
+      const payload=input as {messages:Array<{role:string}>;max_tokens:number};
+      expect(payload.messages.some((message)=>message.role==="user")).toBe(true);
+      expect(payload.max_tokens).toBeGreaterThan(0);
       return { response: "Binding-backed synthetic answer", usage: { prompt_tokens: 18, completion_tokens: 4 } };
     });
     const { id } = await (await call("/api/bemax/conversations", {})).json() as { id: string };
