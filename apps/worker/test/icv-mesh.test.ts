@@ -122,23 +122,30 @@ describe("CIEB five-ICV coordinator", () => {
     const lifecycle = new ICVLifecycle(registry);
     const execution = new ICVExecutionService(registry, lifecycle);
     const runtimeHandlers = createRuntimeBackedFiveIcvHandlers(execution);
+    const observedTaskIds: string[] = [];
     await expect(runtimeHandlers.architect.execute({ runId: "runtime-test", mission, budget: { computeUnits: 20, timeMs: 1000 }, memory: [] })).rejects.toThrow();
     for (const icv of registered) {
       lifecycle.transition(icv.id, "training");
       lifecycle.transition(icv.id, "validated");
       lifecycle.transition(icv.id, "certified");
       lifecycle.transition(icv.id, "deployed");
-      execution.bind(icv.id, async () => ({
+      execution.bind(icv.id, async (task) => {
+        observedTaskIds.push(task.id);
+        return {
         output: icv.id.endsWith("synthesiser")
           ? { lane: "synthesiser", summary: "Runtime synthesis", integratedFindings: [], acceptedEvidence: [], conflicts: [], unresolved: [], usage }
           : { lane: icv.id.endsWith("architect") ? "architect" : icv.id.endsWith("researcher") ? "researcher" : icv.id.endsWith("market") ? "market" : "risk", summary: "Runtime contribution", evidence: [], assumptions: [], unresolved: [], usage },
         confidence: 0.9,
-      }));
+      };
+      });
     }
     const result = await new FiveIcvMesh().run("runtime-test", mission, { computeUnits: 100, timeMs: 5000 }, runtimeHandlers);
     expect(result.status).toBe("completed");
     expect(result.contributions.map((item) => item.lane)).toEqual(["architect", "researcher", "market", "risk"]);
     expect(result.synthesis?.lane).toBe("synthesiser");
+    expect(observedTaskIds).toHaveLength(5);
+    expect(new Set(observedTaskIds).size).toBe(5);
+    expect(observedTaskIds.every((taskId) => taskId.startsWith("runtime-test:"))).toBe(true);
   });
 
   it("calculates normalised BEQ and rejects out-of-range scores", () => {
