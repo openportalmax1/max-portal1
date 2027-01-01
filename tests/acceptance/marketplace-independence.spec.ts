@@ -197,8 +197,9 @@ it("checks principal, project, department, verb, resource, expiry and revocation
       },
     ]),
   } as unknown as Env;
-  const b = env as unknown as { TEST_MIGRATIONS: D1Migration[] };
+  const b = env as unknown as { TEST_MIGRATIONS: D1Migration[]; TEST_RUNTIME_SEED: string };
   await applyD1Migrations(sender.DB, b.TEST_MIGRATIONS);
+  await sender.DB.exec(b.TEST_RUNTIME_SEED);
   const grant = {
     principal: "Automation:BEEMAX",
     environment: "staging",
