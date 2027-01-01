@@ -264,11 +264,11 @@ A separate experimental branch now contains the first five-role MAX-CHESS ICV ad
 
 - Branch: `wp015-10-2/cieb-five-icv-prototype`
 - Draft PR: `https://github.com/openportalmax1/max-portal1/pull/5`
-- Latest assessed source revision at this register update: `eef2423449873100ad1706d5bee74b7fe5d17f9c`
+- Latest assessed source revision at this register update: `a6150f79958ed81acc8d0efb630fc262c5f96959`
 - Runtime identities: Architect, Researcher, Market, Risk and Synthesiser.
 - Source components: `apps/worker/src/icvs/mesh/` and `apps/worker/test/icv-mesh.test.ts`.
 - Adapter maps five identities to the existing `ICVRegistry` and `ICVExecutionService`; registration leaves them in `registered` state and does not auto-activate or deploy them. A synthetic test now exercises a full five-lane run after explicit lifecycle transitions and trusted-handler binding; this test has not yet been executed.
-- Coordinator supports four concurrent analysis lanes, synthesis, immutable run-scoped memory snapshots, lane visibility, provenance checks, provider-reported token/compute/tool usage, ordered immutable handoff traces and returned memory audit records.
+- Coordinator supports four concurrent analysis lanes, synthesis, immutable run-scoped memory snapshots across sequential tasks, lane visibility, provenance checks, provider-reported token/compute/tool usage, cumulative immutable handoff traces and returned memory audit records.
 - This is a handler-injected prototype, not five live model agents. No D1 registration, deployed handler binding, runtime execution trace or comparative benchmark is verified.
 - All automated tests and Worker strict typecheck remain unexecuted. Cloudflare Pages/Marketplace build command passed, but preview failed with authentication error 10000 because root Wrangler config targets a different legacy account; no preview was created. The same `npm ci` summary reported 7 vulnerabilities (1 critical, 4 high, 1 moderate, 1 low); detailed package/advisory triage remains open.
 - CIEB experiment design: Stage A 10 matched tasks × 1 repetition × 4 arms = 40 smoke-test runs; Stage B 100 matched tasks × 3 repetitions × 4 arms = 1,200 confirmatory runs. Arms: Generic-25, Generic-100, Specialist-5, ICV-5. No comparative runs have started.
