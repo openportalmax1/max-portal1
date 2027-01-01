@@ -47,6 +47,9 @@ it("serves the customer catalogue without any Portal bindings and refuses incorr
   await expect(
     store.prepare("SELECT * FROM staff_sessions").all(),
   ).rejects.toThrow();
+  await expect(
+    store.prepare("SELECT * FROM access_audit").all(),
+  ).rejects.toThrow();
   const signIn = new Request("https://market.test/api/auth/start", {
     method: "POST",
     headers: { Origin: "https://market.test" },
