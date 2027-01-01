@@ -57,7 +57,7 @@ export class FiveIcvMesh {
     const usage = zeroUsage();
     const handoffTrace: CiebHandoffRecord[] = [];
     const recordHandoff = (from: CiebHandoffRecord["from"], to: CiebHandoffRecord["to"], phase: CiebHandoffRecord["phase"], outcome: CiebHandoffRecord["outcome"]) => {
-      handoffTrace.push({ sequence: handoffTrace.length + 1, runId, taskId: mission.taskId, from, to, phase, outcome, createdAt: new Date().toISOString() });
+      handoffTrace.push(Object.freeze({ sequence: handoffTrace.length + 1, runId, taskId: mission.taskId, from, to, phase, outcome, createdAt: new Date().toISOString() }));
       usage.messages++;
     };
 

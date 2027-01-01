@@ -4,7 +4,7 @@ export type AnalysisLane = Exclude<FiveIcvLane, "synthesiser">;
 
 export interface CiebMission {
   id: string;
-  taskId: string;
+  readonly taskId: string;
   title: string;
   objective: string;
   sourceRevision: string;
@@ -42,7 +42,7 @@ export interface CiebMemoryRecord {
   readonly createdAt: string;
 }
 export interface CiebLaneInput {
-  runId: string;
+  readonly runId: string;
   mission: CiebMission;
   budget: CiebBudget;
   memory: readonly CiebMemoryRecord[];
@@ -57,14 +57,14 @@ export interface FiveIcvHandlers {
   synthesiser: CiebLaneHandler<CiebSynthesis>;
 }
 export interface CiebHandoffRecord {
-  sequence: number;
+  readonly sequence: number;
   runId: string;
   taskId: string;
-  from: "coordinator" | FiveIcvLane;
-  to: "coordinator" | FiveIcvLane;
-  phase: "analysis" | "synthesis";
-  outcome: "request" | "success" | "failure";
-  createdAt: string;
+  readonly from: "coordinator" | FiveIcvLane;
+  readonly to: "coordinator" | FiveIcvLane;
+  readonly phase: "analysis" | "synthesis";
+  readonly outcome: "request" | "success" | "failure";
+  readonly createdAt: string;
 }
 export interface CiebRunResult {
   runId: string;
