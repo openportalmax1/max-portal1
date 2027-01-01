@@ -38,7 +38,7 @@ Workers AI can execute through the account-bound `AI` service binding without pl
 - Isolated Project ICV D1 integration test uses the dedicated `PROJECT_ICV_TEST_DB` binding to exercise signed execution, journal persistence, lease-renewal replay and tamper rejection.
 - Existing Project ICV tests now exercise signed requests, capability revocation, cancellation, idempotent replay and connected/embedded service behavior.
 - Workers AI chat tests cover account-bound AI execution without runtime API credentials.
-- Marketplace isolated-schema test runs after its generated staging migration is produced.
+- Marketplace isolated-schema test runs after its generated staging migration is produced and now compiles the exact public catalogue GET query shapes for category/product listings, product detail/reviews and creator listings against the fresh schema.
 
 These tests are committed but remain uncertified until CI completes successfully.
 
