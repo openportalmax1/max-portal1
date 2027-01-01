@@ -64,7 +64,7 @@ async function ensureOwnerPolicy(appId, label, ownerEmail) {
   const verified = await api("GET", "/access/apps/" + appId + "/policies");
   if (!Array.isArray(verified) || verified.length !== 1 || verified[0]?.id !== policy.id ||
       verified[0]?.decision !== "allow" || verified[0]?.include?.length !== 1 ||
-      verified[0]?.include[0]?.email?.email !== owner) {
+      verified[0]?.include[0]?.email?.email !== ownerEmail) {
     throw new Error(label + " owner-only policy did not persist as the sole application policy");
   }
   return policy.id;
