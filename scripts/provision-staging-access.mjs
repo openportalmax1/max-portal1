@@ -1,10 +1,9 @@
 const account = process.env.CLOUDFLARE_ACCOUNT_ID;
 const token = process.env.CLOUDFLARE_API_TOKEN;
-const owner = process.env.PORTAL_STAGING_ACCESS_OWNER_EMAIL;
 const idpId = process.env.PORTAL_STAGING_ACCESS_IDP_ID;
 const portalAppId = process.env.PORTAL_STAGING_ACCESS_APP_ID;
 if (account !== "3967f13e9c6ce899f4e177c113734a1e") throw new Error("Refusing non-canonical Cloudflare account");
-for (const [name, value] of Object.entries({ CLOUDFLARE_API_TOKEN: token, PORTAL_STAGING_ACCESS_OWNER_EMAIL: owner, PORTAL_STAGING_ACCESS_IDP_ID: idpId, PORTAL_STAGING_ACCESS_APP_ID: portalAppId })) {
+for (const [name, value] of Object.entries({ CLOUDFLARE_API_TOKEN: token, PORTAL_STAGING_ACCESS_IDP_ID: idpId, PORTAL_STAGING_ACCESS_APP_ID: portalAppId })) {
   if (!value) throw new Error("Missing required staging Access input: " + name);
 }
 const base = "https://api.cloudflare.com/client/v4/accounts/" + account;
@@ -19,6 +18,7 @@ async function api(method, path, body) {
   if (!response.ok || data.success !== true) throw new Error(method + " " + path + " failed: " + JSON.stringify(data.errors ?? data));
   return data.result;
 }
+let owner;
 async function ensureOwnerPolicy(appId, label, policyName = label + " owner access") {
   const policies = await api("GET", "/access/apps/" + appId + "/policies");
   if (!Array.isArray(policies)) throw new Error(label + " Access policy inventory is invalid");
@@ -77,6 +77,15 @@ const providers = await api("GET", "/access/identity_providers");
 if (!Array.isArray(providers) || !providers.some((p) => p.id === idpId && p.type === "onetimepin")) {
   throw new Error("Configured one-time PIN identity provider is missing");
 }
+const portalPolicies = await api("GET", "/access/apps/" + portalAppId + "/policies");
+const existingOwnerPolicy = portalPolicies.find((p) => p.name === "MAX Portal owner access");
+if (!existingOwnerPolicy || existingOwnerPolicy.decision !== "allow" ||
+    !Array.isArray(existingOwnerPolicy.include) || existingOwnerPolicy.include.length !== 1 ||
+    typeof existingOwnerPolicy.include[0]?.email?.email !== "string" ||
+    (existingOwnerPolicy.exclude ?? []).length !== 0 || (existingOwnerPolicy.require ?? []).length !== 0) {
+  throw new Error("Existing Portal Access policy is not a single exact owner-email Allow policy");
+}
+owner = existingOwnerPolicy.include[0].email.email;
 const portal = await ensureWorkerApp({
   name: "MAX Portal Staging",
   domain: "max-portal-staging.openportalmax1.workers.dev",
