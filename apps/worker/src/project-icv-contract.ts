@@ -52,7 +52,7 @@ export async function verifyProjectIcvRequest(request: Request, body: string, se
 }
 
 /** Stable operation identity; lease renewal must not turn a replay into a new billable call. */
-export function projectIcvOperationHash(env: Env, body: unknown, template: string | null): string {
+export async function projectIcvOperationHash(env: Env, body: unknown, template: string | null): Promise<string> {
   const providerId = env.PROJECT_ICV_PROVIDER_ID ?? "workers-ai";
   const model = env.PROJECT_ICV_MODEL ?? env.BEEMAX_REASONING_MODEL ?? FREE_TIER_BUDGET.defaultModel;
   return sha256(JSON.stringify({ body, providerId, model, ...(template ? { template } : {}) }));
