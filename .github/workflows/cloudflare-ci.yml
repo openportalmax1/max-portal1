@@ -27,11 +27,11 @@ jobs:
       - run: node --test tests/migrations/project-icv-isolation.spec.mjs
       - run: node scripts/export-marketplace-staging-migration.mjs staging
       - run: node --test tests/migrations/marketplace-isolated-schema.spec.mjs
+      - run: python3 scripts/marketplace-boundary.py staging
       - run: npm run openapi:lint
       - run: npm run openapi:test-rules
       - run: npm run openapi:runtime
       - run: npx wrangler deploy --dry-run
-      - run: npx wrangler deploy --dry-run --config wrangler.portal.staging.toml
       - run: npx wrangler deploy --dry-run --config wrangler.portal.staging.toml
       - run: npx wrangler deploy --dry-run --config wrangler.research-source.toml
       - run: npx wrangler deploy --dry-run --config wrangler.research-source.staging.toml
