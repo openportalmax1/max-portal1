@@ -3,7 +3,7 @@ const LANES:readonly AnalysisLane[]=["architect","researcher","market","risk"];
 const zero=():CiebUsage=>({inputTokens:0,outputTokens:0,computeUnits:0,toolCalls:0});
 function add(total:CiebUsage,next:CiebUsage){for(const k of ["inputTokens","outputTokens","computeUnits","toolCalls"] as const){if(!Number.isFinite(next[k])||next[k]<0)throw new RangeError("Invalid usage accounting");total[k]+=next[k];}}
 function validate(m:CiebMission,b:CiebBudget){if(![m.id,m.taskId,m.title,m.objective,m.sourceRevision].every(v=>v.trim()))throw new Error("Mission fields and source revision are required");if(!Number.isFinite(b.computeUnits)||b.computeUnits<=0||!Number.isFinite(b.timeMs)||b.timeMs<=0)throw new RangeError("Positive budgets are required");}
-function validateContribution(lane:AnalysisLane,c:CiebContribution){if(c.lane!==lane||!c.summary.trim())throw new Error("ICV lane identity or summary mismatch");for(const e of c.evidence){if(!e.claim.trim()||!e.sourceRef.trim()||!Number.isFinite(e.confidence)||e.confidence<0||e.confidence>1)throw new Error("Invalid evidence provenance");}}
+function validateContribution(lane:AnalysisLane,c:CiebContribution){if(c.lane!==lane||!c.summary.trim())throw new Error("ICV lane identity or summary mismatch");for(const k of ["inputTokens","outputTokens","computeUnits","toolCalls"] as const){if(!Number.isFinite(c.usage[k])||c.usage[k]<0)throw new RangeError("Invalid lane usage");}for(const e of c.evidence){if(!e.claim.trim()||!e.sourceRef.trim()||!Number.isFinite(e.confidence)||e.confidence<0||e.confidence>1)throw new Error("Invalid evidence provenance");}}
 /** Injected handlers keep provider choice outside this deterministic coordinator. */
 export class FiveIcvMesh {
  async run(runId:string,mission:CiebMission,budget:CiebBudget,handlers:FiveIcvHandlers):Promise<CiebRunResult>{
@@ -16,6 +16,6 @@ export class FiveIcvMesh {
   catch(e){failed.push("synthesiser");}
   const elapsedMs=Date.now()-started;
   const status:CiebRunResult["status"]=usage.computeUnits>budget.computeUnits?"budget_exceeded":elapsedMs>budget.timeMs?"time_exceeded":failed.length===5?"failed":failed.length?"partial":"completed";
-  return{runId,missionId:mission.id,taskId:mission.taskId,status,contributions,synthesis,usage,elapsedMs,handoffs:contributions.length+(synthesis?1:0),budget};
+  return{runId,missionId:mission.id,taskId:mission.taskId,status,contributions,synthesis,usage,elapsedMs,handoffs:successfulLanes+(synthesis?1:0),budget};
  }
 }
