@@ -163,3 +163,39 @@ The MAX// experience does not pass its intended user-experience requirement if:
 **Next WP:** WP015.11B — Original Globe Recovery and Unified Natural Interaction.  
 **Objective:** Recover the intended realistic 3D globe and establish one coherent BEEMAX interaction model without legacy UI duplication.  
 **Immediate deliverable:** A source-provenance comparison of the original globe, the legacy SVG/plaza implementation and the current MAX VIRTUAL destination architecture, followed by an implementation-ready migration map.
+
+
+## 7. Expanded source-lineage audit — realistic Earth globe remains unrecovered
+
+**Audit date:** 2027-01-01. **Scope:** the accessible historical `openportalmax/max-portal1` repository at the merged MAX Living Digital Globe lineage and its main tree, plus the current `openportalmax1/max-portal1` main tree. This is a bounded source audit, not proof that no other private repository or unindexed artifact exists.
+
+| Candidate | Observed implementation | Disposition for the realistic geospatial globe |
+|---|---|---|
+| `apps/marketplace/src/world/Globe.tsx` | SVG grid/latitude-longitude-like ellipses with district hotspot labels; no Earth surface, geographic coordinate placement or geospatial data layer. | **Rejected as target.** Preserve as historical schematic and inspect its routing/privacy patterns separately. |
+| `apps/marketplace/src/world/WorldPlaza.tsx` + `WorldExperience.tsx` | Three.js local plaza with destination structures, OrbitControls, click picking and route handoff; local pose/session restoration. | **Rejected as target.** This is a 3D destination plaza, not a geospatial Earth. |
+| `apps/marketplace/src/components/MarketplaceWorld.tsx` | Three.js stylised island/plaza with six category structures, orbit camera and clickable navigation. | **Rejected as target.** Not a globe or geographic coordinate system. |
+| `apps/pages/src/components/proof-world/WorldScene.tsx` | Three.js scene of a small fictional square world with a player and guide. Its companion panel labels it a persistent-world prototype. | **Rejected as target.** Fictional local simulation, not planetary geography. |
+| `docs/engineering/LIVING_DIGITAL_GLOBE.md` | Implementation notes explicitly describe adding an interactive globe projection to the world route while retaining the plaza renderer. | **Specification/lineage evidence only.** Does not document a realistic Earth renderer. |
+| `docs/architecture/MAX_GEOS.md` | Reconstructed MAX-GEOS capability target; states that no dedicated canonical GEOS implementation or real Earth-observation/GIS/terrain dataset was verified in the checked baseline. | **Domain target, not globe source.** Supports a separate MAX-GEOS data/coordinate contract. |
+
+The accessible historical tree contains no additional globe/Earth renderer path beyond the candidates above. The current `openportalmax1/max-portal1` tree carries the same candidate lineage and MAX-GEOS reports, but this audit has not identified a distinct realistic 3D Earth implementation there. Attempts to inspect other previously referenced Planetary repositories through the available GitHub connection returned repository/tree 404 responses; those repositories are therefore **unverified**, not proven empty.
+
+### Recovery decision
+
+- **Status:** intended realistic 3D geospatial globe — **NOT YET RECOVERED**.
+- Do not promote, merge or visually rebrand any rejected candidate as the target.
+- Preserve the accessible source and its provenance. Reuse only independently qualified pieces such as allowlisted destination routing, click selection, per-tab pose restoration and self-only presence patterns.
+- Continue searching canonical MAX-GEOS/Planetary repositories, historical branches, archives and original design assets for the distinct Earth implementation.
+- If no original can be located after source-owner confirmation, create a new implementation as an explicitly labelled reconstruction, with its own source lineage and acceptance evidence; do not call it the recovered original.
+
+### Minimum evidence required to close recovery
+
+1. Exact repository/archive, branch or asset package and immutable revision/hash.
+2. Source showing a true Earth/globe geometry and a geographic coordinate model (longitude/latitude plus CRS/datum).
+3. Evidence of the original imagery/terrain/boundary layers and their provenance/licensing, or explicit confirmation that they were generated assets.
+4. Marker placement and click/tap selection tied to real geographic coordinates, not screen-space district hotspots.
+5. Route registry and handoff behavior, with authorization separate from marker selection.
+6. User-location consent, precision minimisation, private-by-default presence, expiry and withdrawal behavior.
+7. A reproducible build/run and desktop/mobile interaction evidence, including WebGL loss/recovery.
+
+Until these items are recovered or deliberately reconstructed and qualified, the globe remains a release-blocking product requirement rather than a completed feature.
