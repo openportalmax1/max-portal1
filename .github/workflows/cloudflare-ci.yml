@@ -26,6 +26,7 @@ jobs:
       - run: npm test
       - run: node --test tests/migrations/project-icv-isolation.spec.mjs
       - run: node scripts/export-marketplace-staging-migration.mjs staging
+      - run: node --test tests/migrations/marketplace-isolated-schema.spec.mjs
       - run: npm run openapi:lint
       - run: npm run openapi:test-rules
       - run: npm run openapi:runtime
