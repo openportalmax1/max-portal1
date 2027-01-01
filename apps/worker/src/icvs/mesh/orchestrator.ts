@@ -51,15 +51,16 @@ export class FiveIcvMesh {
   async run(runId: string, mission: CiebMission, budget: CiebBudget, handlers: FiveIcvHandlers): Promise<CiebRunResult> {
     validateMission(mission, budget);
     if (!runId.trim()) throw new Error("Run ID is required");
-    const started = Date.now();
-    const laneBudget = { computeUnits: budget.computeUnits / 5, timeMs: budget.timeMs };
+    const started = globalThis.performance.now();
+    const laneBudget = Object.freeze({ computeUnits: budget.computeUnits / 5, timeMs: budget.timeMs });
+    const frozenMission = Object.freeze({ ...mission, sourceContext: Object.freeze([...mission.sourceContext]) });
     const usage = zeroUsage();
 
     const settled = await Promise.allSettled(LANES.map(async (lane) => {
       const visibleMemory = this.memory.readForLane(lane, runId);
       usage.memoryReads += visibleMemory.length;
       usage.messages += 2;
-      const contribution = await handlers[lane].execute({ mission, budget: laneBudget, memory: visibleMemory });
+      const contribution = await handlers[lane].execute({ mission: frozenMission, budget: laneBudget, memory: visibleMemory });
       validateContribution(lane, contribution);
       return contribution;
     }));
@@ -106,7 +107,7 @@ export class FiveIcvMesh {
       if (error instanceof Error) failures.push(error.message);
     }
 
-    const elapsedMs = Date.now() - started;
+    const elapsedMs = Math.max(1, Math.ceil(globalThis.performance.now() - started));
     const successfulLanes = settled.filter((item) => item.status === "fulfilled").length;
     const failedLaneCount = failures.filter((item) => LANES.includes(item as AnalysisLane) || item === "synthesiser").length;
     const status: CiebRunResult["status"] = usage.computeUnits > budget.computeUnits ? "budget_exceeded"

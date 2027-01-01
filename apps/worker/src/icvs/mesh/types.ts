@@ -32,14 +32,14 @@ export interface CiebSynthesis {
   usage: CiebProviderUsage;
 }
 export interface CiebMemoryRecord {
-  id: string;
-  runId: string;
-  taskId: string;
-  lane: FiveIcvLane;
-  visibility: "shared" | "synthesiser_only";
-  content: string;
-  sourceRefs: readonly string[];
-  createdAt: string;
+  readonly id: string;
+  readonly runId: string;
+  readonly taskId: string;
+  readonly lane: FiveIcvLane;
+  readonly visibility: "shared" | "synthesiser_only";
+  readonly content: string;
+  readonly sourceRefs: readonly string[];
+  readonly createdAt: string;
 }
 export interface CiebLaneInput {
   mission: CiebMission;
