@@ -1,4 +1,5 @@
 name = "beemax-model-adapter"
 main = "apps/worker/src/beemax-model-gateway.ts"
 compatibility_date = "2026-10-26"
+account_id = "3967f13e9c6ce899f4e177c113734a1e"
 workers_dev = false
