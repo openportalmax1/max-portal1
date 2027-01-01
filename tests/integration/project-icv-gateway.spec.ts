@@ -10,7 +10,7 @@ import type { Env } from "../../apps/worker/src/types";
 import { withEmbeddedProjectICV } from "../../apps/worker/src/embedded-project-icv";
 
 const bindings=env as unknown as Env & {TEST_MIGRATIONS:D1Migration[];TEST_ROLLBACKS:Record<string,string>};
-const runtime={...bindings,ENV:"test",ENVIRONMENT:"test",PROJECT_ICV_EXECUTOR_ENABLED:"true",PROJECT_ICV_EXECUTOR_SECRET:"synthetic-project-icv-signing-secret-32-bytes"};
+const runtime={...bindings,PROJECT_ICV_EXECUTOR:undefined,ENV:"test",ENVIRONMENT:"test",PROJECT_ICV_EXECUTOR_ENABLED:"true",PROJECT_ICV_EXECUTOR_SECRET:"synthetic-project-icv-signing-secret-32-bytes"};
 beforeAll(async()=>{
   await applyD1Migrations(bindings.DB,bindings.TEST_MIGRATIONS);
   const now=new Date().toISOString();
