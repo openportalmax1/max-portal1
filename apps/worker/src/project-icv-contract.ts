@@ -41,7 +41,7 @@ export async function verifyProjectIcvRequest(request: Request, body: string, se
         !/^[A-Za-z0-9_-]{1,120}$/.test(idempotencyKey) ||
         !/^[A-Za-z0-9_-]{43}$/.test(signature)) return false;
     const key = await keyFor(secret, ["verify"]);
-    return crypto.subtle.verify("HMAC", key, bufferSource(fromBase64url(signature)), bufferSource(await canonical(timestamp, idempotencyKey, body)));
+    return await crypto.subtle.verify("HMAC", key, bufferSource(fromBase64url(signature)), bufferSource(await canonical(timestamp, idempotencyKey, body)));
   } catch {
     return false;
   }
