@@ -35,7 +35,7 @@ Workers AI can execute through the account-bound `AI` service binding without pl
 ## Tests added or updated
 
 - Isolated Project ICV schema test checks required tables, forbidden Portal tables, FK integrity, immutable completed/uncertain receipts and accounting structures.
-- Isolated Project ICV D1 integration test uses the dedicated `PROJECT_ICV_TEST_DB` binding to exercise signed execution, journal persistence, lease-renewal replay and tamper rejection.
+- Isolated Project ICV D1 integration test uses the dedicated `PROJECT_ICV_TEST_DB` binding to exercise signed execution, account-bound Workers AI inference/accounting, journal persistence, lease-renewal replay and tamper rejection.
 - Existing Project ICV tests now exercise signed requests, capability revocation, cancellation, idempotent replay and connected/embedded service behavior.
 - Workers AI chat tests cover account-bound AI execution without runtime API credentials.
 - Marketplace isolated-schema test runs after its generated staging migration is produced and now compiles the exact public catalogue GET query shapes for category/product listings, product detail/reviews and creator listings against the fresh schema.
