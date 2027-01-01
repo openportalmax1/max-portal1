@@ -17,6 +17,7 @@ test("Marketplace staging migration is independently executable and contains onl
     "marketplace_releases",
     "customer_accounts",
     "customer_sessions",
+    "marketplace_reviews",
     "login_challenges",
     "marketplace_seller_submissions",
     "marketplace_seller_submission_events",
@@ -59,6 +60,24 @@ test("Marketplace staging migration is independently executable and contains onl
     "marketplace_publish",
     "marketplace_receive",
   ]) assert.ok(db.prepare("SELECT name FROM sqlite_schema WHERE type='trigger' AND name=?").get(trigger), "missing trigger: " + trigger);
+
+  // Compile the exact SQL shapes used by the staging-allowlisted public GET routes.
+  const columns = `r.id,r.slug,r.title,r.summary,r.type,r.price_minor AS priceMinor,r.currency,r.published_at AS publishedAt,
+    c.name AS creatorName,c.slug AS creatorSlug`;
+  const visibleRelease = "r.withdrawn_at IS NULL AND unixepoch(r.published_at) <= unixepoch('now')";
+  const catalog = `(SELECT ${columns},NULL AS revision,NULL AS mediaId
+    FROM marketplace_releases r JOIN marketplace_creators c ON c.id=r.creator_id WHERE ${visibleRelease}
+    UNION ALL SELECT listing_id,listing_id,title,summary,category,price_minor,currency,published_at,attribution,NULL,revision,media_id
+    FROM marketplace_current_listings) r`;
+  db.prepare(`SELECT * FROM ${catalog} WHERE (r.title LIKE ? OR r.summary LIKE ?) AND r.type IN (?) ORDER BY r.publishedAt DESC,r.id LIMIT ? OFFSET ?`)
+    .all("%catalog%", "%catalog%", "game", 25, 0);
+  db.prepare(`SELECT * FROM ${catalog} WHERE r.slug=?`).get("missing-product");
+  db.prepare("SELECT a.name,v.rating,v.body,v.updated_at AS updatedAt FROM marketplace_reviews v JOIN customer_accounts a ON a.id=v.customer_id WHERE v.release_id=? ORDER BY v.updated_at DESC LIMIT 50")
+    .all("missing-product");
+  db.prepare(`SELECT c.name,c.slug,c.bio FROM marketplace_creators c WHERE c.slug=? AND EXISTS(
+    SELECT 1 FROM marketplace_releases r WHERE r.creator_id=c.id AND ${visibleRelease})`).get("missing-creator");
+  db.prepare(`SELECT ${columns} FROM marketplace_releases r JOIN marketplace_creators c ON c.id=r.creator_id
+    WHERE c.slug=? AND ${visibleRelease} ORDER BY r.published_at DESC LIMIT 100`).all("missing-creator");
 
   // Force SQLite to compile each public projection on the fresh schema.
   for (const view of ["marketplace_current_offers", "marketplace_current_listings", "marketplace_public_media"]) {
