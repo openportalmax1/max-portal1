@@ -138,16 +138,21 @@ No production deployment, database migration, PR merge or live-money operation i
 **Immediate deliverable:** immutable source/evidence inventory, exact original definitions where found, and a gap-by-gap implementation map that keeps original, reconstructed and operationally verified work separate.
 
 
-## 9. Cross-generation recovery records consulted
+## 9. Cross-generation recovery records and search limits
 
-The separate WP012-R7 Gemini recovery work is relevant to this feature recovery:
+Earlier project notes refer to:
+- `docs/recovery/WP012-R7-BEEMAX-GEMINI-RECOVERY-INVENTORY.md`;
+- `docs/recovery/WP012-R7C-MAX-QGA-COMPLETE-DISTRIBUTION-AND-CHESS-ENGINE-RECOVERY-PROMPT.md`;
+- a `MAX-CHESS-WP001-Core-Engine` adapter package.
 
-- `docs/recovery/WP012-R7-BEEMAX-GEMINI-RECOVERY-INVENTORY.md` records repository-side recovery as partial and explicitly states that the external Gemini archive remains outstanding. It does not contain the original eight archetype definitions.
-- `docs/recovery/WP012-R7C-MAX-QGA-COMPLETE-DISTRIBUTION-AND-CHESS-ENGINE-RECOVERY-PROMPT.md` is the standing retrieval directive for the complete MAX-QGA corpus and every connected MAX-CHESS engine. It requires searching accessible Gemini/Copilot exports, all repositories/branches/forks, archives and connective works, preserving lineage and not redesigning before recovery. It is a prompt/directive, not evidence that the full corpus has already been retrieved.
-- The WP001 Core Engine adapter package (`MAX-CHESS-WP001-Core-Engine/`) is an implementation candidate around `chess.js` for legal moves, validated move application, FEN/PGN, status and deterministic replay. Its README explicitly excludes engine evaluation, MAX-FLOW, archetypes and QGA experiments and says integration is not verified. It must not be represented as the proprietary MAX-CHESS intelligence engine.
+Those exact paths/names were not retrievable from the inspected `openportalmax1/max-portal1` default branch during this audit, and indexed GitHub searches did not return them. Their existence and contents in another repository, branch, Library or archive remain unverified here. They are retained as retrieval leads only, not cited as inspected evidence.
 
-These records reinforce the recovery boundary: the current local rules adapter, later heuristic analysis and MAX-QGA archive are distinct components. The original engine and original eight-archetype/flow/commentary corpus remain separate retrieval targets.
+The conversation-history recovery search also returned no exact user-authored list or definitions for the original eight archetypes, and no complete user-authored commentary, flow-state, interplay or hidden-layer specification. It confirmed the requirement and the prohibition against substituting the later twelve-entry catalogue, but not the missing content itself.
+
+The user-supplied MAX-QGA archive description remains an owner-reported inventory. Physical files, per-node digests, the full book/manuscript, FEN registry and empirical run logs have not been independently inspected in this audit.
 
 ## 10. Source retrieval dependency
 
-The repository-side Gemini recovery inventory says the external Gemini archive has not yet been exported or inspected. The next recovery step is to search accessible repository history and archives fully, then ingest the user's authorized Gemini export (Gemini Apps activity/Gems where available) if the original source is not present in those repositories. The user must not provide passwords, authentication codes or API tokens in chat.
+The exact original eight archetypes and first-generation MAX-CHESS intelligence model remain **NOT RECOVERED**. Continue searching accessible repositories, historical branches, forks, bundles, release packages, project Library files and authorized Gemini/Copilot exports. Preserve immutable revisions and artifact digests when located.
+
+If the original materials are not present in accessible sources, request the relevant authorized export or one concrete archive/repository pointer before reconstructing. Do not ask for passwords, authentication codes or API tokens. Any reconstruction must have separate provenance and must not be labelled recovered original.
