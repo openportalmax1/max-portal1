@@ -75,7 +75,7 @@ No security gate is marked passed until current-head full and production audit J
 - No staging D1 migrations or staging Worker deployments.
 - No production D1 provisioning, migrations or Worker deployments.
 - No live payments, USDC acceptance, provider activation or settlement.
-- No custom domain, DNS zone, route or Access policy configuration.
+- No custom domain, DNS zone or route has been configured. Cloudflare Zero Trust Access is not enabled on the new account; read-only Access API inspection returned `access.api.error.not_enabled` (HTTP 403). The unified staging workflow now requires a verified self-hosted Access app and owner/CI policies on the Portal workers.dev hostname before any remote staging migration or deployment.
 - No PR merge and no MAX-CHESS R1 release approval.
 
 ## 8. Next gates
