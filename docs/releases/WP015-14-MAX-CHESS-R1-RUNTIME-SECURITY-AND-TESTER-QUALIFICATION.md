@@ -5,12 +5,12 @@
 **Target repository:** `openportalmax1/max-portal1`  
 **Work branch:** `wp015-13/max-chess-intelligence-recovery`  
 **Baseline:** `84cfe903daf8fc238dc077580c93f3f229bd2aa9`  
-**Qualification candidate:** record the exact PR head SHA at the time each run starts  
+**Qualification candidate:** record both the PR head SHA and GitHub synthetic merge SHA; exact-head runs must explicitly select the candidate branch/SHA  
 **Date:** 2027-01-01
 
 ## 1. Purpose and release boundary
 
-This work package advances the existing MAX-CHESS candidate from source audit toward reproducible runtime, security, physical-device and controlled-tester qualification.
+This work package advances the existing MAX-CHESS candidate from source audit toward reproducible runtime, security, physical-device and controlled-tester qualification. Local migrations against disposable test-only D1 databases are permitted where a declared test command requires them; this does not permit remote, staging or production migration under this qualification plan.
 
 MAX-CHESS is owner-designated proprietary MAX// IP. This plan does not authorise public source disclosure, PR merge, staging/production deployment, D1 migration, production identity activation, payments, settlement or live-money activity.
 
@@ -26,7 +26,7 @@ Every result must include:
 - device model, OS, browser version, GPU and WebGL renderer for physical-device runs;
 - reviewer and explicit PASS / FAIL / BLOCKED / NOT RUN disposition.
 
-A source file, configured test, workflow definition, review request or local UI screenshot is not a test result. A skipped test is not a pass. A CI run on another commit is not evidence for the candidate SHA.
+A source file, configured test, workflow definition, review request or local UI screenshot is not a test result. A skipped test is not a pass. A CI run on another commit is not evidence for the candidate SHA. For `pull_request` events, GitHub's default `actions/checkout@v4` checks out the synthetic PR merge commit (`github.sha`), while `github.event.pull_request.head.sha` identifies the candidate branch head. Record both. To obtain exact-head evidence, manually dispatch the relevant `workflow_dispatch` workflows with the branch selector set to `wp015-13/max-chess-intelligence-recovery`; the dispatch event's `github.sha` is the selected branch revision. Record the run's full `head_sha` and verify the checkout SHA in its logs. Keep these runs separate from synthetic merge-commit integration results.
 
 ## 3. Exact-candidate automated verification
 
@@ -53,7 +53,7 @@ Run on the exact candidate SHA:
 5. Marketplace API/customer journey/payment safety/seller tests as defined in `ci-marketplace.yml`.
 6. `npm run build:marketplace`
 7. `npm run test:e2e:marketplace` as a separate Marketplace browser suite, after confirming its server dependencies and config.
-8. `npm run test:e2e` for the root Portal E2E workflow, recorded separately from Marketplace E2E.
+8. `npm run test:e2e` for the root Portal E2E workflow, recorded separately from Marketplace E2E. Its Playwright web server invokes `npm run db:migrate:local`; this is permitted only against the disposable local D1 test database created for that run.
 
 Do not infer completion from the presence of these scripts. The current audit has not executed them. If the GitHub workflow cannot be started or no run appears, record BLOCKED/NOT RUN and do not claim a pass.
 
@@ -65,10 +65,10 @@ For this work package:
 - do not push candidate commits to `main`;
 - do not invoke production workflow dispatch;
 - do not set release approval variables or secrets;
-- do not apply migrations or deploy Workers/Pages;
+- do not apply remote, staging or production migrations or deploy Workers/Pages; local disposable test migrations described above are permitted;
 - keep PR checks limited to non-deploying verification.
 
-At the time of this source audit, no PR workflow runs or commit status checks were returned for the recorded candidate head. This is **NO RUN EVIDENCE**, not a passing result or a proven CI failure. Re-query the exact SHA after any CI event.
+At the time of the original source audit, no PR workflow runs or commit status checks were returned for the recorded candidate head. That historical absence is **NO RUN EVIDENCE**, not a passing result or a proven CI failure. Later WP015.36 snapshots must record current run IDs, candidate head SHA, synthetic merge SHA and checked-out SHA separately.
 
 ## 4. Runtime and functional acceptance
 
@@ -160,4 +160,4 @@ The candidate has meaningful source implementation and configured CI workflows. 
 
 The original proprietary engine and first-generation intelligence remain unavailable in the accessible source evidence. Do not advertise them as present in the candidate. A future limited tester scope may be considered only after the owner explicitly approves the exact feature disclosure and the applicable technical/security gates pass.
 
-**No merge, staging/production deployment, migration, production identity activation, payment or live-money operation is authorised.**
+**No merge, staging/production deployment, remote migration, production identity activation, payment or live-money operation is authorised by this qualification plan. Local disposable test D1 migrations are permitted as stated above.**
