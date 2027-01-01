@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 const bindings = env as unknown as {
   PROJECT_ICV_SCHEMA_TEST_DB: D1Database;
-  TEST_PROJECT_ICV_MIGRATION: string;
+  TEST_PROJECT_ICV_MIGRATION_BASE64: string;
 };
 const db = bindings.PROJECT_ICV_SCHEMA_TEST_DB;
 const rollback = [
@@ -15,7 +15,7 @@ const rollback = [
 
 beforeEach(async () => {
   await db.exec(rollback);
-  await db.exec(bindings.TEST_PROJECT_ICV_MIGRATION);
+  await db.exec(decodeMigration(bindings.TEST_PROJECT_ICV_MIGRATION_BASE64));
 });
 
 describe("isolated Project ICV executor schema", () => {
