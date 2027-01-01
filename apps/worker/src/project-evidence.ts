@@ -1,13 +1,3 @@
-import { sha256 } from './access.js';
-import { FREE_TIER_BUDGET } from './bemax/providers/workers-ai-budget.js';
-import type { Env } from './types.js';
-
-// Use the gateway's canonical request identity for local receipt recovery too.
-export function operationHash(env: Env, body: unknown, template: string | null) {
-  const providerId = env.PROJECT_ICV_PROVIDER_ID ?? 'workers-ai';
-  const model = env.PROJECT_ICV_MODEL ?? env.BEEMAX_REASONING_MODEL ?? FREE_TIER_BUDGET.defaultModel;
-  return sha256(JSON.stringify({ body, providerId, model, ...(template ? { template } : {}) }));
-}
 
 // Retain historical observations, but never reuse a withdrawn capability as current authority.
 export const registeredDependency = `EXISTS (SELECT 1 FROM capability_registry c
