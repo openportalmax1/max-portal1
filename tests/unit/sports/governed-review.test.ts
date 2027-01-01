@@ -6,7 +6,7 @@ import { signStaffJwt } from "../../../apps/worker/src/staff-jwt";
 import type { Env } from "../../../apps/worker/src/types";
 
 // Isolate the grant, identity and film delivery code from D1 and the renderer.
-vi.mock("../../../apps/worker/src/sports-investigation.ts", () => ({
+vi.mock("../../../apps/worker/src/sports-investigation.js", () => ({
   investigation: async () => ({
     synthetic: true,
     league: "NFL",
