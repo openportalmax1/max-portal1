@@ -14,7 +14,8 @@ const sql = statements.join("\n");
 const forbidden = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:products|staff_sessions|factory_runs|security_audit|access_audit)\b/i;
 if (forbidden.test(sql)) throw new Error("Portal-owned table detected in isolated Marketplace migration set");
 if (!sql.includes("CREATE TABLE marketplace_domain") || !sql.includes("'disposable'") ||
-    !sql.includes("marketplace_factory_refs") || !sql.includes("commerce_events"))
+    !sql.includes("marketplace_factory_refs") || !sql.includes("commerce_events") ||
+    !sql.includes("CREATE TABLE marketplace_commerce_control") || !sql.includes("'hold'"))
   throw new Error("Marketplace schema boundary or commerce event journal is incomplete");
 
 const directory = join("apps", "marketplace", "d1", "migrations");
