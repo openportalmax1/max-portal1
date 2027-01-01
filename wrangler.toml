@@ -46,10 +46,7 @@ migrations_dir = "apps/worker/d1/migrations"
 bindings = [
   { name = "MICROKERNEL_ACTOR", class_name = "MicrokernelProcessActor" },
   { name = "FACTORY_ACTOR", class_name = "ProductFactoryActor" },
-  { name = "INSTANT_SPACE", class_name = "InstantSpaceDurableObject" },
-  { name = "EXA_SEARCH_QUOTA", class_name = "ExaSearchQuota" },
-  { name = "WEB_DOMAIN_READER", class_name = "WebDomainReader" },
-  { name = "RESEARCH_READER_QUOTA", class_name = "ResearchReaderQuota" }
+  { name = "INSTANT_SPACE", class_name = "InstantSpaceDurableObject" }
 ]
 
 [exports.MicrokernelProcessActor]
@@ -61,18 +58,6 @@ type = "durable-object"
 storage = "sqlite"
 
 [exports.InstantSpaceDurableObject]
-type = "durable-object"
-storage = "sqlite"
-
-[exports.ExaSearchQuota]
-type = "durable-object"
-storage = "sqlite"
-
-[exports.WebDomainReader]
-type = "durable-object"
-storage = "sqlite"
-
-[exports.ResearchReaderQuota]
 type = "durable-object"
 storage = "sqlite"
 
