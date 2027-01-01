@@ -8,6 +8,7 @@ export async function sportsReview(
   actor: { id: string; role: string } | null,
   library?: Pick<Fetcher, "fetch">,
   investigate: typeof investigation = investigation,
+  simulate: typeof simulateSequence = simulateSequence,
 ) {
   const url = new URL(request.url),
     action = url.pathname.split("/").pop()!,
@@ -81,7 +82,7 @@ export async function sportsReview(
       (branch !== "baseline" && branch !== "opponent")
     )
       return reply({ error: "Stale edition" }, 409);
-    const sequence = simulateSequence(game, 123, branch);
+    const sequence = simulate(game, 123, branch);
     if (!sequence) return reply({ error: "Insufficient evidence" }, 409);
     const identity = await sha256(JSON.stringify(sequence));
     const film = await library.fetch(
