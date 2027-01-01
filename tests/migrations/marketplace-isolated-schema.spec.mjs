@@ -14,7 +14,7 @@ test("Marketplace staging migration is independently executable and contains onl
   assert.ok(migrations.includes("0059_marketplace_publications.sql"));
   for (const migration of migrations) {
     const sql = readFileSync(directory + "/" + migration, "utf8");
-    db.exec("BEGIN;\\n" + sql + "\\nCOMMIT;");
+    db.exec("BEGIN;\n" + sql + "\nCOMMIT;");
     assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), [], "foreign-key violation after " + migration);
   }
 
