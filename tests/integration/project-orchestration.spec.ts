@@ -338,7 +338,8 @@ it("waits for the actual reader's crawl delay before retrying a research project
   const browser=vi.fn(async()=>Response.json({success:true,result:"Synthetic regulator excerpt for review."}));
   const reader=new WebDomainReader(state,{WEB_ALLOWED_DOMAINS:"agency.gov",BROWSER:{quickAction:browser} as unknown as Pick<BrowserRun,"quickAction">});
   const namespace={idFromName:(name:string)=>name,get:()=>({fetch:(url:string,init:RequestInit)=>reader.fetch(new Request(url,init))})} as unknown as DurableObjectNamespace;
-  const sourceEnv={WEB_DOMAIN_READER:namespace,WEB_ALLOWED_DOMAINS:"agency.gov",RESEARCH_SOURCE_CATALOG:JSON.stringify([{url:"https://agency.gov/rules",title:"Synthetic regulations",source:"Synthetic agency",publishedAt:new Date(now-1000).toISOString(),keywords:["synthetic","regulations"]}])};
+  const quota={idFromName:(name:string)=>name,get:()=>({fetch:async()=>new Response(null,{status:204})})} as unknown as DurableObjectNamespace;
+  const sourceEnv={WEB_DOMAIN_READER:namespace,RESEARCH_READER_QUOTA:quota,WEB_ALLOWED_DOMAINS:"agency.gov",RESEARCH_SOURCE_CATALOG:JSON.stringify([{url:"https://agency.gov/rules",title:"Synthetic regulations",source:"Synthetic agency",publishedAt:new Date(now-1000).toISOString(),keywords:["synthetic","regulations"]}])};
   const source={fetch:(url:string,init:RequestInit)=>sourceGateway.fetch(new Request(url,init),sourceEnv)} as unknown as Fetcher;
   const configured={...runtime,RESEARCH_SOURCE:source};
   vi.stubGlobal("fetch",vi.fn(async(url:string)=>{
