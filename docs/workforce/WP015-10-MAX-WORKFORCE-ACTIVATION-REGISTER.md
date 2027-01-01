@@ -256,3 +256,20 @@ The root `wrangler.toml` at the repository baseline names Worker `max-portal` an
 - `icvs/max-layer.ts` defines a five-step plan, but its capability types reuse analysis, research, writing and review. It is not the five distinct ICV role prototype Architect, Researcher, Market, Risk and Synthesiser.
 - `apps/worker/d1/runtime-icv-seed.sql` defines four initial ICVs: `research-icv` active; `analysis-icv`, `writer-icv` and `review-icv` inactive. This seed is not evidence those records were applied to a currently deployed target.
 - `wrangler.project-icv.toml` defines a separate `portal-project-icv-executor` target with `workers_dev=false` and a legacy D1 reference. Root `wrangler.toml` defines Worker `max-portal` in a different legacy account. The Cloudflare connection used in this work could not find `max-portal`; it could inspect only `max-portal1` in the new account. Therefore production activation of the project-ICV path is UNVERIFIED.
+
+
+## 13. MAX-CHESS CIEB five-ICV pilot branch
+
+A separate experimental branch now contains the first five-role MAX-CHESS ICV adapter and CIEB coordinator:
+
+- Branch: `wp015-10-2/cieb-five-icv-prototype`
+- Draft PR: `https://github.com/openportalmax1/max-portal1/pull/5`
+- Latest assessed source revision at this register update: `2fe87f6250ae6e3b803db3b6c97a4da0bebf5ad6`
+- Runtime identities: Architect, Researcher, Market, Risk and Synthesiser.
+- Source components: `apps/worker/src/icvs/mesh/` and `apps/worker/test/icv-mesh.test.ts`.
+- Adapter maps five identities to the existing `ICVRegistry` and `ICVExecutionService`; it leaves them in `registered` state and does not auto-activate or deploy them.
+- Coordinator supports four concurrent analysis lanes, synthesis, run-scoped in-memory records, lane visibility, provenance checks, provider-reported token/compute/tool usage and orchestrator-counted messages/memory events.
+- This is a handler-injected prototype, not five live model agents. No D1 registration, deployed handler binding, runtime execution trace or comparative benchmark is verified.
+- Synthetic tests and Worker strict typecheck remain unexecuted. Cloudflare Pages/Marketplace build command passed, but the preview stage failed because root Wrangler configuration points to a different legacy Cloudflare account; no preview was created.
+
+**Workforce disposition:** FIVE-ROLE CIEB IMPLEMENTATION CANDIDATE / RUNTIME ADAPTER SOURCE PRESENT / NOT ACTIVATED / NOT EMPIRICALLY VALIDATED. This does not change the ten specialist-domain statuses or imply that the full MAX// workforce is operational.
