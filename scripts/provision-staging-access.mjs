@@ -1,37 +1,13 @@
 const account = process.env.CLOUDFLARE_ACCOUNT_ID;
 const token = process.env.CLOUDFLARE_API_TOKEN;
 const accountId = "3967f13e9c6ce899f4e177c113734a1e";
-const zoneId = process.env.STAGING_ZONE_ID;
-const portalDomain = process.env.PORTAL_STAGING_HOSTNAME;
-const marketplaceDomain = process.env.MARKETPLACE_STAGING_HOSTNAME;
+const idpId = process.env.PORTAL_STAGING_ACCESS_IDP_ID;
+const portalAppId = process.env.PORTAL_STAGING_ACCESS_APP_ID;
 const ciPrefix = "MAX// CI staging probe ";
 if (account !== accountId) throw new Error("Refusing non-canonical Cloudflare account");
 if (!token) throw new Error("Missing CLOUDFLARE_API_TOKEN");
-if (!zoneId || !portalDomain || !marketplaceDomain) throw new Error("STAGING_ZONE_ID, PORTAL_STAGING_HOSTNAME and MARKETPLACE_STAGING_HOSTNAME are required");
-for (const [label, domain] of [["Portal", portalDomain], ["Marketplace", marketplaceDomain]]) {
-  if (typeof domain !== "string" || domain.length > 253 || domain !== domain.toLowerCase() ||
-      !/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)) {
-    throw new Error(label + " staging hostname is invalid");
-  }
-}
-
+if (!idpId || !portalAppId) throw new Error("PORTAL_STAGING_ACCESS_IDP_ID and PORTAL_STAGING_ACCESS_APP_ID are required");
 const base = "https://api.cloudflare.com/client/v4/accounts/" + account;
-async function verifyZone() {
-  const response = await fetch("https://api.cloudflare.com/client/v4/zones/" + zoneId, {
-    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-    signal: AbortSignal.timeout(15000),
-  });
-  const data = await response.json();
-  if (!response.ok || data.success !== true || data.result?.id !== zoneId || data.result?.status !== "active") {
-    throw new Error("Staging zone is not active in the connected Cloudflare account: " + JSON.stringify(data.errors ?? data));
-  }
-  for (const domain of [portalDomain, marketplaceDomain]) {
-    if (domain === data.result.name || !domain.endsWith("." + data.result.name)) {
-      throw new Error("Staging hostname must be a subdomain of the verified staging zone: " + domain);
-    }
-  }
-  return data.result.name;
-}
 async function api(method, path, body) {
   const response = await fetch(base + path, {
     method,
@@ -123,7 +99,6 @@ async function ensurePublicApp({ app, name, domain, idpId, ownerEmail }) {
   return { appId: result.id, policyId, domain };
 }
 
-const zoneName = await verifyZone();
 const org = await api("GET", "/access/organizations");
 if (org.deny_unmatched_requests !== true || org.strict_service_token_auth !== true ||
     org.disable_end_user_app_creation !== true || org.session_duration !== "12h") {
@@ -131,13 +106,13 @@ if (org.deny_unmatched_requests !== true || org.strict_service_token_auth !== tr
 }
 
 const providers = await api("GET", "/access/identity_providers");
-const oneTimePin = providers.find((p) => p.type === "onetimepin");
+const oneTimePin = providers.find((p) => p.id === idpId && p.type === "onetimepin");
 if (!oneTimePin) throw new Error("One-time PIN identity provider is missing");
 
 const apps = await api("GET", "/access/apps");
 const portalExisting = apps.find((app) => app.name === "MAX Portal Staging");
 const marketplaceExisting = apps.find((app) => app.name === "MAX Marketplace Staging");
-if (!portalExisting) throw new Error("MAX Portal Staging Access application must be provisioned before this gate");
+if (!portalExisting || portalExisting.id !== portalAppId) throw new Error("MAX Portal Staging Access application ID does not match the approved application");
 
 await removeStaleCiProbes(apps);
 
@@ -153,21 +128,20 @@ const ownerEmail = portalOwnerPolicies[0].include[0].email.email;
 const portal = await ensurePublicApp({
   app: portalExisting,
   name: "MAX Portal Staging",
-  domain: portalDomain,
+  domain: "max-portal-staging.openportalmax1.workers.dev",
   idpId: oneTimePin.id,
   ownerEmail,
 });
 const marketplace = await ensurePublicApp({
   app: marketplaceExisting,
   name: "MAX Marketplace Staging",
-  domain: marketplaceDomain,
+  domain: "marketplace-staging.openportalmax1.workers.dev",
   idpId: oneTimePin.id,
   ownerEmail,
 });
 
 console.log(JSON.stringify({
   organization: { name: org.name, auth_domain: org.auth_domain, deny_unmatched_requests: org.deny_unmatched_requests },
-  zone: { id: zoneId, name: zoneName },
   identityProvider: { id: oneTimePin.id, type: "onetimepin" },
   applications: [portal, marketplace],
   access: "owner-only; no service-token bypass; stale CI probe credentials removed before provisioning",
