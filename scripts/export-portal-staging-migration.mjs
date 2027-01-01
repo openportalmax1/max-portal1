@@ -22,7 +22,7 @@ await rm(directory, { recursive: true, force: true });
 await mkdir(directory, { recursive: true });
 for (const migration of isolated) {
   const fileName = migration.name.endsWith(".sql") ? migration.name : migration.name + ".sql";
-  const migrationSql = migration.queries.map((query) => query.trim()).filter(Boolean).join("\n") + "\n";
+  const migrationSql = migration.queries.map((query) => query.trim()).filter(Boolean).join(";\n") + ";\n";
   if (!migrationSql.trim()) throw new Error("Empty Portal migration: " + fileName);
   await writeFile(join(directory, fileName), migrationSql, { encoding: "utf8", flag: "w" });
 }
