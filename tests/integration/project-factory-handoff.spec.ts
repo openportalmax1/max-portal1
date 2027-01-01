@@ -5,7 +5,7 @@ import worker from "../../apps/worker/src/index";
 import { sha256 } from "../../apps/worker/src/access";
 import type { Env } from "../../apps/worker/src/types";
 
-const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[]; TEST_ROLLBACKS: Record<string, string>; TEST_RUNTIME_SEED: string };
+const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[]; TEST_ROLLBACKS: Record<string, string> };
 const executor = { fetch: async (_url: string, init: RequestInit) => {
   const b = JSON.parse(init.body as string) as Record<string, unknown>;
   return Response.json({ projectId: b.projectId, stepId: b.stepId, assignmentId: b.assignmentId, icvId: b.icvId, summary: "Synthetic design for review", payload: { text: "Draft" } });
@@ -33,7 +33,6 @@ async function completeProject(project: Project) {
 }
 beforeAll(async () => {
   await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS);
-  await bindings.DB.exec(bindings.TEST_RUNTIME_SEED);
   const now = new Date().toISOString();
   await bindings.DB.prepare("INSERT INTO icv_registry(id,name,role,domain,status,supervisor,updated_by,created_at,updated_at) VALUES('analysis-icv','Analysis ICV','analysis','global','inactive','governor','governor',?,?)").bind(now, now).run();
   await bindings.DB.prepare("UPDATE icv_registry SET status='active' WHERE id='analysis-icv'").run();
