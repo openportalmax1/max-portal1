@@ -9,7 +9,7 @@ import type { Env } from "../../apps/worker/src/types";
 import { discoverySections, maxLayerSteps, MAX_LAYER } from "../../icvs/max-layer";
 import { discoveryPrompt, parseDiscovery } from "../../apps/worker/src/max-layer-discovery";
 
-const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[]; TEST_RUNTIME_SEED: string };
+const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[] };
 const runtime = { ...bindings, ENV:"test", ENVIRONMENT:"test", PROJECT_ICV_EXECUTOR_ENABLED:"true", PROJECT_ICV_EXECUTOR_SECRET:"synthetic-project-icv-signing-secret-32-bytes" };
 const idea = "People return to familiar radio programs after moving away. Why?";
 const question = "How do radio rituals sustain belonging after relocation?";
@@ -21,7 +21,6 @@ const packageDraft = {
 };
 beforeAll(async () => {
   await applyD1Migrations(bindings.DB,bindings.TEST_MIGRATIONS);
-  await bindings.DB.exec(bindings.TEST_RUNTIME_SEED);
   const now = new Date().toISOString();
   for (const [id,role] of [["research-icv","research"],["analysis-icv","analysis"],["writer-icv","writing"],["review-icv","review"]]) {
     await bindings.DB.prepare("INSERT INTO icv_registry(id,name,role,domain,status,supervisor,updated_by,created_at,updated_at) VALUES(?,?,?,'global','inactive','governor','governor',?,?)").bind(id,id,role,now,now).run();
