@@ -5,9 +5,9 @@ import worker from "../src/index";
 import type { Env } from "../src/types";
 import { publicWebUrl, searchWeb } from "../src/bemax/web/search";
 
-const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[]; TEST_RUNTIME_SEED: string };
+const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[] };
 const headers = { Authorization: "Bearer synthetic-test-token", Origin: "http://localhost:5173", "Content-Type": "application/json" };
-beforeAll(async () => { await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS); await bindings.DB.exec(bindings.TEST_RUNTIME_SEED); });
+beforeAll(async () => { await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS); });
 afterEach(() => vi.unstubAllGlobals());
 async function call(path: string, body: unknown, extra: Partial<Env> = {}, auth = true) {
   const ctx = createExecutionContext();
