@@ -5,6 +5,7 @@ import { sha256 } from "../../apps/worker/src/access";
 import identityWorker from "../../apps/customer-identity/src/index";
 import { marketplaceApi } from "../../apps/worker/src/marketplace";
 import type { Env } from "../../apps/worker/src/types";
+import { grantSyntheticCommerceClearance } from "../helpers/marketplace-commerce";
 
 const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[]; TEST_MARKET: D1Migration[]; OTHER_DB: D1Database };
 const origin = "https://market.test";
@@ -14,6 +15,7 @@ const identityConfig = { OIDC_ISSUER: issuer, OIDC_CLIENT_ID: "synthetic-client"
 beforeAll(async () => {
   await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS);
   await applyD1Migrations(bindings.OTHER_DB, bindings.TEST_MARKET);
+  await grantSyntheticCommerceClearance(bindings.DB);
   for (const db of [bindings.DB, bindings.OTHER_DB]) await db.batch([
     db === bindings.OTHER_DB
       ? db.prepare("INSERT INTO marketplace_factory_refs VALUES('product','MAX-GAMES','unit',?,'release','synthetic',1)").bind("a".repeat(64))
