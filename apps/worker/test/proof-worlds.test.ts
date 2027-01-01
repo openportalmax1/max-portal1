@@ -7,7 +7,7 @@ import worker from "../src/index";
 import { applyWorldAction, createProofWorld } from "../../../max-core/world/proof";
 import type { Env } from "../src/types";
 
-const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[]; TEST_ROLLBACKS: Record<string, string>; TEST_OPENAPI: string; TEST_RUNTIME_SEED: string };
+const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[]; TEST_ROLLBACKS: Record<string, string>; TEST_OPENAPI: string };
 const governor = { Authorization: "Bearer synthetic-test-token", Origin: "http://localhost:5173" };
 const operator = { Authorization: "Bearer synthetic-operator-token", Origin: "http://localhost:5173" };
 let otherEnv: Env;
@@ -21,7 +21,6 @@ const create = (name = "Crossroads", key = "world-test-key") => ({ method: "POST
 const update = (version: number, action: unknown) => ({ method: "PATCH", headers: governor, body: JSON.stringify({ version, action }) });
 beforeAll(async () => {
   await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS);
-  await bindings.DB.exec(bindings.TEST_RUNTIME_SEED);
   otherEnv = { ...bindings, STAFF_CREDENTIALS: JSON.stringify([{ id: "other", role: "Governor", tokenSha256: await sha256("other-world-owner") }]) };
 });
 afterEach(() => { vi.restoreAllMocks(); });
