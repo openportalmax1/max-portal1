@@ -76,7 +76,7 @@ export function providerConfig(env: Env): ProviderConfig[] {
     providers.push({
       id: "workers-ai", name: "Cloudflare Workers AI", type: "workers-ai",
       models: [env.BEEMAX_REASONING_MODEL ?? FREE_TIER_BUDGET.defaultModel], capabilities: ["reasoning"],
-      credentialConfigured: Boolean(env.CLOUDFLARE_ACCOUNT_ID && /^[a-f0-9]{32}$/i.test(env.CLOUDFLARE_ACCOUNT_ID) && env.CLOUDFLARE_API_TOKEN?.trim()),
+      credentialConfigured: Boolean(env.AI?.run || (env.CLOUDFLARE_ACCOUNT_ID && /^[a-f0-9]{32}$/i.test(env.CLOUDFLARE_ACCOUNT_ID) && env.CLOUDFLARE_API_TOKEN?.trim())),
       enabled: true, budgetUsd: 0, staleAfterMs: 60000,
     });
   }
