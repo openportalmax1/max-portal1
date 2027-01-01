@@ -47,6 +47,15 @@ export async function install(price: number) {
   await reset();
   await applyD1Migrations(db, bindings.TEST_MIGRATIONS);
   await applyD1Migrations(payments, bindings.TEST_PAYMENT_MIGRATIONS);
+  const commerceControl = await db.prepare("SELECT id FROM marketplace_commerce_control WHERE id=1").first();
+  if (commerceControl) {
+    await db.prepare(`UPDATE marketplace_commerce_control
+      SET state='clear', source='portal-governor',
+        reason='Synthetic test fixture only; never valid outside the test database',
+        proof_digest=?, verified_at=datetime('now'),
+        valid_until=datetime('now','+1 hour'), updated_at=CURRENT_TIMESTAMP
+      WHERE id=1`).bind("a".repeat(64)).run();
+  }
   await db.batch([
     db.prepare("INSERT INTO products(id,name,stage) VALUES('book','Book','Published')"),
     db.prepare("INSERT INTO marketplace_creators(id,slug,name) VALUES('publisher','writer','Writer')"),
