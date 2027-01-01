@@ -75,3 +75,45 @@ The Marketplace staging config uses a public workers.dev hostname for catalogue 
 **Next work package:** WP015.37 — Exact-Head CI Completion and Zero-Trust Staging Readiness.  
 **Objective:** Complete current-head automated verification and enable a verified private Portal staging boundary before any remote staging mutation.  
 **Immediate deliverable:** Final exact-head CI ledger, verified Cloudflare Access app/policies, and a staging-ready acceptance report with explicit GO/NO-GO decisions.
+
+
+## Latest continuation — WP015.38 (2027-01-01)
+
+**Candidate head:** `5eea2d2c5cf93f29d0536cab6a20676675b1830f`  
+**PR #8:** open, draft, unmerged.  
+**Disposition:** EXACT-HEAD SECURITY PASS; OTHER EXACT-HEAD CHECKS QUEUED; ACCESS ONBOARDING BLOCKED; NO REMOTE STAGING WRITES.
+
+### Exact-head verification
+
+- Exact-head push Dependency Security/SBOM run `53197587365`: **PASS**. Exact lockfile install, full and production dependency audits, CycloneDX 1.6 generation, independent schema validation, critical/high gate and artifact upload all completed successfully.
+- At the immediately preceding exact candidate `8c43f9afb186ade4a1a9c806d9d3d06537066d51`, Marketplace & MAX-CHESS run `53197251959` passed all typechecks, chess unit and Worker integration tests, Marketplace customer/API tests, bundle build, isolated Portal/Marketplace schema export and validation, and route/infrastructure boundary checks. Dependency/SBOM run `53197251976` also passed. These are historical parent-head results, not certification of `5eea2d2`.
+- OpenAPI PR merge-ref run `53197256133` passed at the synthetic merge ref for `8c43f9a`; it is not exact-head evidence.
+- The eight exact-head push workflows at `5eea2d2` were queued at this snapshot: Marketplace/MAX-CHESS `53197587254`, Runtime E2E `53197587206`, workspace typecheck `53197587214`, Security/SBOM `53197587365`, Cloudflare build/test `53197587321`, MAX-CORE `53197587252`, catalogue integrity `53197587231`, and OpenAPI `53197587273`. Only Security/SBOM is complete; no results are claimed for the others.
+- PR merge-ref checks were also queued/in progress and are tracked separately from exact-head push runs.
+
+### Staging workflow repair
+
+- Inspection found the preceding commit had corrupted `.github/workflows/cloudflare-staging.yml`: the specialist deployment shell block was truncated, and duplicate/incomplete `deploy-apps` and `acceptance` job fragments were present.
+- Restored the complete 366-line unified staging workflow from the last known-good revision, retaining the Zero Trust Access preflight ahead of all remote D1 migrations.
+- Portal's committed staging config remains `workers_dev = false`. After Access preflight succeeds, the application deploy job creates a temporary CI-only Wrangler config with `workers_dev = true` and deploys that config. The committed staging config is not weakened. Marketplace remains a separate public catalogue-only staging surface.
+- This repair is committed at `5eea2d2`; the candidate-head Cloudflare checks are still pending. The unified deployment workflow has not been run on `main`.
+
+### Current infrastructure and remaining blockers
+
+- A fresh Cloudflare Access API check again returned HTTP 403, `access.api.error.not_enabled`, for account `3967f13e9c6ce899f4e177c113734a1e`. This is an account onboarding gate, not a missing application/policy configuration that can safely be bypassed.
+- Cloudflare's documented onboarding requires opening the Zero Trust dashboard, choosing the organization/team name, and completing plan selection. Only after onboarding can the self-hosted Portal staging application, owner-only Allow policy and CI Service Auth policy be created and verified. The API preflight intentionally blocks migration/deployment until then.
+- Current specialist configs remain fail-closed: Project ICV uses its isolated D1 and Workers AI with billable providers disabled and a zero-dollar budget; Research Source has a zero daily quota; Exa Search is disabled; all three specialist Workers have workers.dev and preview URLs disabled.
+- Portal committed config keeps workers.dev and previews disabled. Marketplace is intentionally public only for allowlisted catalogue reads; identity, checkout, payments, settlement, downloads, fulfilment, seller/owner intake, staff and Portal control-plane routes remain disabled.
+- No remote D1 migrations, Worker deployments, HMAC secret writes, DNS/custom-domain changes, production mutations, payment activation or live-money operations have occurred. The three staging D1 databases remain isolated and empty.
+
+### Next sequence
+
+1. Complete all eight exact-head push checks and the separate PR merge-ref checks for `5eea2d2`; repair any failures and repeat against the resulting head.
+2. Complete Cloudflare Zero Trust onboarding in the account dashboard, then create and verify the exact Portal workers.dev Access application, owner Allow policy, CI Service Auth policy and service-token credentials.
+3. Populate the protected GitHub `staging` environment only after the Cloudflare objects and token are verified.
+4. Run the protected main-branch unified staging workflow; Access preflight must pass before isolated migrations or Worker deployment.
+5. Perform staged health, service-binding, route-denial, quota, rollback and tester-access acceptance. Keep production, payments and MAX-CHESS R1 release gates closed.
+
+**Next WP:** WP015.39 — Exact-Head CI Closure and Zero-Trust Onboarding.  
+**Objective:** Finish exact candidate verification and establish a verified authenticated Portal staging boundary without bypassing release gates.  
+**Immediate deliverable:** Green exact-head/merge-ref evidence ledger plus verified Access policy and staging GO/NO-GO record.
