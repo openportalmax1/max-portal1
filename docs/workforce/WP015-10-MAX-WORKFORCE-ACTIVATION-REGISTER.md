@@ -184,3 +184,19 @@ These findings strengthen the implementation inventory while preserving the oper
 - Security implementation artefacts exist; runtime security acceptance remains unverified.
 - A Cloudflare Worker is deployed; public reachability and application health remain unverified.
 - MAX SIM and MAX VIRTUAL must be assessed against their actual execution paths, not placeholder directories or historical artifacts alone.
+
+
+## 11. Coordinated Intelligence Efficiency Benchmark (CIEB)
+
+The MAX// workforce will be evaluated using the **MAX// Coordinated Intelligence Efficiency Benchmark (CIEB) v0.1**, proposed as an internal experimental protocol.
+
+- Protocol: `docs/research/CIEB-MAX-COORDINATED-INTELLIGENCE-EFFICIENCY-BENCHMARK.md`
+- First application: `docs/research/WP015-10-1-CIEB-FIVE-ICV-MAX-CHESS-PILOT.md`
+- Experimental arms: 25-agent generic baseline; five-agent specialist baseline; five-lane ICV mesh.
+- Five ICV lanes: Architect, Researcher, Market, Risk and Synthesiser.
+- Ten MAX// specialist workforce units remain separate domain capabilities; ICVs coordinate identity, context, provenance and permissions across capabilities.
+- Pilot design: 10 fixed MAX-CHESS tasks × 3 arms × 3 repetitions = 90 planned task-runs.
+
+**Current disposition:** CIEB protocol and pilot design are documented. Instrumented five-ICV runtime is not yet established; no empirical run has started. Historical Run 001 and Run 002 scores remain illustrative and are not carried into the workforce evidence ledger as measured performance.
+
+The proposed BEQ is retained as a composite index, with normalized components and raw metric reporting. Feasibility, security and release acceptance remain independent gates. No external comparative superiority claim is permitted.
