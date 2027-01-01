@@ -161,7 +161,7 @@ describe("host-bound kernel services", () => {
     const { Kernel } = await import("../../../max-core/runtime/index");
     const { captureRuntimeSnapshot, restoreRuntimeSnapshot } = await import("../../../max-core/runtime/recovery/RecoveryPolicy");
     const { ProvenanceRecorder } = await import("../../../max-core/provenance/ProvenanceRecorder");
-    const local = { ...bindings, STAFF_JWT_SECRET: "synthetic-only-signing-key-at-least-32-characters" };
+    const local = { ...bindings, STAFF_JWT_SECRET: "synthetic-only-signing-key-at-least-32-characters", PROJECT_ICV_EXECUTOR_SECRET: "synthetic-project-icv-signing-secret-32-bytes" };
     const ownerId = "governor", sessionId = crypto.randomUUID(), icvId = "analysis-icv";
     const now = Date.now(), stamp = new Date(now).toISOString();
     await local.DB.batch([
