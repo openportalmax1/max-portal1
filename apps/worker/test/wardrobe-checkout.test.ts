@@ -8,12 +8,14 @@ import marketplaceWorker from "../src/marketplace-worker";
 import type { Env } from "../src/types";
 import { randomToken } from "../src/customer-auth";
 import { sha256 } from "../src/access";
+import { grantSyntheticCommerceClearance } from "../../../tests/helpers/marketplace-commerce";
 
 const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[]; TEST_ROLLBACKS: Record<string, string> };
 const origin = "https://max.test";
 
 beforeAll(async () => {
   await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS);
+  await grantSyntheticCommerceClearance(bindings.DB);
 });
 
 async function customerFixture() {
