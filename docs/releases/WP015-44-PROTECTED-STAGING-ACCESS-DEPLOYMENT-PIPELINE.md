@@ -2,7 +2,7 @@
 
 **Status:** pipeline implementation committed; exact-head CI pending; staging not deployed.  
 **Branch:** `wp015-13/max-chess-intelligence-recovery`  
-**Pre-report candidate SHA:** `aa87f6415383edaac43a01e03249dc9e4d4ee02a`  
+**Pre-report candidate SHA:** `0fef942f925c334fc427178ea03f541a02d6db8e`  
 **PR:** #8 (open, draft, unmerged)
 
 ## Verified account Access state
@@ -29,11 +29,12 @@ The unified staging workflow now enforces this order on `main` only:
 5. Deploy Research Source, Exa Search and Project ICV as private specialist Workers.
 6. Deploy Portal and Marketplace with `workers_dev=false` and `preview_urls=false`.
 7. Only after both Workers exist, run `scripts/provision-staging-access.mjs`:
-   - Change Portal Access to a Worker destination.
-   - Preserve and validate its exact owner-only policy and one-time PIN IdP.
-   - Create the Marketplace Worker Access application and equivalent owner-only policy.
+   - Configure Portal and Marketplace hostname-based Access applications for their exact workers.dev hostnames.
+   - Preserve and validate the Portal's exact owner-only policy and one-time PIN IdP.
+   - Create the Marketplace hostname Access application and equivalent owner-only policy.
+   - Remove stale CI-probe policies/tokens bearing the dedicated MAX// CI probe prefix.
    - Fail closed on unexpected policies or identity changes.
-8. Only after Worker-level Access is attached, create temporary Wrangler configs enabling `workers_dev=true` and deploy the two app Workers again. The committed configs remain private and retain `workers_dev=false`; no public workers.dev URL is enabled before Access.
+8. Only after hostname-based Access applications and owner-only policies are attached, create temporary Wrangler configs enabling `workers_dev=true` and deploy the two app Workers again. The committed configs remain private and retain `workers_dev=false`; no public workers.dev URL is enabled before Access.
 9. Test unauthenticated requests to both staging workers.dev hostnames and require Access to return 302, 401 or 403.
 
 This uses Cloudflare's Worker-level Access destination, which protects all requests to the Worker, including its workers.dev hostname and preview deployments. The deployment pipeline does not use a public bypass or temporary unauthenticated staging route.
