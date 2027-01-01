@@ -49,3 +49,17 @@ After the queued run completes:
 - Complete non-npm asset, license-notice and external-service inventory.
 
 **Release disposition:** WP015.21 IN PROGRESS; MAX-CHESS R1 remains NO-GO until the audit and complete release security review pass. No dependency updates, merges, production deployment, migrations or live-money actions are authorized or performed.
+
+
+## 5. Execution result — updated by WP015.24
+
+The first completed Dependency Security and SBOM run for the candidate PR is run `53175726371`. It checked out the PR's synthetic merge commit `9927907cc39e41153c9b231c79193bc83c0102ed` (candidate branch head at the time: `fe4995073dbef862a789fd0e3a1770c99a1f9a6c`). The exact lockfile SHA-256 was `53d152969133c74f9be2a7786f6feb4ae0af8e590e649ee60f8fc17dd4d52ff8`.
+
+- Full audit: 7 vulnerable package entries (1 critical, 4 high, 1 moderate, 1 low).
+- Production-only audit: 1 low Hono finding; do not classify all seven as production vulnerabilities.
+- CycloneDX generator `@cyclonedx/cyclonedx-npm@7.0.1 --validate` failed with `ERROR | cannot validate BOM.`
+- Artifact `18415342977` uploaded audit JSON/stderr/exit-code evidence. The downloaded ZIP contained no usable CycloneDX SBOM.
+- The audit identifies Vite 8.3.5 (critical), Hono 4.13.23 (low), semver 7.8.5 (moderate), ws 8.23.1 (high), Wrangler 4.152.0 (high aggregate), `@cloudflare/vitest-plugin` 1.4.7 (high aggregate), and Miniflare 5.20261019.2-beta (high).
+- The automatic fix suggestion for `@cloudflare/vitest-plugin` is a major downgrade to `0.0.0`; do not apply it blindly.
+
+**Updated status: FAIL — audit evidence captured; SBOM generation/validation failed; critical/high security gate not cleared.** No dependency changes were made. WP015.24 records the exact findings and action plan. MAX-CHESS R1 remains NO-GO.
