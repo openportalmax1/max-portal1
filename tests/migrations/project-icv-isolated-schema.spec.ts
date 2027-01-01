@@ -2,10 +2,10 @@ import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 
 const bindings = env as unknown as {
-  PROJECT_ICV_TEST_DB: D1Database;
+  PROJECT_ICV_SCHEMA_TEST_DB: D1Database;
   TEST_PROJECT_ICV_MIGRATION: string;
 };
-const db = bindings.PROJECT_ICV_TEST_DB;
+const db = bindings.PROJECT_ICV_SCHEMA_TEST_DB;
 const rollback = [
   "DROP TRIGGER IF EXISTS project_icv_no_delete",
   "DROP TRIGGER IF EXISTS project_icv_response_immutable",
