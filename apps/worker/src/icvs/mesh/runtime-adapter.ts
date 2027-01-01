@@ -14,17 +14,9 @@ const DEFINITIONS: readonly { lane: FiveIcvLane; id: string; name: string; objec
 /** Registers five distinct identities in the existing in-memory ICV registry. Does not activate them. */
 export function registerFiveIcvIdentities(registry: ICVRegistry, now = new Date().toISOString()) {
   return DEFINITIONS.map((definition) => registry.register({
-    id: definition.id,
-    name: definition.name,
-    role: "custom",
-    version: "0.1.0",
-    objectives: [definition.objective],
-    capabilities: [definition.capability],
-    confidence: 0,
-    effectiveness: 0,
-    memoryIds: [],
-    createdAt: now,
-    updatedAt: now,
+    id: definition.id, name: definition.name, role: "custom", version: "0.1.0",
+    objectives: [definition.objective], capabilities: [definition.capability],
+    confidence: 0, effectiveness: 0, memoryIds: [], createdAt: now, updatedAt: now,
   } satisfies ICV));
 }
 
@@ -33,14 +25,10 @@ export function createRuntimeBackedFiveIcvHandlers(execution: ICVExecutionServic
   const invoke = async (lane: FiveIcvLane, input: CiebLaneInput): Promise<unknown> => {
     const definition = DEFINITIONS.find((item) => item.lane === lane)!;
     const result = await execution.execute(definition.id, {
-      id: `${input.runId}:${input.mission.id}:${input.mission.taskId}:${lane}`,
-      objective: input.mission.objective,
-      input,
-      capability: definition.capability,
+      id: JSON.stringify([input.runId, input.mission.id, input.mission.taskId, lane]),
+      objective: input.mission.objective, input, capability: definition.capability,
     });
-    if (!result.success) {
-      throw new Error(`Existing ICV runtime did not execute ${lane}; verify registration, lifecycle and trusted handler binding.`);
-    }
+    if (!result.success) throw new Error(`Existing ICV runtime did not execute ${lane}; verify registration, lifecycle and trusted handler binding.`);
     return result.output;
   };
   return {

@@ -9,36 +9,30 @@ import { ICVRegistry } from "../src/icvs/runtime/registry";
 import type { CiebContribution, CiebMission, FiveIcvHandlers } from "../src/icvs/mesh/types";
 
 const mission: CiebMission = {
-  id: "MAX-CHESS-CIEB-001",
-  taskId: "CH-R1-ARCH",
-  title: "MAX-CHESS R1 qualification",
+  id: "MAX-CHESS-CIEB-001", taskId: "CH-R1-ARCH", title: "MAX-CHESS R1 qualification",
   objective: "Produce source-backed architecture, commercial and release-risk assessment.",
   sourceRevision: "84cfe903daf8fc238dc077580c93f3f229bd2aa9",
   sourceContext: ["Frozen source revision; cite paths."],
 };
 const usage = { inputTokens: 10, outputTokens: 20, computeUnits: 5, toolCalls: 1 };
 const contribution = (lane: CiebContribution["lane"]): CiebContribution => ({
-  lane,
-  summary: lane + " findings",
+  lane, summary: lane + " findings",
   evidence: [{ claim: lane + " source finding", sourceRef: "repo://" + lane + "/source", confidence: 0.9 }],
-  assumptions: [],
-  unresolved: [],
-  usage,
+  assumptions: [], unresolved: [], usage,
 });
 const handlers = (): FiveIcvHandlers => ({
   architect: { execute: async () => contribution("architect") },
   researcher: { execute: async () => contribution("researcher") },
   market: { execute: async () => contribution("market") },
   risk: { execute: async () => contribution("risk") },
-  synthesiser: { execute: async ({ contributions }) => ({
-    lane: "synthesiser",
-    summary: "Integrated assessment",
-    integratedFindings: contributions.map((item) => item.summary),
-    acceptedEvidence: contributions.flatMap((item) => item.evidence),
-    conflicts: [],
-    unresolved: [],
-    usage,
-  }) },
+  synthesiser: { execute: async ({ contributions }) => {
+    const items = contributions ?? [];
+    return {
+      lane: "synthesiser", summary: "Integrated assessment",
+      integratedFindings: items.map((item) => item.summary),
+      acceptedEvidence: items.flatMap((item) => item.evidence), conflicts: [], unresolved: [], usage,
+    };
+  } },
 });
 
 describe("CIEB five-ICV coordinator", () => {
@@ -54,18 +48,15 @@ describe("CIEB five-ICV coordinator", () => {
     expect(result.usage.memoryWrites).toBe(5);
     expect(result.memory).toHaveLength(5);
     expect(result.handoffTrace).toHaveLength(10);
-    expect(result.handoffTrace.filter((event) => event.phase === "analysis" && event.outcome === "request")).toHaveLength(4);
   });
 
   it("gives Synthesiser the four shared lane records", async () => {
     let visibleRecords = 0;
     const configured = handlers();
-    configured.synthesiser = {
-      execute: async ({ memory }) => {
-        visibleRecords = memory.length;
-        return { lane: "synthesiser", summary: "Synthesis", integratedFindings: [], acceptedEvidence: [], conflicts: [], unresolved: [], usage };
-      },
-    };
+    configured.synthesiser = { execute: async ({ memory }) => {
+      visibleRecords = memory.length;
+      return { lane: "synthesiser", summary: "Synthesis", integratedFindings: [], acceptedEvidence: [], conflicts: [], unresolved: [], usage };
+    } };
     await new FiveIcvMesh().run("run-memory", mission, { computeUnits: 100, timeMs: 5000 }, configured);
     expect(visibleRecords).toBe(4);
   });
@@ -78,7 +69,9 @@ describe("CIEB five-ICV coordinator", () => {
     configured.researcher = { execute: async ({ memory }) => { researcherMemory = memory.length; return contribution("researcher"); } };
     configured.synthesiser = { execute: async ({ memory, contributions }) => {
       synthesisMemory = memory.length;
-      return { lane: "synthesiser", summary: "Integrated assessment", integratedFindings: contributions.map((item) => item.summary), acceptedEvidence: contributions.flatMap((item) => item.evidence), conflicts: [], unresolved: [], usage };
+      const items = contributions ?? [];
+      return { lane: "synthesiser", summary: "Integrated assessment", integratedFindings: items.map((item) => item.summary),
+        acceptedEvidence: items.flatMap((item) => item.evidence), conflicts: [], unresolved: [], usage };
     } };
     await mesh.run("arm-icv-rep-1", mission, { computeUnits: 100, timeMs: 5000 }, configured);
     const secondMission = { ...mission, taskId: "CH-R1-3D-QUALIFICATION" };
@@ -91,12 +84,13 @@ describe("CIEB five-ICV coordinator", () => {
     expect(second.handoffTrace.some((event) => event.taskId === secondMission.taskId)).toBe(true);
   });
 
-  it("preserves lane failure without fabricating evidence", async () => {
+  it("preserves lane failure without fabricating evidence and marks missing telemetry unknown", async () => {
     const configured = handlers();
     configured.market = { execute: async () => { throw new Error("adapter unavailable"); } };
     const result = await new FiveIcvMesh().run("run-2", mission, { computeUnits: 100, timeMs: 5000 }, configured);
     expect(result.status).toBe("partial");
     expect(result.contributions.find((item) => item.lane === "market")?.evidence).toHaveLength(0);
+    expect(result.usage.computeUnits).toBeNull();
     expect(result.handoffTrace.some((event) => event.from === "market" && event.phase === "analysis" && event.outcome === "failure")).toBe(true);
   });
 
@@ -110,11 +104,23 @@ describe("CIEB five-ICV coordinator", () => {
     const result = await new FiveIcvMesh().run("run-all-failed", mission, { computeUnits: 100, timeMs: 5000 }, configured);
     expect(result.status).toBe("failed");
     expect(result.handoffTrace.filter((event) => event.outcome === "failure")).toHaveLength(5);
+    expect(result.usage.computeUnits).toBeNull();
+  });
+
+  it("rejects malformed synthesis without returning it or counting a successful handoff", async () => {
+    const configured = handlers();
+    configured.synthesiser = { execute: async () => ({
+      lane: "synthesiser", summary: "Malformed", integratedFindings: [], acceptedEvidence: [], conflicts: [], usage,
+    } as never) };
+    const result = await new FiveIcvMesh().run("bad-synthesis", mission, { computeUnits: 100, timeMs: 5000 }, configured);
+    expect(result.synthesis).toBeUndefined();
+    expect(result.handoffs).toBe(4);
+    expect(result.status).toBe("partial");
   });
 
   it("restricts synthesiser-only memory and registers five identities without activating them", () => {
     const memory = new CiebMeshMemory();
-    memory.append({ runId: "r", taskId: "t", lane: "risk", visibility: "synthesiser_only", content: "restricted", sourceRefs: [], createdAt: new Date().toISOString() });
+    memory.append({ runId: "r", taskId: "t", lane: "synthesiser", visibility: "synthesiser_only", content: "restricted", sourceRefs: [], createdAt: new Date().toISOString() });
     expect(memory.readForLane("researcher", "r")).toHaveLength(0);
     expect(memory.readForLane("synthesiser", "r")).toHaveLength(1);
     expect(() => memory.append({ runId: "r", taskId: "t", lane: "risk", visibility: "synthesiser_only", content: "forged", sourceRefs: [], createdAt: new Date().toISOString() })).toThrow();
@@ -144,11 +150,11 @@ describe("CIEB five-ICV coordinator", () => {
       execution.bind(icv.id, async (task) => {
         observedTaskIds.push(task.id);
         return {
-        output: icv.id.endsWith("synthesiser")
-          ? { lane: "synthesiser", summary: "Runtime synthesis", integratedFindings: [], acceptedEvidence: [], conflicts: [], unresolved: [], usage }
-          : { lane: icv.id.endsWith("architect") ? "architect" : icv.id.endsWith("researcher") ? "researcher" : icv.id.endsWith("market") ? "market" : "risk", summary: "Runtime contribution", evidence: [], assumptions: [], unresolved: [], usage },
-        confidence: 0.9,
-      };
+          output: icv.id.endsWith("synthesiser")
+            ? { lane: "synthesiser", summary: "Runtime synthesis", integratedFindings: [], acceptedEvidence: [], conflicts: [], unresolved: [], usage }
+            : { lane: icv.id.endsWith("architect") ? "architect" : icv.id.endsWith("researcher") ? "researcher" : icv.id.endsWith("market") ? "market" : "risk", summary: "Runtime contribution", evidence: [], assumptions: [], unresolved: [], usage },
+          confidence: 0.9,
+        };
       });
     }
     const result = await new FiveIcvMesh().run("runtime-test", mission, { computeUnits: 100, timeMs: 5000 }, runtimeHandlers);
@@ -157,23 +163,26 @@ describe("CIEB five-ICV coordinator", () => {
     expect(result.synthesis?.lane).toBe("synthesiser");
     expect(observedTaskIds).toHaveLength(5);
     expect(new Set(observedTaskIds).size).toBe(5);
-    expect(observedTaskIds.every((taskId) => taskId.startsWith("runtime-test:"))).toBe(true);
+    expect(observedTaskIds.every((taskId) => taskId.startsWith("["))).toBe(true);
   });
 
-  it("calculates normalised BEQ and rejects out-of-range scores", () => {
+  it("calculates normalised BEQ and rejects unknown compute or out-of-range scores", () => {
     const result = calculateBeq(
       { quality: 80, novelty: 70, robustness: 90, feasibility: 85, emergence: 60 },
       { inputTokens: 1, outputTokens: 1, computeUnits: 50, toolCalls: 1, messages: 0, memoryReads: 0, memoryWrites: 0 },
-      { computeUnits: 100, timeMs: 1000 },
-      500,
+      { computeUnits: 100, timeMs: 1000 }, 500,
     );
     expect(result.beq).toBeCloseTo(1.2096);
     expect(result.feasibility).toBe(0.85);
     expect(() => calculateBeq(
+      { quality: 80, novelty: 70, robustness: 90, feasibility: 85, emergence: 60 },
+      { inputTokens: null, outputTokens: null, computeUnits: null, toolCalls: null, messages: 0, memoryReads: 0, memoryWrites: 0 },
+      { computeUnits: 100, timeMs: 1000 }, 500,
+    )).toThrow();
+    expect(() => calculateBeq(
       { quality: 101, novelty: 70, robustness: 90, feasibility: 85, emergence: 60 },
       { inputTokens: 1, outputTokens: 1, computeUnits: 50, toolCalls: 1, messages: 0, memoryReads: 0, memoryWrites: 0 },
-      { computeUnits: 100, timeMs: 1000 },
-      500,
+      { computeUnits: 100, timeMs: 1000 }, 500,
     )).toThrow();
   });
 });

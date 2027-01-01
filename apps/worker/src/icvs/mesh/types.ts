@@ -12,7 +12,16 @@ export interface CiebMission {
 }
 export interface CiebBudget { computeUnits: number; timeMs: number }
 export interface CiebProviderUsage { inputTokens: number; outputTokens: number; computeUnits: number; toolCalls: number }
-export interface CiebUsage extends CiebProviderUsage { messages: number; memoryReads: number; memoryWrites: number }
+/** Null means at least one handler did not provide valid provider telemetry; it is never treated as zero. */
+export interface CiebUsage {
+  inputTokens: number | null;
+  outputTokens: number | null;
+  computeUnits: number | null;
+  toolCalls: number | null;
+  messages: number;
+  memoryReads: number;
+  memoryWrites: number;
+}
 export interface CiebEvidence { claim: string; sourceRef: string; confidence: number }
 export interface CiebContribution {
   lane: AnalysisLane;
