@@ -19,7 +19,7 @@ const CUSTODY={async fetch(url:string,init:RequestInit){
   return new Response(archive.get(url));
 }} as unknown as Fetcher;
 const fixture = { CUSTODY, ...bindings, ENV:"wp003-local", ENVIRONMENT:"wp003-local",
-  WP003_LOCAL:"synthetic-crates-v1", WP003_HOST:"enabled", STAFF_JWT_SECRET:"wp003-fixture-signing-key-not-for-production",
+  WP003_LOCAL:"synthetic-crates-v1", WP003_HOST:"enabled", STAFF_JWT_SECRET:"wp003-fixture-signing-key-not-for-production", PROJECT_ICV_EXECUTOR_SECRET:"synthetic-project-icv-signing-secret-32-bytes",
   PROJECT_ICV_EMBEDDED_ENABLED:"false", RESEARCH_SOURCE_EMBEDDED_ENABLED:"false" };
 beforeAll(async () => {
   await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS);
