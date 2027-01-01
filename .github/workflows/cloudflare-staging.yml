@@ -153,7 +153,8 @@ jobs:
           const appPolicies = Array.isArray(app.policies) ? app.policies : [];
           if (app.type !== "self_hosted" || app.domain !== "max-portal-staging.openportalmax1.workers.dev")
             throw new Error("Portal staging must be protected by a self-hosted Access application on the exact staging workers.dev hostname");
-          if (!appPolicies.some((policy) => policy.id === process.env.OWNER_POLICY_ID) ||
+          if (appPolicies.length !== 2 ||
+              !appPolicies.some((policy) => policy.id === process.env.OWNER_POLICY_ID) ||
               !appPolicies.some((policy) => policy.id === process.env.SERVICE_POLICY_ID))
             throw new Error("Both owner and CI service-token policies must be attached to the Portal Access application");
           if (owner.id !== process.env.OWNER_POLICY_ID || owner.reusable !== true || owner.decision !== "allow" ||
@@ -164,8 +165,6 @@ jobs:
               !Array.isArray(service.include) || service.include.length !== 1 ||
               service.include[0]?.service_token?.token_id !== process.env.SERVICE_TOKEN_ID)
             throw new Error("CI policy must be reusable Service Auth for the exact staging service token");
-          if (!process.env.ACCESS_CLIENT_ID.includes(".access") && !process.env.ACCESS_CLIENT_ID.includes("@"))
-            console.log("Access service-token client ID is present.");
           console.log("Portal staging Access application and both least-privilege policies verified.");
           NODE
           unset ACCESS_CLIENT_SECRET
