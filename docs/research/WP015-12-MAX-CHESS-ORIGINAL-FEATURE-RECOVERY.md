@@ -156,3 +156,20 @@ The MAX-QGA Archive Production Package Execution record has now been retrieved f
 The exact original eight archetypes and first-generation MAX-CHESS intelligence model remain **NOT RECOVERED**. Continue searching accessible repositories, historical branches, forks, bundles, release packages, project Library files and authorized Gemini/Copilot exports. Preserve immutable revisions and artifact digests when located.
 
 If the original materials are not present in accessible sources, request the relevant authorized export or one concrete archive/repository pointer before reconstructing. Do not ask for passwords, authentication codes or API tokens. Any reconstruction must have separate provenance and must not be labelled recovered original.
+
+
+## 11. Historical Chess recovery task chain
+
+The historical recovery registers in the separate repository `jurreaumax1354/max-portal@1b585dd1b66d4042fe8a664e65dc8569097c801d` identify concrete source-custody leads. They are not proof that the referenced bundles are currently accessible:
+
+| Stream | Historical task / identifier | Reported output | Current recovery disposition |
+|---|---|---|---|
+| Original master | Code task `cc75706a-5191-414a-b77c-fea8e34b23a8`; reported commit `79ebe7ab6dccfa73bd68fe04e1abfb3cdf7032d7` | `outputs/master/max-chess.bundle`, `outputs/master/verification.md`, `outputs/master/evidence.zip` | ACCESS BLOCKED in the recovery reports. The current GitHub commit lookup for the reported full SHA returns 422; the task's delivery failed without a publication receipt. Request the original task export and exact bundle bytes. |
+| Independent reconstruction | Referenced by task `4d98d6d7-48b8-4679-9b71-dbe9f92bad00`; reported commit `64cea07f470ad8c7372bcbfc63bcbaa687ee2ddf` | Original task and bundle path not identified | MISSING OBJECT / CUSTODIAN UNKNOWN. A comparison task is not the original independent source. |
+| Integrated reconstruction | Code task `4d98d6d7-48b8-4679-9b71-dbe9f92bad00`; reported identifier `541d0f0` | `outputs/max-chess-vision.bundle`, `outputs/max-chess-evidence.zip` | ACCESS BLOCKED. Only an abbreviated commit was recorded; request full SHA, bundle, evidence and exact base/tree. |
+| Product finalisation | Code task `3421c6b4-bd2e-48da-be3b-bc5d9118ffca`; reported commit `96f98fca36915db0debbbb14bf06caf3845bd724` | `outputs/final/MAX-CHESS-FINAL.bundle`, `outputs/WP-MC-FINAL-001.zip`, `outputs/final-downloads.sha256`, predecessor `outputs/product/MAX-CHESS.bundle` | ACCESS BLOCKED. Recovery report records historical formal acceptance as 0/4. Obtain final and predecessor exports plus verification evidence; do not treat the report as release acceptance today. |
+| Acceptance investigation | Task `6764de0a-143f-450b-b4b3-90d76422937d`; commit `43612186944bf4475901b3b80b85197fd8e695a5` | `recovery-bundles/chess-acceptance-investigation.bundle` | RECOVERED AND VERIFIED as a separate documentation-only investigation bundle. It changes `docs/architecture/MAX-CHESS-PHASE-2.md`; PR #35 and PR #40 are documentation/evidence follow-ups, not the missing original master or engine bundle. |
+
+The Recovery 001/002 reports record a prerequisite for the original master as `69b3a6e7887295409012caa3a3f42f305cdad4`. Recovery 002 says it resolves in its isolated mirror; a fresh GitHub commit lookup through the currently connected account returned 422. Treat that discrepancy as unresolved and require the prerequisite object itself or a verifiable bundle before importing anything.
+
+**Recovery action:** request the original task exports from the source task custodians. Do not reconstruct from commit labels, acceptance reports, PR documentation, or later Battle Studio code. Compare each restored bundle in a disposable repository, verify Git bundle integrity, full commit/tree ancestry and SHA-256, and preserve each generation separately.
