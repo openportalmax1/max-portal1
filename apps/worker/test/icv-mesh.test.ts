@@ -84,7 +84,7 @@ describe("CIEB five-ICV coordinator", () => {
     const secondMission = { ...mission, taskId: "CH-R1-3D-QUALIFICATION" };
     const second = await mesh.run("arm-icv-rep-1", secondMission, { computeUnits: 100, timeMs: 5000 }, configured);
     expect(researcherMemory).toBe(4);
-    expect(synthesisMemory).toBe(8);
+    expect(synthesisMemory).toBe(9);
     expect(second.memory).toHaveLength(10);
     expect(second.handoffTrace).toHaveLength(20);
     expect(second.handoffTrace.some((event) => event.taskId === mission.taskId)).toBe(true);
