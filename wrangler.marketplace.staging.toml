@@ -2,7 +2,7 @@ name = "marketplace-staging"
 main = "apps/worker/src/marketplace-worker.ts"
 compatibility_date = "2026-10-26"
 account_id = "3967f13e9c6ce899f4e177c113734a1e"
-workers_dev = true
+workers_dev = false
 preview_urls = false
 
 [assets]
@@ -14,7 +14,7 @@ run_worker_first = ["/api/*"]
 [vars]
 ENVIRONMENT = "staging"
 MARKETPLACE_DOMAIN = "staging"
-MARKETPLACE_ORIGIN = "https://marketplace-staging.openportalmax1.workers.dev"
+MARKETPLACE_ORIGIN = "https://marketplace-staging.invalid"
 ALLOWED_ORIGINS = "https://marketplace-staging.openportalmax1.workers.dev"
 
 
