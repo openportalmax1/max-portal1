@@ -1,13 +1,23 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 
 test("Portal staging migration retains Portal authority and excludes customer Marketplace data", (t) => {
   const db = new DatabaseSync(":memory:");
   t.after(() => db.close());
   db.exec("PRAGMA foreign_keys = ON");
-  db.exec(readFileSync("apps/portal/d1/migrations/0001_portal_staging.sql", "utf8"));
+  const directory = "apps/portal/d1/migrations";
+  const migrations = readdirSync(directory).filter((name) => name.endsWith(".sql")).sort();
+  assert.ok(migrations.length > 40, "expected the full Portal-owned migration history");
+  assert.ok(migrations.includes("0006_ecosystem.sql"));
+  assert.ok(migrations.includes("0013_catalog_telemetry_sessions.sql"));
+  assert.equal(migrations.includes("0010_marketplace_download_audits.sql"), false);
+  for (const migration of migrations) {
+    const sql = readFileSync(directory + "/" + migration, "utf8");
+    db.exec("BEGIN;\\n" + sql + "\\nCOMMIT;");
+    assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), [], "foreign-key violation after " + migration);
+  }
 
   const tables = new Set(db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'").all().map((row) => row.name));
   for (const name of [
