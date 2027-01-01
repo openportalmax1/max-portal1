@@ -6,7 +6,7 @@
 **Product target:** MAX-CHESS R1 — Global Chess Platform: Foundational Release  
 **CIEB implementation branch:** `wp015-10-2/cieb-five-icv-prototype`
 
-> This is an evidence-led architecture assessment structured around the five ICV remits. It was prepared as a design/research exercise while the runtime adapter is being qualified. It is not a trace from five deployed ICVs, does not contain provider token/compute measurements, and is not one of the 90 planned comparative task-runs.
+> This is an evidence-led architecture assessment structured around the five ICV remits. It was prepared as a design/research exercise while the runtime adapter is being qualified. It is not a trace from five deployed ICVs, does not contain provider token/compute measurements, and is not one of the 40 planned smoke-test task-runs or 1,200 confirmatory task-runs.
 
 ## 1. Mission outcome
 
@@ -54,7 +54,7 @@ The principal immediate blockers are not a lack of product concepts. They are ex
 | Doctrine is a chess engine | `apps/marketplace/src/chess/maxChessDoctrine.ts` | REJECTED. It is experimental heuristic telemetry, not calibrated engine evaluation. |
 | MAX-QGA is empirically validated | MAX-QGA V1.0 archive record / `docs/releases/MAX-CHESS-R1-QUALIFICATION.md` | NOT VERIFIED. Tier C; empirical engine/database validation pending. |
 | R1 is approved for release | `docs/releases/MAX-CHESS-R1-QUALIFICATION.md` | REJECTED. The document labels itself a qualification plan, not release approval. |
-| Candidate preview is deployed | Cloudflare build for PR head `55aae0160f1f8b59caa14c96057c7fc1018551ff` | REJECTED. Build command passed; `wrangler preview` failed with authentication error 10000 due account mismatch; no preview URL. |
+| Candidate preview is deployed | Earlier Cloudflare build for PR head `55aae0160f1f8b59caa14c96057c7fc1018551ff` (not the current reviewed revision) | REJECTED. Build command passed; `wrangler preview` failed with authentication error 10000 due account mismatch; no preview URL. |
 
 ### Provenance caution
 
@@ -129,6 +129,6 @@ The experiment is staged: Stage A uses 10 matched tasks × 1 repetition × 4 arm
 
 - Confirm whether R1 requires persistent multiplayer/game history on day one or can scope some D1-backed features out of the first release.
 - Approve a narrowly scoped isolated staging configuration for the connected Cloudflare account; do not modify the legacy root config until the intended deployment target is formally reconciled.
-- Keep the five experimental ICV identities registered but not deployed until automated tests, independent review and runtime acceptance pass.
+- Do not register the five experimental ICV identities in any durable or production registry before automated tests, independent review and runtime acceptance pass. The adapter's in-memory registration helper is test/prototype code; no production registration has occurred.
 
 **Final assessment:** MAX-CHESS has a real product and 3D source foundation. The next gains come from closing the integration and evidence gaps—not inflating the number of agents, declaring the engine complete or treating a successful frontend build as a released product.
