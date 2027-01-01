@@ -15,7 +15,8 @@ it("coordinates research and three model ICVs through private service contracts 
     await bindings.DB.prepare("UPDATE icv_registry SET status='active' WHERE id=?").bind(id).run();
   }
   const reader={idFromName:(host:string)=>host,get:()=>({fetch:async()=>Response.json({pageStatus:"read",pageText:"Synthetic agency excerpt",contentSha256:"a".repeat(64),fetchedAt:new Date().toISOString()})})} as unknown as DurableObjectNamespace;
-  const sourceEnv={WEB_DOMAIN_READER:reader,WEB_ALLOWED_DOMAINS:"agency.gov",RESEARCH_SOURCE_CATALOG:JSON.stringify([{url:"https://agency.gov/rules",title:"Synthetic New York sportsbook rules",source:"Synthetic agency",publishedAt:now,keywords:["sportsbook","regulations"]}])};
+  const quota={idFromName:()=> "daily-research-reader",get:()=>({fetch:async()=>new Response(null,{status:200})})} as unknown as DurableObjectNamespace;
+  const sourceEnv={WEB_DOMAIN_READER:reader,RESEARCH_READER_QUOTA:quota,WEB_ALLOWED_DOMAINS:"agency.gov",RESEARCH_SOURCE_CATALOG:JSON.stringify([{url:"https://agency.gov/rules",title:"Synthetic New York sportsbook rules",source:"Synthetic agency",publishedAt:now,keywords:["sportsbook","regulations"]}])};
   const source={fetch:(url:string,init:RequestInit)=>sourceGateway.fetch(new Request(url,init),sourceEnv)} as unknown as Fetcher;
   const model="@cf/meta/llama-3.1-8b-instruct-fp8-fast";
   const runtime={...bindings,AI:undefined,ENV:"test",ENVIRONMENT:"test",RESEARCH_SOURCE:source,PROJECT_ICV_EXECUTOR_ENABLED:"true",PROJECT_ICV_EXECUTOR_SECRET:"synthetic-project-icv-signing-secret-32-bytes",CLOUDFLARE_ACCOUNT_ID:"a".repeat(32),CLOUDFLARE_API_TOKEN:"synthetic-only-token",BEEMAX_REASONING_MODEL:model,BEEMAX_DAILY_FREE_NEURON_LIMIT:"9000",BEEMAX_MAX_BILLED_USD:"0.00"};
