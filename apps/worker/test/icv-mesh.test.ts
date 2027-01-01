@@ -100,6 +100,18 @@ describe("CIEB five-ICV coordinator", () => {
     expect(result.handoffTrace.some((event) => event.from === "market" && event.phase === "analysis" && event.outcome === "failure")).toBe(true);
   });
 
+  it("reports failed when all five lanes fail even if an error message matches a lane name", async () => {
+    const configured = handlers();
+    configured.architect = { execute: async () => { throw new Error("architect adapter failed"); } };
+    configured.researcher = { execute: async () => { throw new Error("researcher adapter failed"); } };
+    configured.market = { execute: async () => { throw new Error("market adapter failed"); } };
+    configured.risk = { execute: async () => { throw new Error("risk adapter failed"); } };
+    configured.synthesiser = { execute: async () => { throw new Error("architect synthesis adapter failed"); } };
+    const result = await new FiveIcvMesh().run("run-all-failed", mission, { computeUnits: 100, timeMs: 5000 }, configured);
+    expect(result.status).toBe("failed");
+    expect(result.handoffTrace.filter((event) => event.outcome === "failure")).toHaveLength(5);
+  });
+
   it("restricts synthesiser-only memory and registers five identities without activating them", () => {
     const memory = new CiebMeshMemory();
     memory.append({ runId: "r", taskId: "t", lane: "risk", visibility: "synthesiser_only", content: "restricted", sourceRefs: [], createdAt: new Date().toISOString() });
