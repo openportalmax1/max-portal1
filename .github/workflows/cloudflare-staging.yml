@@ -32,6 +32,7 @@ jobs:
       - run: node scripts/export-portal-staging-migration.mjs staging
       - run: node --test tests/migrations/portal-isolated-schema.spec.mjs
       - run: node --test tests/migrations/project-icv-isolation.spec.mjs
+      - run: npx vitest run tests/migrations/rollback.spec.ts tests/migrations/runtime-seed.spec.ts
       - run: node scripts/export-marketplace-staging-migration.mjs staging
       - run: node --test tests/migrations/marketplace-isolated-schema.spec.mjs
       - run: python3 scripts/marketplace-boundary.py staging
