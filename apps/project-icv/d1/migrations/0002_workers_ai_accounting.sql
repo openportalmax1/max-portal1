@@ -34,3 +34,15 @@ CREATE TABLE beemax_call_accounting (
 );
 CREATE INDEX beemax_call_accounting_day ON beemax_call_accounting (utc_day_key, created_at);
 CREATE INDEX beemax_call_accounting_trace ON beemax_call_accounting (trace_id, run_id);
+
+-- Provider health, routing, and bounded cost observations for this Worker only.
+CREATE TABLE provider_observations (
+  sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+  provider_id TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  status TEXT NOT NULL,
+  operation_id TEXT NOT NULL,
+  metadata TEXT NOT NULL CHECK(json_valid(metadata)),
+  created_at TEXT NOT NULL
+);
+CREATE INDEX provider_history ON provider_observations(provider_id,sequence);
