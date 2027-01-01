@@ -54,6 +54,9 @@ export function partition(migrations, environment) {
       });
     } else if (number === "0061") {
       market.push(migration);
+    } else if (number === "0035") {
+      // The isolated Project ICV Worker owns this journal in its own D1 database.
+      // Portal retains workflow/lease authority and calls the executor over a signed service binding.
     } else if (number === "0013") {
       const staff = queries.filter(
         (q) => !q.includes("sovereign_customer_sessions"),
