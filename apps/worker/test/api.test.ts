@@ -8,11 +8,9 @@ import marketplaceWorker from "../src/marketplace-worker";
 import { sha256 } from "../src/access";
 import { randomToken } from "../src/customer-auth";
 import { validatePackage, validatePublication } from "../../../icvs/releases";
-import { grantSyntheticCommerceClearance } from "../../../tests/helpers/marketplace-commerce";
 const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[] };
 beforeAll(async () => {
   await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS);
-  await grantSyntheticCommerceClearance(bindings.DB);
   await bindings.DB.batch([
     bindings.DB.prepare("INSERT INTO products (id,name,stage) VALUES ('one','One','Published'),('max-runner','MAX Runner','Ready')"),
     bindings.DB.prepare("INSERT INTO approvals (id,product_id,action,priority,risk) VALUES ('001','max-runner','Publish','High','Low')"),
