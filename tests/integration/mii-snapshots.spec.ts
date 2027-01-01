@@ -9,7 +9,7 @@ import type { Env } from "../../apps/worker/src/types";
 import type { Requirement, SnapshotRunView } from "../../icvs/mii-snapshots";
 import { academyFactoryRegistration } from "../../icvs/mii-readiness";
 
-const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[]; TEST_RUNTIME_SEED: string };
+const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[] };
 const localBindings = { ...bindings, ENV: "test", ENVIRONMENT: "test" };
 const now = new Date().toISOString();
 const governor = "synthetic-test-token";
@@ -41,7 +41,6 @@ const proof = () => node("build", { kind: "private-proof", ref: "demo-world" }, 
 
 beforeAll(async () => {
   await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS);
-  await bindings.DB.exec(bindings.TEST_RUNTIME_SEED);
   await bindings.DB.prepare(`INSERT INTO icv_registry(id,name,role,domain,status,supervisor,updated_by,created_at,updated_at)
     VALUES('analysis-icv','Synthetic analysis','analysis','global','inactive','governor','governor',?,?)`).bind(now, now).run();
   await bindings.DB.prepare("UPDATE icv_registry SET status='active' WHERE id='analysis-icv'").run();
