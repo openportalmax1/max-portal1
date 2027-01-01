@@ -96,21 +96,34 @@ Replay and live-game separation must be proven, not inferred from the UI labels.
 
 ## 4. Execution sequence
 
-1. Locate the repository's actual test scripts and existing chess/visual test suites; do not infer test coverage from file names.
+1. Use the repository's declared test scripts and configuration below to inventory the real suites; then inspect the checked-out tree for the exact test files under those configured globs.
 2. Add deterministic unit tests for replay reconstruction and telemetry before browser-level acceptance.
 3. Add browser tests for 3D rendering, camera interaction, move animation, replay isolation and fallback/recovery.
-4. Run exact branch commit through typecheck, lint, unit tests, browser tests and production build in a nonproduction environment.
+4. Run the exact candidate through typecheck, unit tests, browser tests and production build in a nonproduction environment.
 5. Run the physical-device matrix and record device/browser/GPU details.
 6. Publish a qualification report with failures, exclusions, screenshots/video, logs and exact candidate SHA.
 7. Obtain independent review and owner disposition before any release-scope decision.
 
 No test is considered passed unless its exact command, environment, commit SHA and result are recorded. No screenshot or source inspection alone proves runtime acceptance.
 
+### 4.1 Existing repository test entry points (source inspected; not executed)
+
+The repository root `package.json` declares Node `>=22.12.0` and these relevant scripts:
+- `npm run test -w @max/marketplace` — runs the marketplace Vitest config.
+- `npm run typecheck -w @max/marketplace` — runs the marketplace TypeScript check.
+- `npm run build:marketplace` — runs the marketplace TypeScript check and Vite production build.
+- `npm run test:e2e:marketplace` — runs Playwright with `playwright.marketplace.config.ts`; that config starts the marketplace and Pages development servers and targets Chromium.
+- `npm run typecheck --workspaces` — workspace-wide TypeScript check.
+
+The inspected `apps/marketplace/vitest.config.ts` includes `src/chess/__tests__/**/*.test.ts` and `src/components/**/*.test.tsx`. The inspected marketplace Playwright config uses `tests/playwright/marketplace`, one worker, Chromium and retained traces on failure. The root `test` script additionally runs the repository-level unit config and `max-core` tests; these are broader checks, not substitutes for the marketplace-specific command.
+
+The connected GitHub code-search index returned no results for the targeted chess test symbols/filenames, so this audit has not yet enumerated the individual test files or established which of the matrix cases already have coverage. A checked-out-tree inventory must compare actual test files against the configured globs before adding duplicates.
+
 ## 5. Dependencies and blockers
 
 - Physical desktop and mobile hardware/browser evidence is not present in this source audit.
-- This audit did not execute the repository's build, typecheck, unit tests or browser tests.
-- The GitHub code-search index did not return the expected test-file queries; test-suite discovery must use the repository's actual package scripts and checked-out tree rather than assuming a test file path.
+- This audit did not execute the repository's build, typecheck, unit tests or browser tests. The commands above are discovered entry points, not passing results.
+- The marketplace Vitest and Playwright test globs are known, but the individual matching files and existing coverage have not been enumerated from a checked-out tree.
 - The proprietary MAX-CHESS engine remains unrecovered and unconnected to the local play path.
 - The original eight archetypes and first-generation intelligence definitions remain unrecovered.
 - MAX-QGA physical archive bytes, full 17-node package and underlying empirical logs remain unverified.
