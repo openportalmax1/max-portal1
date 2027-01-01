@@ -5,6 +5,9 @@ account_id = "3967f13e9c6ce899f4e177c113734a1e"
 workers_dev = false
 preview_urls = false
 
+[ai]
+binding = "AI"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "max-project-icv-staging-db"
