@@ -319,10 +319,71 @@ jobs:
           PORTAL_STAGING_ACCESS_IDP_ID: ccbc18c6-151c-4616-908f-dd95daf777d2
         run: node scripts/provision-staging-access.mjs
 
+  expose-staging:
+    name: Enable workers.dev only after Worker-level Access is attached
+    if: github.ref == 'refs/heads/main'
+    needs: bind-staging-access
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: staging
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - config: wrangler.portal.staging.toml
+            temporary: wrangler.portal.staging.access.toml
+            app: portal
+          - config: wrangler.marketplace.staging.toml
+            temporary: wrangler.marketplace.staging.access.toml
+            app: marketplace
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Enable the Access-protected workers.dev hostname
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CONFIG: ${{ matrix.config }}
+          TEMP_CONFIG: ${{ matrix.temporary }}
+          APP: ${{ matrix.app }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$CLOUDFLARE_ACCOUNT_ID" = "3967f13e9c6ce899f4e177c113734a1e"
+          grep -qx 'workers_dev = false' "$CONFIG"
+          grep -qx 'preview_urls = false' "$CONFIG"
+          cp "$CONFIG" "$TEMP_CONFIG"
+          python3 - "$TEMP_CONFIG" "$APP" <<'PY'
+          import sys
+          from pathlib import Path
+          path, app = sys.argv[1:]
+          text = Path(path).read_text(encoding="utf8")
+          text = text.replace("workers_dev = false", "workers_dev = true", 1)
+          if app == "portal":
+              text = text.replace(
+                  'ALLOWED_ORIGINS = "https://portal-staging.invalid,https://marketplace-staging.invalid"',
+                  'ALLOWED_ORIGINS = "https://max-portal-staging.openportalmax1.workers.dev,https://marketplace-staging.openportalmax1.workers.dev"',
+              )
+          else:
+              text = text.replace(
+                  "https://marketplace-staging.invalid",
+                  "https://marketplace-staging.openportalmax1.workers.dev",
+              )
+          if "workers_dev = true" not in text or ".invalid" in text:
+              raise SystemExit("Refusing incomplete or placeholder staging exposure configuration")
+          Path(path).write_text(text, encoding="utf8")
+          PY
+          grep -qx 'workers_dev = true' "$TEMP_CONFIG"
+          npx wrangler deploy --config "$TEMP_CONFIG"
+
   acceptance:
     name: Verify protected staging Access boundaries
     if: github.ref == 'refs/heads/main'
-    needs: bind-staging-access
+    needs: expose-staging
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
