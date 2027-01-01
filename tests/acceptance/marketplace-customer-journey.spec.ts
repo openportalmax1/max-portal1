@@ -39,7 +39,7 @@ it.each([false, true, "square", "paypal", "braintree"] as const)("connects sign-
   let subject = "synthetic-customer-"+independent;
   const grants = await Promise.all([subject, "synthetic-second"].map(async sub => ({
     customer: "customer:" + await sha256(sub), until: Date.now() + 600000,
-    environment: "staging", project: "MAX-MARKETPLACE", revoked: false,
+    environment: independent ? "isolated-test" : "staging", project: "MAX-MARKETPLACE", revoked: false,
   })));
   let testers: string | undefined = JSON.stringify(grants);
   const prior=independent?await bindings.OTHER_DB.prepare("SELECT MAX(seq) FROM commerce_events").first<number>("MAX(seq)"):0;
@@ -117,9 +117,9 @@ it.each([false, true, "square", "paypal", "braintree"] as const)("connects sign-
     // The separate staging-boundary suite asserts that auth/commerce routes stay 404 publicly.
     const database = independent ? bindings.OTHER_DB : bindings.DB;
     return marketplaceApi(new Request(`${origin}${path}`, { ...init, headers }), {
-      ...bindings, DB: database, MARKETPLACE_DOMAIN: independent ? "staging" : undefined,
+      ...bindings, DB: database, MARKETPLACE_DOMAIN: independent ? "isolated-test" : undefined,
       MARKETPLACE_STAGING_TESTERS: independent ? testers : undefined,
-      ALLOWED_ORIGINS: origin, MARKETPLACE_ORIGIN: origin, ENVIRONMENT: "staging",
+      ALLOWED_ORIGINS: origin, MARKETPLACE_ORIGIN: origin, ENVIRONMENT: independent ? "local" : "staging",
       CUSTOMER_IDENTITY: identity, PAYMENTS: configured ? payments : undefined, DOWNLOADS: downloads,
     } as Env);
   };
@@ -202,7 +202,7 @@ it.each([false, true, "square", "paypal", "braintree"] as const)("connects sign-
     expect((await market("/api/downloads", { method: "POST", headers, body: JSON.stringify({ releaseId: "release" }) })).status).toBe(403);
     expect(await (await market("/api/library", { headers })).json()).toEqual([]);
     if(independent){
-      const key={MARKETPLACE_DOMAIN:"staging",ENVIRONMENT:"staging",MARKETPLACE_CONTROL_KEY:crypto.randomUUID(),MARKETPLACE_CONTROL_UNTIL:String(Date.now()+60000),MARKETPLACE_CONTROL_REVOKED:"false"};
+      const key={MARKETPLACE_DOMAIN:"isolated-test",ENVIRONMENT:"local",MARKETPLACE_CONTROL_KEY:crypto.randomUUID(),MARKETPLACE_CONTROL_UNTIL:String(Date.now()+60000),MARKETPLACE_CONTROL_REVOKED:"false"};
       const receiver={...key,MARKETPLACE_DB:bindings.OTHER_DB,PAYMENT_REPORT:{fetch:(url:string)=>report.fetch(new Request(url),{ENVIRONMENT:"staging",DB:bindings.PAYMENT_TEST_DB})}};
       const sender={...key,MARKETPLACE_CONTROL:{fetch:(url:string,init:RequestInit)=>control.fetch(new Request(url,init),receiver as unknown as Env)}};
       const inspection=await readMarketplace(sender as unknown as Env,`reconciliation/${orderId}`);
