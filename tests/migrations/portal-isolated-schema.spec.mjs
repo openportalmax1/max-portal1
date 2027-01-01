@@ -47,6 +47,7 @@ test("Portal staging migration retains Portal authority and excludes customer Ma
     "marketplace_factory_refs",
     "marketplace_commerce_control",
     "marketplace_commerce_control_events",
+    "project_icv_operations",
     "marketplace_orders",
     "customer_library",
     "marketplace_reviews",
