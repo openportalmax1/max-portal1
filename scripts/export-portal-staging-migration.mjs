@@ -18,8 +18,8 @@ for (const required of ["CREATE TABLE access_audit", "CREATE TABLE marketplace_c
 }
 
 const directory = join("apps", "portal", "d1", "migrations");
+await rm(directory, { recursive: true, force: true });
 await mkdir(directory, { recursive: true });
-await rm(join(directory, "0001_portal_staging.sql"), { force: true });
 for (const migration of isolated) {
   const fileName = migration.name.endsWith(".sql") ? migration.name : migration.name + ".sql";
   const migrationSql = migration.queries.map((query) => query.trim()).filter(Boolean).join("\n") + "\n";
