@@ -17,9 +17,6 @@ MARKETPLACE_DOMAIN = "staging"
 MARKETPLACE_ORIGIN = "https://marketplace-staging.openportalmax1.workers.dev"
 ALLOWED_ORIGINS = "https://marketplace-staging.openportalmax1.workers.dev"
 
-[[services]]
-binding = "PORTAL_MISSION_CONTROL"
-service = "max-portal-staging"
 
 [[d1_databases]]
 binding = "MARKETPLACE_DB"
