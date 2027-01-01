@@ -89,7 +89,8 @@ jobs:
             let data;
             try { data = JSON.parse(fs.readFileSync(file, 'utf8')); }
             catch (e) { console.error(label + ' audit JSON unavailable or invalid:', e.message); failed = true; continue; }
-            const v = data.metadata?.vulnerabilities || {};
+            if (data.error || !data.metadata?.vulnerabilities) { console.error(label + ' audit returned an error or incomplete JSON'); failed = true; continue; }
+            const v = data.metadata.vulnerabilities;
             console.log(label + ' vulnerabilities:', JSON.stringify(v));
             if ((v.critical || 0) > 0 || (v.high || 0) > 0) failed = true;
           }
