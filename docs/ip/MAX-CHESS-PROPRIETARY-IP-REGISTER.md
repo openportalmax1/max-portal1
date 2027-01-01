@@ -72,7 +72,19 @@ Known separate lineages must remain separate:
 
 Do not collapse these streams based on similar file names, task receipts or identical blob content.
 
-## 5. Release-tier disclosure controls
+## 5. Expanded recovery search result (2027-01-01)
+
+The historical repository `jurreaumax1354/max-portal@1b585dd1b66d4042fe8a664e65dc8569097c801d` was searched through indexed code search for:
+- `"MAX-FLOW"`: two hits, `EvidenceLedger.tsx` and `max-chess-programme.spec.ts`; these are current evidence-ledger/test references, not the original flow-state specification.
+- `"archetype" chess`: indexed hits point to the twelve-entry catalogue, Battle Studio and associated analysis/test files; no exact original-eight definitions were identified.
+- `"flow state" chess`: one hit in a general BE-MAX companion integration matrix, not a MAX-CHESS first-generation flow-state model.
+- `"hidden layers" chess`: no indexed code-search hits.
+
+The recovered `MAX-recovery-002/evidence/task-source-observations.json` reports the original master task `cc75706a-5191-414a-b77c-fea8e34b23a8` (title: “Implement evidence-linked competitive battle intelligence for MAX-CHESS”, sequence 918) with `deliveryState: failed` and `publishedCommit: null`. `MAX-recovery-001/missing-artifacts.md` explicitly requests the original master bundle, verification and evidence ZIP, and separately lists missing independent, integrated and finalisation exports.
+
+These searches are bounded to indexed, connected repository content. They do not prove that the original materials do not exist in task storage, unindexed/private repositories, archived bundles or authorized Gemini/Copilot exports. The source custodian must provide the exact task export or a concrete authorized archive/repository pointer before original-generation recovery can be completed. Do not reconstruct or infer the missing IP from these search results.
+
+## 6. Release-tier disclosure controls
 
 | Tier | Permitted exposure | Must remain protected |
 |---|---|---|
@@ -89,7 +101,7 @@ Before any tester/public release:
 5. Confirm repository, CI, artifact, staging and support access permissions.
 6. Produce a release disclosure list identifying every exposed capability and its evidence status.
 
-## 6. Open IP and release actions
+## 7. Open IP and release actions
 
 | Action | Owner | Exit evidence | Status |
 |---|---|---|---|
@@ -102,7 +114,7 @@ Before any tester/public release:
 | Verify source-map, bundle, API and debug exposure | Security / release engineering | Exact-candidate scan report and disposition | NOT EXECUTED |
 | Define tester and public release disclosure lists | Product owner / release owner | Signed feature and data exposure matrix | NOT APPROVED |
 
-## 7. Current disposition
+## 8. Current disposition
 
 MAX-CHESS is treated as proprietary MAX// IP. The existing 3D scene, twelve-entry catalogue, Battle Studio and product code are source-backed implementation assets, but their runtime/release acceptance is separate. The original eight, original commentary/flow/interplay/hidden-layer system, canonical proprietary engine and physical MAX-QGA archive are not yet recovered and verified from the accessible evidence.
 
