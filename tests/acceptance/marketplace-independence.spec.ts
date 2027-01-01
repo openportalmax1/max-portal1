@@ -180,6 +180,8 @@ it("checks principal, project, department, verb, resource, expiry and revocation
   const sender = {
     ...env,
     ...key,
+    ENV: "staging",
+    ENVIRONMENT: "staging",
     MARKETPLACE_CONTROL: {
       fetch: (url: string, init: RequestInit) =>
         control.fetch(new Request(url, init), { ...isolated, ...key } as Env),
