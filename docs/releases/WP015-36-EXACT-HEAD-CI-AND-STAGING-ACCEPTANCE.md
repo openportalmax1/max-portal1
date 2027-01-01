@@ -3,26 +3,28 @@
 **Snapshot:** 2027-01-01  
 **Repository:** `openportalmax1/max-portal1`  
 **Branch:** `wp015-13/max-chess-intelligence-recovery`  
-**Candidate head at snapshot:** `ba75980415fde93c6cddfacc1a9b968020e5dc4a`  
+**Candidate head at snapshot:** `7082289918c7cab283835fcbad6321680836466c`  
 **PR:** #8 — open, draft, unmerged  
-**Disposition:** CI IN PROGRESS; STAGING NOT DEPLOYED; PRODUCTION NO-GO
+**Disposition:** EXACT-HEAD PUSH CHECKS QUEUED; PR MERGE-REF CHECKS QUEUED; CLOUDFLARE ACCESS NOT ENABLED; STAGING MIGRATION/DEPLOYMENT BLOCKED; PRODUCTION NO-GO
 
 ## 1. Exact candidate and verification runs
 
-The candidate head is `ba75980415fde93c6cddfacc1a9b968020e5dc4a`. These GitHub Actions runs were associated with that head at the snapshot:
+The candidate head is `7082289918c7cab283835fcbad6321680836466c`. Exact-head push runs use the pushed commit SHA and default checkout; the separate PR runs use GitHub's synthetic merge ref and are retained as merge-integration evidence.
 
-| Workflow | Run ID | Snapshot state | Result interpretation |
-|---|---:|---|---|
-| Marketplace & MAX-CHESS CI | 53196251080 | In progress | Typecheck step running; unit, chess-review integration, Marketplace API/customer journey, schema tests and bundle pending. |
-| Runtime demonstration E2E | 53196251021 | In progress | Install and Pages build passed; Playwright root E2E running. |
-| Workspace typecheck | 53196251015 | In progress | Checkout underway; typecheck not yet completed. |
-| Dependency Security and SBOM | 53196251043 | Queued | No exact-head result yet. |
-| Cloudflare build, test and deploy | 53196250968 | Queued | No exact-head result yet. |
-| MAX-CORE checks | 53196251009 | Queued | No exact-head result yet. |
-| Catalogue integrity | 53196250974 | Queued | No exact-head result yet. |
-| OpenAPI checks | 53196251037 | Queued | No exact-head result yet. |
+| Workflow | Exact-head push run | Snapshot state | PR merge-ref run | Snapshot state |
+|---|---:|---|---:|---|
+| Marketplace & MAX-CHESS CI | 53196887634 | Queued | 53196892145 | Queued |
+| Runtime demonstration E2E | 53196887629 | Queued | 53196892162 | Queued |
+| Workspace typecheck | 53196887637 | Queued | 53196892217 | Queued |
+| Dependency Security and SBOM | 53196887651 | Pending | 53196892131 | Queued |
+| Cloudflare build, test and deploy | 53196887654 | Queued | 53196892115 | Queued |
+| MAX-CORE checks | 53196887638 | Queued | 53196892124 | Queued |
+| Catalogue integrity | 53196887677 | Queued | 53196892134 | Queued |
+| OpenAPI checks | 53196887645 | Queued | 53196892235 | Queued |
 
-The PR event is not itself an exact checked-out-head guarantee. For every PR run, record both `github.event.pull_request.head.sha` and the actual checked-out `git rev-parse HEAD`; the normal `pull_request` checkout uses GitHub's synthetic merge ref. Exact-head runs must use an explicit candidate-branch dispatch or an explicit checkout of the candidate SHA. Do not promote a merge-ref pass into exact-head evidence.
+Historical verification: Marketplace & MAX-CHESS CI run `53196127420` passed on earlier candidate `cbe6d4353f4e33e42507a801b22f4bc13c8da462`, including typechecks, MAX-CHESS unit tests, chess-review integration, Marketplace API/customer journey, Marketplace build, isolated Portal and Marketplace schema export/validation, and the staging route/infrastructure boundary. It does not certify the current head.
+
+The candidate branch now triggers non-deploying push checks for all eight workflows above. For push events, `github.sha` and default checkout identify the exact pushed candidate commit. PR checks remain separate synthetic-merge integration runs; do not mix the two evidence classes.
 
 ## 2. Changes incorporated in this snapshot
 
@@ -33,14 +35,15 @@ The PR event is not itself an exact checked-out-head guarantee. For every PR run
 - Added a repeated-result equality assertion for `selectDoctrineMove`; source-level deterministic repeatability is now asserted, but the test remains unverified until the current-head unit test run completes.
 - Corrected WP015.13 qualification documentation to identify the historical provenance snapshot, distinguish Review replay from archived replay, and avoid claiming deterministic selector coverage before the new equality assertion.
 - Corrected WP015.14 to distinguish synthetic PR merge runs from exact-head runs and explicitly permit only disposable local D1 migrations required by local E2E tests. Remote, staging and production migrations remain prohibited by that qualification plan.
+- Added a Cloudflare Access preflight to the unified staging workflow. It must verify a self-hosted Access app on the exact Portal staging workers.dev hostname, an owner-only exact-email Allow policy, a separate reusable Service Auth policy for the CI token, and only those two policies attached to the app before any staging migration can run.
 
 ## 3. Staging architecture and boundary evidence
 
-The unified staging workflow is defined in `.github/workflows/cloudflare-staging.yml`. It is restricted to `main` for all deployment jobs and orders work as: local verification and schema tests → exact-lockfile security/SBOM → isolated D1 migration → private specialist Workers → Portal and Marketplace → public smoke acceptance.
+The unified staging workflow is defined in `.github/workflows/cloudflare-staging.yml`. It is restricted to `main` for all deployment jobs and orders work as: local verification and schema tests → exact-lockfile security/SBOM → Cloudflare Access preflight → isolated D1 migration → private specialist Workers → Portal and Marketplace → authenticated Portal and public catalogue smoke acceptance. If Access preflight fails, no remote staging migration or Worker deployment occurs.
 
 The five intended staging targets are Portal, Marketplace, Project ICV, Research Source and Exa Search. Portal, Marketplace and Project ICV use three distinct D1 databases in the new Cloudflare account. Marketplace staging is allowlisted to public catalogue GET routes; identity, checkout, payment, settlement, downloads, wardrobe, seller/owner intake, staff and control-plane routes are disabled. Project ICV owns its operation journal and provider accounting tables; Portal remains authoritative for workflows, sessions, assignments and capabilities.
 
-Read-only inventory previously verified the three D1 databases were empty, with no application tables; only the pre-existing dashboard-template Worker existed. No staging D1 migration, application Worker deployment, specialist Worker deployment, secret write, DNS change or production mutation has been performed.
+Read-only inventory reverified the three D1 databases remain empty apart from Cloudflare's internal `_cf_KV` table; only the pre-existing dashboard-template Worker exists, with no Durable Object namespaces, Pages projects or zones. No staging D1 migration, application Worker deployment, specialist Worker deployment, secret write, DNS change or production mutation has been performed.
 
 The Marketplace staging config uses a public workers.dev hostname for catalogue smoke acceptance. This is an intentionally public catalogue-only surface, not a private tester surface. No customer identity, private tester data or payment path may be exposed there.
 
@@ -49,7 +52,9 @@ The Marketplace staging config uses a public workers.dev hostname for catalogue 
 - Exact-head CI is not green at this snapshot; multiple jobs remain queued or in progress.
 - The local SQLite schema tests are source-configured, not certified until the current CI run completes.
 - Cloudflare staging workflow has not been executed against `main`; PR checks cannot deploy staging.
-- No custom domain, DNS, Cloudflare Access policy or controlled tester identity system is configured.
+- Cloudflare Access is not enabled for the new account: the Access API returned `access.api.error.not_enabled` (HTTP 403). There are no zones/custom domains and no Access app or policy. The documented `workers.dev` hostname-protection path is available after Zero Trust onboarding, but onboarding requires a team name and plan selection in the dashboard.
+- Before staging can proceed, enable Cloudflare Zero Trust Access, create a self-hosted app for `max-portal-staging.openportalmax1.workers.dev`, attach (1) a reusable Allow policy restricted to the chosen owner email and (2) a reusable Service Auth policy restricted to the staging CI service token, then configure the matching GitHub `staging` environment variables/secrets. The workflow preflight verifies these controls and blocks all remote staging writes until they pass.
+- No custom domain, DNS or controlled tester identity system is configured.
 - Project ICV HMAC secret has not been provisioned to staging Workers.
 - Research Source and Exa Search remain quota/provider fail-closed until their approved source catalog/key and quotas are configured.
 - Marketplace production still lacks a certified independent production D1 lineage and configuration.
@@ -59,14 +64,14 @@ The Marketplace staging config uses a public workers.dev hostname for catalogue 
 
 ## 5. Next verification sequence
 
-1. Poll all eight exact candidate-head PR workflows listed above and capture final run/job/step results.
-2. Inspect and repair any failed step; rerun only failed jobs where appropriate, then verify the final run references the current head.
-3. Obtain exact-head evidence separately from synthetic merge-ref evidence.
-4. Re-run the local schema exporters/tests and staging boundary script in the protected main-branch workflow.
-5. Only after all checks pass and the protected staging environment is approved may the unified workflow apply the three isolated staging migrations and deploy the five staging Workers.
+1. Poll the eight exact-head push workflows and eight PR merge-ref workflows for the current candidate head; capture final run/job/step results separately.
+2. Inspect and repair failures; require green exact-head checks plus merge-ref integration checks.
+3. Complete Zero Trust onboarding and create the owner-only and CI Service Auth policies; populate the documented GitHub environment values and secrets.
+4. Re-run the protected main-branch staging workflow. Its Access preflight must pass before any remote D1 migration or Worker deployment.
+5. Only after all checks and Access controls pass may the unified workflow apply the three isolated staging migrations and deploy the five staging Workers.
 6. Complete private service smoke tests, route-denial tests, health/quota tests, rollback evidence and controlled-access review before any tester cohort.
-7. Keep production, domains, payment and MAX-CHESS R1 release gates closed until their independent acceptance evidence exists.
+7. Keep production, custom domains, payment and MAX-CHESS R1 release gates closed until their independent acceptance evidence exists.
 
-**Next work package:** WP015.37 — Exact-Head CI Completion and Staging Smoke Qualification.  
-**Objective:** Complete current-head automated verification and establish end-to-end staging acceptance without crossing production or payment boundaries.  
-**Immediate deliverable:** Final exact-head CI ledger, resolved failures, and a staging-ready acceptance report with explicit GO/NO-GO decisions.
+**Next work package:** WP015.37 — Exact-Head CI Completion and Zero-Trust Staging Readiness.  
+**Objective:** Complete current-head automated verification and enable a verified private Portal staging boundary before any remote staging mutation.  
+**Immediate deliverable:** Final exact-head CI ledger, verified Cloudflare Access app/policies, and a staging-ready acceptance report with explicit GO/NO-GO decisions.
