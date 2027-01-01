@@ -97,7 +97,7 @@ describe("CIEB five-ICV coordinator", () => {
     const lifecycle = new ICVLifecycle(registry);
     const execution = new ICVExecutionService(registry, lifecycle);
     const runtimeHandlers = createRuntimeBackedFiveIcvHandlers(execution);
-    await expect(runtimeHandlers.architect.execute({ mission, budget: { computeUnits: 20, timeMs: 1000 }, memory: [] })).rejects.toThrow();
+    await expect(runtimeHandlers.architect.execute({ runId: "runtime-test", mission, budget: { computeUnits: 20, timeMs: 1000 }, memory: [] })).rejects.toThrow();
     for (const icv of registered) {
       lifecycle.transition(icv.id, "training");
       lifecycle.transition(icv.id, "validated");

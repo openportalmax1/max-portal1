@@ -60,7 +60,7 @@ export class FiveIcvMesh {
       const visibleMemory = this.memory.readForLane(lane, runId);
       usage.memoryReads += visibleMemory.length;
       usage.messages += 2;
-      const contribution = await handlers[lane].execute({ mission: frozenMission, budget: laneBudget, memory: visibleMemory });
+      const contribution = await handlers[lane].execute({ runId, mission: frozenMission, budget: laneBudget, memory: visibleMemory });
       validateContribution(lane, contribution);
       return contribution;
     }));

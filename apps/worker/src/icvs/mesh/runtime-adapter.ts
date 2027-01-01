@@ -33,7 +33,7 @@ export function createRuntimeBackedFiveIcvHandlers(execution: ICVExecutionServic
   const invoke = async (lane: FiveIcvLane, input: CiebLaneInput): Promise<unknown> => {
     const definition = DEFINITIONS.find((item) => item.lane === lane)!;
     const result = await execution.execute(definition.id, {
-      id: `${input.mission.id}:${input.mission.taskId}:${lane}`,
+      id: `${input.runId}:${input.mission.id}:${input.mission.taskId}:${lane}`,
       objective: input.mission.objective,
       input,
       capability: definition.capability,

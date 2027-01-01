@@ -42,6 +42,7 @@ export interface CiebMemoryRecord {
   readonly createdAt: string;
 }
 export interface CiebLaneInput {
+  runId: string;
   mission: CiebMission;
   budget: CiebBudget;
   memory: readonly CiebMemoryRecord[];
