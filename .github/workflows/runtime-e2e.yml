@@ -2,7 +2,7 @@ name: Runtime demonstration E2E
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, wp015-13/max-chess-intelligence-recovery]
   workflow_dispatch:
 permissions:
   contents: read
