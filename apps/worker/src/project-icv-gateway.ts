@@ -1,6 +1,6 @@
 import { MAX_LAYER, type MaxLayerFormat } from "../../../icvs/max-layer.js";
 import { developmentInstructions, discoveryPrompt, parseDiscoveryText } from "./max-layer-discovery.js";
-import { operationHash } from "./project-evidence.js";
+import { projectIcvOperationHash } from "./project-icv-contract.js";
 import { verifyProjectIcvRequest } from "./project-icv-contract.js";
 import { boundedJson } from "./bemax/web/search.js";
 import { FREE_TIER_BUDGET } from "./bemax/providers/workers-ai-budget.js";
@@ -81,7 +81,7 @@ export async function handleProjectICV(request:Request, env:Env, ctx:ExecutionCo
   // Lease renewal changes only the authority window, not the operation identity.
   const stableBody={...body};
   delete stableBody.leaseExpiresAt;
-  const hash=await operationHash(env,stableBody,maxLayer?.template ?? null);
+  const hash=projectIcvOperationHash(env,stableBody,maxLayer?.template ?? null);
   const existing=await env.DB.prepare("SELECT step_id FROM project_icv_operations WHERE step_id=?").bind(stepId).first();
   if (!existing && providerId!=="workers-ai") {
     const limit=Number(env.BEEMAX_MAX_BILLED_USD);
@@ -99,7 +99,7 @@ export async function handleProjectICV(request:Request, env:Env, ctx:ExecutionCo
     VALUES(?,?,?,?,'running',?,?,?) RETURNING step_id`)
     .bind(stepId,projectId,hash,model,leaseUntilIso,now,now).first();
   if (!inserted) {
-    const saved=await env.DB.prepare("SELECT request_hash,status,response,lease_until FROM project_icv_operations WHERE step_id=?").bind(stepId).first<Operation>();
+    const saved=await env.DB.prepare("SELECT request_hash,model,status,response,lease_until FROM project_icv_operations WHERE step_id=?").bind(stepId).first<Operation>();
     if (!saved) return json({error:"Project operation journal is unavailable"},503);
     if (saved.request_hash!==hash || saved.model!==model) return json({error:"Idempotency key conflicts"},409);
     if (saved.status==="completed" && saved.response) return json(JSON.parse(saved.response));
