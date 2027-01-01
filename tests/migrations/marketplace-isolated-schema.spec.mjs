@@ -69,7 +69,7 @@ test("Marketplace staging migration is independently executable and contains onl
   assert.throws(() => db.prepare("UPDATE marketplace_commerce_control SET state='clear',source='bootstrap' WHERE id=1").run(), /verified Portal Governor clearance required/);
   assert.throws(() => db.prepare("DELETE FROM marketplace_commerce_control WHERE id=1").run(), /commerce control state is immutable/);
 
-  assert.deepEqual(db.prepare("SELECT environment,mode FROM marketplace_domain WHERE id=1").get(), {
+  assert.deepEqual({ ...db.prepare("SELECT environment,mode FROM marketplace_domain WHERE id=1").get() }, {
     environment: "staging",
     mode: "disposable",
   });
