@@ -262,7 +262,7 @@ export async function projectsApi(request: Request, env: Env, ctx: ExecutionCont
         // The step ID is the executor idempotency key: completed work replays its receipt,
         // while running/uncertain work is fenced by the executor itself.
         const retry = await env.DB.prepare(`INSERT INTO orchestration_retries(id,project_id,step_id,actor,session_id,request_key,reason,created_at)
-          SELECT ?,s.project_id,s.id,?,?,?,?,? FROM orchestration_steps s WHERE s.project_id=? AND s.id=? AND ${liveGovernor}`)
+          SELECT ?,s.project_id,s.id,?,?,?,?,? FROM orchestration_steps s WHERE s.project_id=? AND s.id=? AND COALESCE(s.failure_code,'')!='RECONCILIATION_REQUIRED' AND ${liveGovernor}`)
           .bind(crypto.randomUUID(),identity.id,identity.sessionId ?? null,key,reason,new Date().toISOString(),projectId,stepId,
             identity.sessionId ?? null,identity.sessionId ?? null,identity.id).run();
         if (!retry.meta.changes) return json({error:"Retry requires live authority and reconciled operation evidence"},409);
