@@ -140,9 +140,23 @@ Repository: `openportalmax1/max-portal1`
 Inspected source baseline: `84cfe903daf8fc238dc077580c93f3f229bd2aa9`
 
 - ICV runtime: `apps/worker/src/icvs/runtime/types.ts`, `registry.ts`, `lifecycle.ts`, `execution.ts`, `metrics.ts`; administrative route `apps/worker/src/routes/icv-registry.ts`; tests `apps/worker/test/icv-foundation.test.ts`.
+- A project ICV vertical slice is also wired in source: `apps/worker/src/index.ts` wraps fetch/scheduled handling with `withEmbeddedProjectICV`; `apps/worker/src/project-orchestration.ts` claims governed steps and invokes the executor; `apps/worker/src/project-icv-gateway.ts` validates identity, assignments, dependencies, leases, provider controls and idempotent receipts. `tests/integration/project-icv-gateway.spec.ts` and `tests/integration/project-orchestration.spec.ts` contain synthetic integration coverage, including sequential ICV work and Governor review. These tests were inspected but not executed in this session.
 - The execution service requires a deployed lifecycle state and a trusted handler bound to an ICV. The runtime classes are source implementation, not proof that named five-ICV experiment lanes are registered, deployed, permissioned and wired.
 - The current execution result schema records task ID, success, output, duration and confidence; the metrics window retains bounded execution samples. This is not full CIEB telemetry: token accounting, message traces, memory provenance, tool costs, per-lane compute and independent scoring still need instrumentation.
 - MAX SIM includes a deterministic engine and process-local API service. The BEMAX adapter currently retrieves the latest completed scenario; it does not author or execute a new scenario itself. The seeded Scenario Lab is a bounded toy model and must not be mistaken for MAX-CHESS simulation qualification.
 - ICV identity and permission semantics must be distinguished from specialist ICVs as assigned execution capabilities. Those specialist ICVs are not synonymous with the ten MAX// domain units; they are execution lanes that may invoke domain capabilities through governed contracts.
 
 **Updated disposition:** IMPLEMENTATION COMPONENTS RECOVERED / FIVE-LANE INTEGRATION AND EXPERIMENTAL INSTRUMENTATION NOT VERIFIED / EMPIRICAL RUN NOT STARTED.
+
+
+## 13. Existing ICV workflow baseline versus the five-ICV experiment
+
+The repository's existing project-orchestration design is a valuable foundation, not a reason to rebuild the ICV architecture.
+
+- `docs/engineering/PROJECT_ORCHESTRATION.md` describes Governor-created plans with up to eight dependency-ordered steps, registered research/analysis/writing/review capabilities, per-step review, and a final Governor review.
+- `icvs/max-layer.ts` defines five workflow steps: discovery, research, structure, narrative and review. These steps reuse four capability types (analysis, research, writing, review); five steps do not mean five distinct ICV identities.
+- `apps/worker/d1/runtime-icv-seed.sql` declares four ICVs: research active, analysis/writer/review inactive.
+- `wrangler.project-icv.toml` defines a separate private executor Worker (`workers_dev=false`, `preview_urls=false`) with a legacy D1 target. The Cloudflare connector could not access the legacy `max-portal` Worker/account referenced by root configuration; only the new-account `max-portal1` resource was inspectable, and it is not yet mapped to the candidate.
+- The five experimental roles therefore require an explicit capability/identity mapping and governed implementation. They must not be faked by relabelling the existing four capability identities.
+
+**Recommended implementation path:** reuse the existing project workflow, Governor review, lease, idempotency, and D1 evidence contracts; introduce five distinct prototype ICV identities and capability mappings in an isolated branch; add permission and telemetry contracts; test locally/CI; only then request staging authorization. Do not apply database migrations or deploy as part of this documentation/qualification step.
