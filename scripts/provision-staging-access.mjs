@@ -1,11 +1,37 @@
 const account = process.env.CLOUDFLARE_ACCOUNT_ID;
 const token = process.env.CLOUDFLARE_API_TOKEN;
 const accountId = "3967f13e9c6ce899f4e177c113734a1e";
+const zoneId = process.env.STAGING_ZONE_ID;
+const portalDomain = process.env.PORTAL_STAGING_HOSTNAME;
+const marketplaceDomain = process.env.MARKETPLACE_STAGING_HOSTNAME;
 const ciPrefix = "MAX// CI staging probe ";
 if (account !== accountId) throw new Error("Refusing non-canonical Cloudflare account");
 if (!token) throw new Error("Missing CLOUDFLARE_API_TOKEN");
+if (!zoneId || !portalDomain || !marketplaceDomain) throw new Error("STAGING_ZONE_ID, PORTAL_STAGING_HOSTNAME and MARKETPLACE_STAGING_HOSTNAME are required");
+for (const [label, domain] of [["Portal", portalDomain], ["Marketplace", marketplaceDomain]]) {
+  if (typeof domain !== "string" || domain.length > 253 || domain !== domain.toLowerCase() ||
+      !/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/.test(domain)) {
+    throw new Error(label + " staging hostname is invalid");
+  }
+}
 
 const base = "https://api.cloudflare.com/client/v4/accounts/" + account;
+async function verifyZone() {
+  const response = await fetch("https://api.cloudflare.com/client/v4/zones/" + zoneId, {
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    signal: AbortSignal.timeout(15000),
+  });
+  const data = await response.json();
+  if (!response.ok || data.success !== true || data.result?.id !== zoneId || data.result?.status !== "active") {
+    throw new Error("Staging zone is not active in the connected Cloudflare account: " + JSON.stringify(data.errors ?? data));
+  }
+  for (const domain of [portalDomain, marketplaceDomain]) {
+    if (domain === data.result.name || !domain.endsWith("." + data.result.name)) {
+      throw new Error("Staging hostname must be a subdomain of the verified staging zone: " + domain);
+    }
+  }
+  return data.result.name;
+}
 async function api(method, path, body) {
   const response = await fetch(base + path, {
     method,
@@ -97,7 +123,7 @@ async function ensurePublicApp({ app, name, domain, idpId, ownerEmail }) {
   return { appId: result.id, policyId, domain };
 }
 
-const org = await api("GET", "/access/organizations");
+const zoneName = await verifyZone();\nconst org = await api("GET", "/access/organizations");
 if (org.deny_unmatched_requests !== true || org.strict_service_token_auth !== true ||
     org.disable_end_user_app_creation !== true || org.session_duration !== "12h") {
   throw new Error("Access organization is not configured for the required default-deny posture");
@@ -126,20 +152,20 @@ const ownerEmail = portalOwnerPolicies[0].include[0].email.email;
 const portal = await ensurePublicApp({
   app: portalExisting,
   name: "MAX Portal Staging",
-  domain: "max-portal-staging.openportalmax1.workers.dev",
+  domain: portalDomain,
   idpId: oneTimePin.id,
   ownerEmail,
 });
 const marketplace = await ensurePublicApp({
   app: marketplaceExisting,
   name: "MAX Marketplace Staging",
-  domain: "marketplace-staging.openportalmax1.workers.dev",
+  domain: marketplaceDomain,
   idpId: oneTimePin.id,
   ownerEmail,
 });
 
 console.log(JSON.stringify({
-  organization: { name: org.name, auth_domain: org.auth_domain, deny_unmatched_requests: org.deny_unmatched_requests },
+  organization: { name: org.name, auth_domain: org.auth_domain, deny_unmatched_requests: org.deny_unmatched_requests },\n  zone: { id: zoneId, name: zoneName },
   identityProvider: { id: oneTimePin.id, type: "onetimepin" },
   applications: [portal, marketplace],
   access: "owner-only; no service-token bypass; stale CI probe credentials removed before provisioning",
