@@ -7,7 +7,6 @@ import { configDefaults, defineConfig } from "vitest/config";
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import { nodeOnlySuites } from "./tests/unit/vitest.marketplace.config.ts";
 const migrations = await readD1Migrations("./apps/worker/d1/migrations");
-const marketplaceControlMigrations = await readD1Migrations("./apps/marketplace/d1/migrations");
 export default defineConfig({
   plugins: [
     cloudflareTest({
@@ -29,13 +28,13 @@ export default defineConfig({
           TEST_PROJECT_ICV_MIGRATION: readFileSync(new URL("./apps/project-icv/d1/migrations/0001_project_icv_operations.sql", import.meta.url), "utf8"),
           TEST_PROJECT_ICV_ACCOUNTING_MIGRATION: readFileSync(new URL("./apps/project-icv/d1/migrations/0002_workers_ai_accounting.sql", import.meta.url), "utf8"),
           TEST_MARKET: partition(migrations, "isolated-test").market,
-          TEST_MARKET_CONTROL: marketplaceControlMigrations,
           TEST_PAYMENT_MIGRATIONS: await readD1Migrations("./apps/customer-payments/migrations"),
         },
       },
     }),
   ],
   test: {
+    setupFiles: ["./tests/setup-marketplace-commerce.ts"],
     exclude: [...configDefaults.exclude, "tests/playwright/**", ...nodeOnlySuites],
     include: [
       "apps/worker/test/**/*.test.ts",
