@@ -20,6 +20,16 @@ function allowedOrigins(env: Env): string[] {
     .filter(Boolean);
 }
 
+/** Initial staging surface: public catalogue reads only; no identity, commerce or fulfilment. */
+export function isStagingCatalogueRequest(request: Request): boolean {
+  if (request.method !== "GET") return false;
+  const path = new URL(request.url).pathname;
+  return path === "/api/products" ||
+    ["/api/games", "/api/apps", "/api/art", "/api/media", "/api/sports", "/api/institute"].includes(path) ||
+    /^\/api\/products\/[a-z0-9-]+$/.test(path) ||
+    /^\/api\/creators\/[a-z0-9-]+$/.test(path);
+}
+
 async function proxyMissionControl(request: Request, env: Env): Promise<Response> {
   if (request.method !== "GET") {
     return Response.json({ error: "Method not allowed" }, { status: 405 });
@@ -107,6 +117,9 @@ export default {
       );
     }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+    if (env.MARKETPLACE_DOMAIN === "staging" && !isStagingCatalogueRequest(request)) {
+      return Response.json({ error: "Not found" }, { status: 404, headers });
+    }
     if (!url.pathname.startsWith("/api/"))
       return Response.json({ error: "Not found" }, { status: 404, headers });
     try {
