@@ -9,10 +9,11 @@ import { providerHealth } from "../../apps/worker/src/providers";
 import type { Env } from "../../apps/worker/src/types";
 import { withEmbeddedProjectICV } from "../../apps/worker/src/embedded-project-icv";
 
-const bindings=env as unknown as Env & {TEST_MIGRATIONS:D1Migration[];TEST_ROLLBACKS:Record<string,string>};
-const runtime={...bindings,PROJECT_ICV_EXECUTOR:undefined,ENV:"test",ENVIRONMENT:"test",PROJECT_ICV_EXECUTOR_ENABLED:"true",PROJECT_ICV_EXECUTOR_SECRET:"synthetic-project-icv-signing-secret-32-bytes"};
+const bindings=env as unknown as Env & {TEST_MIGRATIONS:D1Migration[];TEST_ROLLBACKS:Record<string,string>;TEST_RUNTIME_SEED:string};
+const runtime={...bindings,PROJECT_ICV_EXECUTOR:undefined,AI:undefined,PROJECT_ICV_EMBEDDED_ENABLED:"false",ENV:"test",ENVIRONMENT:"test",PROJECT_ICV_EXECUTOR_ENABLED:"true",PROJECT_ICV_EXECUTOR_SECRET:"synthetic-project-icv-signing-secret-32-bytes"};
 beforeAll(async()=>{
   await applyD1Migrations(bindings.DB,bindings.TEST_MIGRATIONS);
+  await bindings.DB.exec(bindings.TEST_RUNTIME_SEED);
   const now=new Date().toISOString();
   await bindings.DB.prepare("INSERT INTO icv_registry(id,name,role,domain,status,supervisor,updated_by,created_at,updated_at) VALUES('analysis-icv','Analysis','analysis','global','inactive','governor','governor',?,?)").bind(now,now).run();
   await bindings.DB.prepare("UPDATE icv_registry SET status='active' WHERE id='analysis-icv'").run();
