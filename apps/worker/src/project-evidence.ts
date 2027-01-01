@@ -52,3 +52,17 @@ export const brokenDependency = `EXISTS (${ancestry} WHERE dep.id IS NULL OR dep
 // Attempts reset on manual retry. Count original claims, including pre-upgrade ones.
 export const claimCount = `(SELECT count(*) FROM orchestration_events e WHERE e.project_id=s.project_id
   AND e.step_id=s.id AND e.event_type IN ('step_started','step_reclaimed'))`;
+
+// The Portal no longer reads the executor's private operation journal. A durable
+// inputs_bound event proves that the stable step key crossed the dispatch boundary;
+// retries are safe because the private executor owns idempotent replay/fencing.
+export const gatewayDispatchRecorded = `EXISTS (
+  SELECT 1 FROM orchestration_events dispatch
+  JOIN orchestration_projects owner ON owner.id=s.project_id
+  WHERE dispatch.project_id=s.project_id AND dispatch.step_id=s.id
+    AND dispatch.event_type='inputs_bound' AND dispatch.actor=owner.actor
+    AND dispatch.correlation_id=owner.correlation_id
+    AND json_extract(dispatch.details,'$.assignmentId')=s.assignment_id
+    AND json_extract(dispatch.details,'$.workflowId')=s.workflow_id
+    AND json_extract(dispatch.details,'$.icvId')=s.icv_id
+)`;
