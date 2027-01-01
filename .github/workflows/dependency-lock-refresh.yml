@@ -1,4 +1,4 @@
-name: Dependency Lockfile Refresh (candidate only)
+name: Dependency Lockfile Refresh and Verification
 
 on:
   push:
@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: dependency-lock-refresh-${{ github.ref }}
@@ -20,20 +20,37 @@ concurrency:
 jobs:
   refresh-lockfile:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: true
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
           cache: npm
       - name: Resolve a reproducible lockfile from reviewed manifests
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Commit the reviewed manifest lockfile update
+        shell: bash
+        run: |
+          if ! git diff --quiet -- package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "chore(deps): refresh lockfile for security patches"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "Lockfile already matches the reviewed manifests."
+          fi
       - name: Verify exact lockfile installation
-        run: npm ci --ignore-scripts
-      - name: Capture dependency audit against refreshed lockfile
+        run: npm ci
+      - name: Typecheck, build and test
+        run: |
+          npm run typecheck
+          npm run build
+          npm test
+      - name: Capture dependency advisory audits
         shell: bash
         run: |
           set +e
@@ -42,14 +59,35 @@ jobs:
           npm audit --omit=dev --json > audit-production.json
           echo "$?" > audit-production.exit-code
           exit 0
+      - name: Enforce zero critical/high dependency findings
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          let failed = false;
+          for (const [label, file] of [['full', 'audit-full.json'], ['production', 'audit-production.json']]) {
+            const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+            const v = data.metadata?.vulnerabilities;
+            if (!v) throw new Error(label + ' audit did not return vulnerability metadata');
+            console.log(label + ' audit:', JSON.stringify(v));
+            if ((v.critical || 0) > 0 || (v.high || 0) > 0) failed = true;
+          }
+          if (failed) process.exit(1);
+          NODE
+      - name: Generate CycloneDX 1.6 from the installed dependency tree
+        run: npx --yes @cyclonedx/cyclonedx-npm@7.0.1 --spec-version 1.6 --no-validate --output-format JSON --output-file max-chess-r1.cdx.json
+      - name: Independently validate CycloneDX schema and document
+        run: |
+          test -s max-chess-r1.cdx.json
+          docker run --rm -v "$PWD:/work" cyclonedx/cyclonedx-cli:0.27.2 validate --input-file /work/max-chess-r1.cdx.json --input-format json --input-version v1_6 --fail-on-errors
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: refreshed-lockfile-${{ github.sha }}
+          name: max-dependency-security-evidence-${{ github.sha }}
           path: |
             package-lock.json
             audit-full.json
             audit-full.exit-code
             audit-production.json
             audit-production.exit-code
-          retention-days: 7
+            max-chess-r1.cdx.json
+          retention-days: 30
