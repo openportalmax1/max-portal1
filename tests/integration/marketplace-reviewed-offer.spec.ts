@@ -7,12 +7,11 @@ import { sha256 } from "../../apps/worker/src/access";
 import { randomToken } from "../../apps/worker/src/customer-auth";
 import type { Env } from "../../apps/worker/src/types";
 import rollback from "../../apps/worker/d1/rollbacks/0058_marketplace_reviewed_offers.down.sql?raw";
-import { grantSyntheticCommerceClearance } from "../helpers/marketplace-commerce";
 
 const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[]; OTHER_DB:D1Database };
 const db = bindings.DB;
 const origin = "https://market.test";
-beforeAll(async () => { await applyD1Migrations(db, bindings.TEST_MIGRATIONS); await grantSyntheticCommerceClearance(db); });
+beforeAll(async () => { await applyD1Migrations(db, bindings.TEST_MIGRATIONS); });
 async function fixture(amount = 1299, qualification = "eligible") {
   const release = crypto.randomUUID(), creator = "creator-" + release;
   const token = randomToken(), other = randomToken(), hash = await sha256(token);
