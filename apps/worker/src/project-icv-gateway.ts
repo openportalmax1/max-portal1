@@ -79,7 +79,8 @@ export async function handleProjectICV(request:Request, env:Env, ctx:ExecutionCo
   if ((stepKey==="discovery" && !isDiscovery) || (maxLayer!==null && stepKey!=="discovery")) return json({error:"MAX-LAYER input is missing or misplaced"},409);
 
   // Lease renewal changes only the authority window, not the operation identity.
-  const {leaseExpiresAt:_leaseExpiresAt,...stableBody}=body;
+  const stableBody={...body};
+  delete stableBody.leaseExpiresAt;
   const hash=await operationHash(env,stableBody,maxLayer?.template ?? null);
   const existing=await env.DB.prepare("SELECT step_id FROM project_icv_operations WHERE step_id=?").bind(stepId).first();
   if (!existing && providerId!=="workers-ai") {
