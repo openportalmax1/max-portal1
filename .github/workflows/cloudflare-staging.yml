@@ -28,6 +28,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
+      - run: node scripts/export-portal-staging-migration.mjs staging
+      - run: node --test tests/migrations/portal-isolated-schema.spec.mjs
       - run: node --test tests/migrations/project-icv-isolation.spec.mjs
       - run: node scripts/export-marketplace-staging-migration.mjs staging
       - run: node --test tests/migrations/marketplace-isolated-schema.spec.mjs
@@ -119,7 +121,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: node scripts/export-portal-staging-migration.mjs staging
       - run: node scripts/export-marketplace-staging-migration.mjs staging
+      - run: node --test tests/migrations/portal-isolated-schema.spec.mjs
       - run: python3 scripts/marketplace-boundary.py staging
       - name: Verify new-account target and apply only isolated staging migrations
         env:
@@ -222,6 +226,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: node scripts/export-portal-staging-migration.mjs staging
       - run: node scripts/export-marketplace-staging-migration.mjs staging
       - name: Build Portal assets
         if: matrix.app == 'portal'
