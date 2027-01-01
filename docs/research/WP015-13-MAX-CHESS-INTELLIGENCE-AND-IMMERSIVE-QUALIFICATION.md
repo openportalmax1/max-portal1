@@ -67,26 +67,26 @@ The local play path remains governed by `chess.js`. `localGame.ts` explicitly sa
 
 ### 2.3 Initial code-level risk probes for qualification
 
-The inspected `BattleStudio.tsx` reconstructs replay frames from the move sequence. The qualification suite must explicitly cover empty sequences and incomplete analysis input, because the analysis reconstruction path reads the first move's `before` position. This is a test target, not a confirmed defect.
+The inspected `BattleStudio.tsx` reconstructs replay frames from the move sequence. The existing suite already exercises several replay journeys and draft-isolation paths. Additional edge cases remain important: empty sequences and incomplete analysis input, because the analysis reconstruction path reads the first move's `before` position. This is a test target, not a confirmed defect.
 
-Replay and live-game separation must be proven, not inferred from the UI labels. The read-only 3D board passes an inert square callback, but the complete journey still needs tests showing that seeking, autoplay, changing lenses, opening the replay board and switching between Arena and showcase never mutate the live Arena game, PGN, result or move history.
+Replay and live-game separation has partial browser coverage: current specs compare Arena state/PGN before and after review, replay, and archive operations. Extend the assertions to cover all supported paths and state fields rather than duplicating the existing happy-path tests.
 
 ## 3. Qualification matrix
 
 | ID | Area | Required test | Acceptance evidence |
 |---|---|---|---|
-| IMM-01 | Native WebGL2 | Run the exact candidate on physical desktop and mobile devices; verify WebGL2 context, renderer creation, first frame and stable resize. | Device/browser matrix, console log, captured canvas/context evidence and candidate commit SHA. |
-| IMM-02 | 3D-first | Confirm initial route renders the 3D scene without a user toggle; confirm 3D replay board also renders when requested. | Browser test plus screen recording on each device class. |
-| IMM-03 | Camera and spatial controls | Rotate, zoom, reset, flip orientation; verify bounds, stable focus and no unintended move selection during drag. | Automated pointer tests and physical touch/trackpad evidence. |
-| IMM-04 | Chess interaction | Select pieces, show legal targets, execute legal moves, captures, castling, en passant and promotions; compare rendered board with authoritative `chess.js` FEN after every move. | Deterministic move fixtures and FEN/render consistency report. |
-| IMM-05 | Animation | Verify ordinary move, capture, castling, en passant and promotion animation; reduced-motion mode must settle without broken state. | Frame-level assertions, no duplicate/missing pieces and reduced-motion test. |
-| IMM-06 | Resilience | Simulate WebGL context loss/restoration, renderer creation failure, software fallback, retry and focus recovery. | Controlled browser test, recovery transcript and successful return to native 3D. |
-| IMM-07 | Mobile/accessibility | Test portrait/landscape, touch drag versus tap, keyboard navigation, focus restoration, screen-reader labels and 44px controls. | Physical-device matrix and accessibility audit. |
+| IMM-01 | Native WebGL2 | Existing `max-chess-spatial.spec.ts` checks WebGL2 availability, canvas visibility, a live context and piece/target hits; it also exercises `WEBGL_lose_context`. Retain these browser checks, then run the exact candidate on physical desktop/mobile devices and verify first frame, stable resize and GPU/browser details. | Existing browser assertions plus physical-device matrix, console log, captured canvas/context evidence and candidate commit SHA. |
+| IMM-02 | 3D-first | `max-chess-spatial.spec.ts` enters `/max-chess` without selecting 2D and checks the native scene canvas; other specs often switch to 2D for board-label assertions. Add an explicit default-mode assertion and a 3D Battle Studio replay-board assertion if not already present in the inspected suite. | Browser assertion of initial 3D mode and replay board, plus screen recording on each device class. |
+| IMM-03 | Camera and spatial controls | Existing inspected specs do not establish complete rotate/zoom/reset/orientation bounds or drag-versus-tap camera behaviour. Add targeted pointer/trackpad tests and physical touch evidence. | Automated pointer tests and physical touch/trackpad evidence. |
+| IMM-04 | Chess interaction | Existing spatial spec tests piece/target hits and promotion through the fallback; studio/qualification specs cover ordinary moves and checkmate. Add explicit castling and en-passant fixtures and per-ply rendered-board versus authoritative `chess.js` FEN comparison. | Deterministic move fixtures and FEN/render consistency report. |
+| IMM-05 | Animation | Existing browser specs assert resulting positions and move history, not frame-level animation correctness for all move types. Add animation completion/duplication checks and reduced-motion coverage. | Frame-level assertions, no duplicate/missing pieces and reduced-motion test. |
+| IMM-06 | Resilience | Existing spatial spec forces WebGL2 creation failure and tests fallback/promotion; it also loses the native context. Qualification spec dispatches a synthetic `webglcontextlost` event and checks focus transfer. These are useful browser simulations, not physical GPU restoration evidence. Add recovery/retry and real-device/browser coverage. | Controlled browser test, recovery transcript and successful return to native 3D. |
+| IMM-07 | Mobile/accessibility | Existing qualification spec emulates touch at 390×844 and 768×1024; it also tests keyboard operation/focus transfer. Studio spec checks a 390px review layout. These are emulated Chromium tests, not physical touch-device or full accessibility audits. Add landscape, drag-versus-tap, screen-reader and target-size checks. | Physical-device matrix and accessibility audit. |
 | IMM-08 | Performance | Measure startup, frame pacing, memory and GPU load on defined low/mid/high device tiers; test repeated route mount/unmount and appearance changes. | Reproducible performance traces and leak check. |
-| REP-01 | Replay reconstruction | Seek to every ply and reconstruct from the initial position; compare FEN and SAN against authoritative recorded history. | Per-ply FEN equality report. |
-| REP-02 | Replay edge cases | Cover empty sequence, one move, invalid PGN, incomplete analysis, promotion, castling, en passant, check, checkmate and draw. | Regression tests with explicit expected outcomes. |
-| REP-03 | Live-state isolation | During replay/autoplay/lens changes/3D replay, assert live game FEN, PGN, history, result and storage remain unchanged. | Before/after state snapshots and browser test. |
-| REP-04 | Playback lifecycle | Verify pause, speed changes, end-of-sequence stop, return to live, switching match source and unmount cleanup. | Fake-timer tests and no orphan timers. |
+| REP-01 | Replay reconstruction | Studio spec exercises previous/next, capture selection, lens comparison, review replay and piece career; qualification spec exercises archived replay at ply zero and final ply. Add exhaustive per-ply FEN/SAN oracle comparison for representative games. | Per-ply FEN equality report. |
+| REP-02 | Replay edge cases | Existing specs cover promotion, checkmate and repetition draw. Doctrine unit tests cover legal deterministic selection and no-legal-move positions. Add empty/one-move sequences, invalid PGN, incomplete analysis, castling and en passant replay fixtures. | Regression tests with explicit expected outcomes. |
+| REP-03 | Live-state isolation | Studio spec snapshots the live Arena PGN around imported review; it also returns from replay to the live board. Qualification spec checks active draft preservation around archived replay/rematch. Extend coverage to live FEN, history, result and every 3D replay/lens path. | Before/after state snapshots and browser test. |
+| REP-04 | Playback lifecycle | Studio spec covers play/pause, manual history selection and return to live. Speed changes, end-of-sequence stop, source switching and timer cleanup/unmount are not established by inspected assertions; add focused fake-timer tests. | Fake-timer tests and no orphan timers. |
 | INT-01 | Evidence classes | Every displayed item is tagged or structurally distinguishable as verified fact, calculation, candidate, experiment or narrative. | Schema tests and rendered review examples. |
 | INT-02 | Pressure telemetry | Recompute weighted attack maps from each replay FEN; verify deltas, king-ring counts and square labels. Do not present pressure as advantage. | Independent deterministic oracle fixtures. |
 | INT-03 | Commentary and flow | Require source positions, counterevidence, uncertainty and legal-line support; distinguish heuristic pressure momentum from the unrecovered original flow-state model. | Reviewed annotated game set with reviewer dispositions. |
@@ -96,9 +96,9 @@ Replay and live-game separation must be proven, not inferred from the UI labels.
 
 ## 4. Execution sequence
 
-1. Use the repository's declared test scripts and configuration below to inventory the real suites; then inspect the checked-out tree for the exact test files under those configured globs.
-2. Add deterministic unit tests for replay reconstruction and telemetry before browser-level acceptance.
-3. Add browser tests for 3D rendering, camera interaction, move animation, replay isolation and fallback/recovery.
+1. Preserve and run the existing suites listed in §4.1 before adding tests.
+2. Add only the uncovered deterministic replay/telemetry cases mapped in §3; do not duplicate existing doctrine, promotion, draw, replay, WebGL fallback or emulated-touch assertions.
+3. Add only uncovered browser cases: camera bounds/gestures, frame-level animation/reduced motion, exhaustive FEN equality, missing replay edge cases, playback timer cleanup and expanded live-state isolation.
 4. Run the exact candidate through typecheck, unit tests, browser tests and production build in a nonproduction environment.
 5. Run the physical-device matrix and record device/browser/GPU details.
 6. Publish a qualification report with failures, exclusions, screenshots/video, logs and exact candidate SHA.
@@ -117,13 +117,24 @@ The repository root `package.json` declares Node `>=22.12.0` and these relevant 
 
 The inspected `apps/marketplace/vitest.config.ts` includes `src/chess/__tests__/**/*.test.ts` and `src/components/**/*.test.tsx`. The inspected marketplace Playwright config uses `tests/playwright/marketplace`, one worker, Chromium and retained traces on failure. The root `test` script additionally runs the repository-level unit config and `max-core` tests; these are broader checks, not substitutes for the marketplace-specific command.
 
-The connected GitHub code-search index returned no results for the targeted chess test symbols/filenames, so this audit has not yet enumerated the individual test files or established which of the matrix cases already have coverage. A checked-out-tree inventory must compare actual test files against the configured globs before adding duplicates.
+The following configured-glob files were directly retrieved and inspected from the repository default branch (source presence only; their contents may differ from the WP015.13 feature-branch merge base and must be compared at the candidate SHA before execution):
+
+| File | Existing assertions inspected | Qualification mapping |
+|---|---|---|
+| `apps/marketplace/src/chess/__tests__/maxChessDoctrine.test.ts` | Opening PGN scaffolds; 64-square telemetry; king-ring danger; knight escape count; blocked pawn pair; deterministic legal move; null on no legal moves; bounded depth. | INT-02 partial; doctrine selector guardrails. Does not validate proprietary engine strength. |
+| `tests/playwright/marketplace/max-chess-studio.spec.ts` | Battle Studio previous/next, play/pause, capture navigation, lens comparison; Arena PGN preservation around imported review; mobile-width review and archived replay; repetition draw and manual history selection. | REP-01/03/04 partial; INT-04 UI path partial. |
+| `tests/playwright/marketplace/max-chess-spatial.spec.ts` | Spatial HUD shared-position isolation; viewport fit; forced WebGL2 unavailability/fallback and promotion; native WebGL2 canvas hit testing and context-loss fallback. | IMM-01/02/04/06 partial; spatial handoff. |
+| `tests/playwright/marketplace/max-chess-qualification.spec.ts` | Software 3D keyboard interaction and focus transfer; synthetic context-loss event; emulated touch at 390×844 and 768×1024; rematch/archive replay draft isolation. | IMM-06/07 partial; REP-03 partial. |
+
+The browser specs are located under the root `tests/playwright/marketplace` directory (not under `apps/marketplace`). The Vitest config includes the doctrine test path. Playwright config uses Chromium and a single worker. The GitHub file API successfully returned these four source files; this establishes their existence and inspected assertions, not that the exact current PR checkout contains identical blobs or that any test passes.
+
+**Coverage conclusion:** the project already has meaningful functional coverage. Additions should target the explicit gaps in §3 rather than creating parallel suites for behaviours already asserted. Before execution, compare the four source blobs against the candidate branch tree and capture their exact blob SHAs in the run report.
 
 ## 5. Dependencies and blockers
 
 - Physical desktop and mobile hardware/browser evidence is not present in this source audit.
 - This audit did not execute the repository's build, typecheck, unit tests or browser tests. The commands above are discovered entry points, not passing results.
-- The marketplace Vitest and Playwright test globs are known, but the individual matching files and existing coverage have not been enumerated from a checked-out tree.
+- Four matching chess suites have been located and inspected by source retrieval; their exact candidate-branch blob equality has not yet been checked.
 - The proprietary MAX-CHESS engine remains unrecovered and unconnected to the local play path.
 - The original eight archetypes and first-generation intelligence definitions remain unrecovered.
 - MAX-QGA physical archive bytes, full 17-node package and underlying empirical logs remain unverified.
