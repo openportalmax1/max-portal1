@@ -183,3 +183,23 @@ The recovered `MAX-recovery-001/evidence/task-receipts.json` at `jurreaumax1354/
 - **Finalisation task `3421c6b4-bd2e-48da-be3b-bc5d9118ffca`, message sequences 533 and 773:** reports a separate local implementation at `83878f1a940789c306df338beb327396e73e975f` and a later final bundle/identifier `96f98fca36915db0debbbb14bf06caf3845bd724`. It explicitly says the unavailable original master and independent reconstruction could not be recovered and that its implementation was reconstructed from verified remote `main`; it makes no equivalence claim. Formal Phase 2 acceptance remains 0/4 in those receipts.
 
 **Interpretation:** the active target's current Battle Studio and twelve-entry catalogue are real source implementation, but the original-master task, independent reconstruction and finalisation exports represent distinct historical streams. The receipts provide useful architecture/evidence leads, not source bytes or proof of current runtime quality. Do not collapse these lineages or treat historical build/test claims as current acceptance.
+
+
+## 13. Additional MAX-QGA source candidate recovered from a separate repository
+
+A further source candidate was located in the connected GitHub account during this audit:
+
+- Repository/revision: `max-space3T/Planetary-max@97b42210d5650ad311b560f8154f813f7cfd6c1b`.
+- `src/modules/chess/maxChessEngine.ts` (blob `b1a0f1c5debb89ad4a2840cedb2ee7adc9818799`) defines `MaxChessEngine.evaluatePosition`. Its own docstring states that it evaluates supplied inputs and does not run a search or verify a FEN. It accepts a caller-supplied centipawn score, caller-supplied candidate moves (or six placeholder names), a node ID and options; it computes a distortion/practical-edge estimate. It is not a self-contained chess search engine and does not establish MAX-CHESS engine strength.
+- `src/modules/chess/maxqgaRegistry.ts` (blob `63fa0f7e11f593a82e52866d5c73c4488d4e3a35`) defines registry `MAXQGA_FENREGISTRY_V1_20261016`, expects 18 anchors, and contains only five supplied FEN anchors, MX-EV-001 through MX-EV-005.
+- `src/modules/chess/maxqgaSweep.ts` (blob `e981b46ad44e59bf6b1e88e30d335350d7a47ef8`) records a user-supplied depth-50 summary (79.1 average stability, 2.8% refutation rate and five node verdicts). Its own source comment says underlying search logs have not been verified.
+- `docs/MAX-QGA-GOVERNANCE.md` (blob `64463cd85e2376be8ca3c098ec78514b090f8a2f`) explicitly says the 500-game self-play and depth-50 metrics are supplied observations, not games or searches run by that application; only five of the expected 18 registry anchors are available; individual self-play records, underlying sweep logs and sign-off evidence are missing. It also documents that the practical-edge estimator does not perform the claimed depth search, and that two stored distortion weights do not participate in the current calculation.
+- `src/modules/chess/distortionMetrics.ts` (blob `8a85015ebb9051b69a3af6956adf68ce96a40866`) stores four weights but the current formula uses only `gFileThrust` and `f5WedgeClamp`. Tension count is an input, not inferred from a verified board model.
+
+**Disposition:** this is an additional, separately versioned MAX-QGA implementation/evidence candidate. It is not the physical 17-node archive, not proof of the missing proprietary MAX-CHESS engine, and not integrated into the active `openportalmax1/max-portal1` target. Preserve its repository, revision and lineage; assess compatibility before any reuse. Do not combine its reported metrics with independently verified engine results.
+
+## 14. Expanded original-eight search result
+
+The historical `jurreaumax1354/max-portal@1b585dd1b66d4042fe8a664e65dc8569097c801d` repository and the separately connected `openportalmax` GitHub account were searched for MAX-CHESS archetype, original-eight, MAX-FLOW, interplay and flow-state references. The returned chess-specific material points to the same twelve-entry experimental catalogue, its editorial Battle Studio UI, and the analysis/evidence-layer implementation. No exact original-eight definitions or first-generation MAX-CHESS interplay/hidden-layer specification was located in those indexed results.
+
+This is a bounded search result, not proof that no original artifact exists in unindexed repositories, private archives, task exports or authorized Gemini/Copilot histories. The original eight remain **NOT RECOVERED**. The twelve-entry experimental catalogue remains a distinct reconstructed generation and must not be used as a substitute.
