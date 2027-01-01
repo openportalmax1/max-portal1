@@ -91,6 +91,46 @@ The twelve-entry catalogue blob is identical in the target and historical reposi
 
 **Decision:** preserve this catalogue as its own generation and provenance. Do not call these the original eight. The original eight remain a recovery item. If original materials cannot be located, a separately labelled reconstruction requires explicit owner review before replacing or extending the current catalogue.
 
+## 4A. Detailed source audit — Battle Studio and the twelve-entry catalogue
+
+The historical source counterpart at `jurreaumax1354/max-portal@1b585dd1b66d4042fe8a664e65dc8569097c801d` was inspected directly at file level:
+
+| Artifact | Immutable blob | Verified content / boundary |
+|---|---|---|
+| `apps/marketplace/src/chess/archetypes.ts` | `8d99a93e4a0d2576f7092ac04bf4331a02deaa3e` | Twelve named editorial lenses, each with movement geometry, pressure description, signature/tradeoff, possible transformation and evidence prompt; separate challenge questions for each. |
+| `BattleStudio.tsx` | `5a21c016ce5f266d6ab1bd53590fed1f093220c0` | Arena/showcase replay, independent showcase cursor, optional read-only 3D replay board, facts, weighted attack-pressure map, lens comparison, piece-career timeline, RenderDesk and Competitive panels. |
+| `development.ts` | `53c9a918b21fa30f9a380613e5279ef465c863d9` | Rebuilds from canonical SAN with chess.js; maps twelve heuristic lenses to the catalogue; computes side-specific move-pattern rates and one-ply practice alternatives. |
+| `events.ts` | `854cf36cdd2a0e00ab5c2e8836bfbae5c626b2db` | Validates contiguous move history and records fact, calculation, candidate, experimental and narrative observation classes with counterevidence. |
+| `battle.ts` | `fc1da7a6e0577fa7705780c0172b70eeaf28b86d` | Derives weighted attack-pressure shifts, tracks piece lineage, and defines a curated Drunkin Tiger vs Proud Monkey synthetic showcase. |
+| `docs/architecture/MAX-CHESS-BATTLE-STUDIO.md` | `024952ec43139930e8e4b95d5852ceba4605aefb` | Documents one replay position shared across Arena, pressure, commentary and highlights; explicitly limits pressure to attack geometry and archetypes to editorial hypotheses. |
+| `docs/architecture/MAX-CHESS-ANALYSIS.md` | `505789449affc082eae8265824cbc21a0b10e1f5` | Documents the analysis schema, evidence classes, heuristic structural phase and reconstructed lineage; explicitly states no accessible original build for `79ebe7a` or `64cea07`. |
+
+The twelve labels and their current editorial identities are:
+1. **Drunkin Tiger** — short diagonal entries and abrupt central strikes.
+2. **Proud Monkey** — knight jumps and repeated pivots.
+3. **Iron Elephant** — long files and connected ranks.
+4. **Glass Falcon** — open diagonals and distant crossings.
+5. **Serpent River** — pawn chains and staggered lateral turns.
+6. **Blazing Stallion** — forward knight jumps into contested zones.
+7. **Shadow Panther** — quiet turns into diagonals behind cover.
+8. **Stone Tortoise** — compact adjacent squares around defenders.
+9. **Thunder Rhino** — straight files opened by pawn breaks.
+10. **Wind Sparrow** — short pivots across both wings.
+11. **Night Wolf** — coordinated attacks on nearby squares.
+12. **Golden Dragon** — long diagonals converging with open files.
+
+These names/descriptions are transcribed from the inspected twelve-entry source, not offered as the original eight. The file's challenge prompts explicitly ask for alternative explanations; the UI says lenses may overlap or be ruled out and that no lens classifies a player. The synthetic Tiger-versus-Monkey line is a demonstration, not a canonical historical match or validated player archetype.
+
+The Battle Studio architecture says chess.js remains authoritative for moves, game status and PGN; the pressure model is not a mobility map, material score, skill assessment or evaluation. The analysis contract describes attack geometry and piece roles, not engine search. The structural phase is heuristic. These limitations are part of the recovered source contract and must be retained in future UI, APIs and marketing claims.
+
+**Test-source leads (not executed in this audit):**
+- `tests/playwright/marketplace/max-chess-studio.spec.ts` covers replay controls, Tiger-vs-Monkey showcase and archetype selection.
+- `tests/playwright/marketplace/max-chess-journey.spec.ts` covers review-side lens match rates, challenge interpretation and one-ply practice.
+- `tests/playwright/marketplace/max-chess-programme.spec.ts` covers evidence-layer selection and preservation of the underlying history.
+- `docs/architecture/MAX-CHESS-ANALYSIS.md` gives local test/build/Playwright reproduction instructions, but those commands have not been run in this continuation.
+
+This file-level inspection improves the implementation map; it does not resolve source custody for the original master bundle, prove that these reconstructed files are original, or establish runtime, hardware or release acceptance.
+
 ## 5. Commentary, flow and hidden-layer integrity
 
 The target's reconstructed Battle Studio implementation (also present in the historical source counterpart) separates:
