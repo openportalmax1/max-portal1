@@ -137,6 +137,7 @@ jobs:
           : "${ACCESS_CLIENT_SECRET:?Set PORTAL_STAGING_ACCESS_CLIENT_SECRET}"
           base="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/access"
           auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          curl --fail --silent --show-error -H "$auth" "$base/organizations" > access-org.json
           curl --fail --silent --show-error -H "$auth" "$base/apps/$ACCESS_APP_ID" > access-app.json
           curl --fail --silent --show-error -H "$auth" "$base/policies/$OWNER_POLICY_ID" > owner-policy.json
           curl --fail --silent --show-error -H "$auth" "$base/policies/$SERVICE_POLICY_ID" > service-policy.json
@@ -147,8 +148,12 @@ jobs:
             if (value.success !== true || !value.result) throw new Error("Cloudflare Access verification failed: " + name);
             return value.result;
           };
+          const org = read("access-org.json");
           const app = read("access-app.json");
           const owner = read("owner-policy.json");
+          if (org.deny_unmatched_requests !== true || org.strict_service_token_auth !== true ||
+              org.disable_end_user_app_creation !== true)
+            throw new Error("Zero Trust organization must retain default-deny, strict service-token authentication and disabled end-user app creation");
           const service = read("service-policy.json");
           const appPolicies = Array.isArray(app.policies) ? app.policies : [];
           if (app.type !== "self_hosted" || app.domain !== "max-portal-staging.openportalmax1.workers.dev")
