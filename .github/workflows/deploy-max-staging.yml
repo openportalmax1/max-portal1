@@ -48,9 +48,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node scripts/export-marketplace-staging-migration.mjs staging
-      - run: npx wrangler d1 migrations apply max-portal-staging-db --remote --config wrangler.portal.staging.toml
-      - run: npx wrangler d1 migrations apply max-project-icv-staging-db --remote --config wrangler.project-icv.staging.toml
-      - run: npx wrangler d1 migrations apply max-marketplace-staging-db --remote --config wrangler.marketplace.staging.toml
+      - run: npx wrangler d1 migrations apply max-portal-staging-db --remote --force --config wrangler.portal.staging.toml
+      - run: npx wrangler d1 migrations apply max-project-icv-staging-db --remote --force --config wrangler.project-icv.staging.toml
+      - run: npx wrangler d1 migrations apply max-marketplace-staging-db --remote --force --config wrangler.marketplace.staging.toml
 
   deploy-staging:
     needs: migrate-staging
