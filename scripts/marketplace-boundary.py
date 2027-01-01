@@ -84,8 +84,9 @@ def inspect():
              "Class exports preserve old namespaces; not proof of active access.", "Inventory namespace ownership without deleting state.")
         if name == "staging":
             portal_dbs = portal_staging.get("d1_databases", [])
-            portal_migration = Path("apps/portal/d1/migrations/0001_portal_staging.sql")
-            portal_sql = portal_migration.read_text(encoding="utf8") if portal_migration.exists() else ""
+            portal_migration = Path("apps/portal/d1/migrations")
+            portal_files = sorted(portal_migration.glob("*.sql")) if portal_migration.exists() else []
+            portal_sql = "\\n".join(file.read_text(encoding="utf8") for file in portal_files)
             portal_forbidden = ("customer_accounts", "customer_sessions", "login_challenges", "sovereign_customer_sessions",
                                 "marketplace_orders", "customer_library", "marketplace_reviews", "marketplace_downloads",
                                 "marketplace_seller_submissions", "marketplace_owner_submissions", "chess_reviews",
@@ -98,7 +99,7 @@ def inspect():
                 and portal_dbs[0].get("database_id") == "6d4cfe66-6dd0-4fbc-a4ae-ae2338602598"
                 and portal_dbs[0].get("binding") == "DB"
                 and portal_dbs[0].get("migrations_dir") == "apps/portal/d1/migrations"
-                and portal_migration.exists()
+                and bool(portal_files)
                 and all(name in portal_sql for name in ("CREATE TABLE access_audit", "CREATE TABLE marketplace_releases", "CREATE TABLE products", "CREATE TABLE staff_sessions"))
                 and not any(__import__("re").search(r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?"+name+r"\b", portal_sql, __import__("re").I) for name in portal_forbidden)
             )
@@ -107,9 +108,10 @@ def inspect():
                  "Keep Portal's Factory and orchestration tables while excluding all customer-owned Marketplace tables.", "Portal-OS1")
             origin = "https://marketplace-staging.openportalmax1.workers.dev"
             worker_source = Path("apps/worker/src/marketplace-worker.ts").read_text(encoding="utf8")
-            migration = Path("apps/marketplace/d1/migrations/0001_marketplace_staging.sql")
+            migration = Path("apps/marketplace/d1/migrations")
+            migration_files = sorted(migration.glob("*.sql")) if migration.exists() else []
             forbidden = ("products", "staff_sessions", "factory_runs", "security_audit", "access_audit")
-            sql = migration.read_text(encoding="utf8") if migration.exists() else ""
+            sql = "\\n".join(file.read_text(encoding="utf8") for file in migration_files)
             safe = (
                 app.get("account_id") == "3967f13e9c6ce899f4e177c113734a1e"
                 and app.get("workers_dev") is True
@@ -129,7 +131,7 @@ def inspect():
                 and not app.get("triggers", {}).get("crons")
                 and not any(key in bindings for key in ("CUSTOMER_IDENTITY", "PAYMENTS", "DOWNLOADS", "SPORTS_API", "PORTAL_MISSION_CONTROL", "MARKETPLACE_CONTROL"))
                 and 'env.MARKETPLACE_DOMAIN === "staging" && !isStagingCatalogueRequest(request)' in worker_source
-                and migration.exists()
+                and bool(migration_files)
                 and not any(__import__("re").search(r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?"+name+r"\b", sql, __import__("re").I) for name in forbidden)
             )
             edge("catalogue-only staging manifest", "release", "verified" if safe else "mismatch",
