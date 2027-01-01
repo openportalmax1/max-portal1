@@ -80,7 +80,7 @@ Implementation normalises Q, N, R and ES from 0–100 to 0–1. Compute and time
 
 ## Implementation boundary
 
-The code in `apps/worker/src/icvs/mesh/` provides injected five-lane handler contracts, four-lane concurrent execution, synthesis, run-scoped memory visibility and a BEQ calculator. It does not call an LLM provider, connect to deployed D1 registrations, or prove a live five-ICV runtime. Synthetic tests validate orchestration invariants only; they are not performance evidence.
+The code in `apps/worker/src/icvs/mesh/` provides injected five-lane handler contracts, four-lane concurrent execution, synthesis, run-scoped append-only memory (analytical lanes read shared records; Synthesiser reads all lane records), handler-reported usage and a BEQ calculator. It does not call an LLM provider, connect to deployed D1 registrations, enforce a hard execution timeout/cancellation, or prove a live five-ICV runtime. Budget/time overruns are detected after handler completion. Synthetic tests validate orchestration invariants only; they are not performance evidence.
 
 The implementation must not write to production MAX-CHESS data, alter chess rules or claim MAX-QGA validation. It is isolated on a feature branch pending tests and review. No production deployment, migration or merge is authorised by this package.
 
