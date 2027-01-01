@@ -25,8 +25,8 @@ export function partition(migrations, environment) {
       if (split !== 6 || !queries[4].includes("REFERENCES products(id)"))
         throw Error("Review ecosystem schema partition");
       // Staff keep historic Factory release references, never customer tables.
-      // Portal keeps Factory release references and access audit only; customer tables belong to the independent Marketplace store.
-      portal.push({ name, queries: queries.slice(0, 3) });
+      // Portal keeps its staff-side Factory release references, never customer tables.
+      portal.push({ name, queries: queries.slice(0, split) });
       market.push({
         name,
         queries: [
