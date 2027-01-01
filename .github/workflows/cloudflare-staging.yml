@@ -116,7 +116,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          ACCESS_IDP_ID: ${{ vars.PORTAL_STAGING_ACCESS_IDP_ID }}
+          ACCESS_IDP_ID: ccbc18c6-151c-4616-908f-dd95daf777d2
         shell: bash
         run: |
           set -euo pipefail
@@ -315,9 +315,8 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PORTAL_STAGING_ACCESS_APP_ID: ${{ vars.PORTAL_STAGING_ACCESS_APP_ID }}
-          PORTAL_STAGING_ACCESS_IDP_ID: ${{ vars.PORTAL_STAGING_ACCESS_IDP_ID }}
-          PORTAL_STAGING_ACCESS_OWNER_EMAIL: ${{ vars.PORTAL_STAGING_ACCESS_OWNER_EMAIL }}
+          PORTAL_STAGING_ACCESS_APP_ID: b18ac285-72df-458a-bd8a-bbf5e01f20ec
+          PORTAL_STAGING_ACCESS_IDP_ID: ccbc18c6-151c-4616-908f-dd95daf777d2
         run: node scripts/provision-staging-access.mjs
 
   acceptance:
