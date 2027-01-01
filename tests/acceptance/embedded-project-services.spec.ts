@@ -17,7 +17,7 @@ it("coordinates reviewed research and three ICVs inside the Portal Worker",async
   const sourceEnv={RESEARCH_SOURCE_EMBEDDED_ENABLED:"true",WEB_DOMAIN_READER:reader,WEB_ALLOWED_DOMAINS:"agency.gov",BROWSER:{} as Pick<BrowserRun,"quickAction">,
     RESEARCH_READER_QUOTA:quota,RESEARCH_READER_DAILY_LIMIT:"5",RESEARCH_SOURCE_CATALOG:JSON.stringify([{url:"https://agency.gov/rules",title:"Synthetic New York sportsbook rules",source:"Synthetic agency",publishedAt:now,keywords:["sportsbook","regulations"]}])};
   const model="@cf/meta/llama-3.1-8b-instruct-fp8-fast";
-  const runtime={...bindings,...sourceEnv,ENV:"test",ENVIRONMENT:"test",PROJECT_ICV_EXECUTOR_ENABLED:"true",CLOUDFLARE_ACCOUNT_ID:"a".repeat(32),CLOUDFLARE_API_TOKEN:"synthetic-only-token",BEEMAX_REASONING_MODEL:model,BEEMAX_DAILY_FREE_NEURON_LIMIT:"9000",BEEMAX_MAX_BILLED_USD:"0.00"};
+  const runtime={...bindings,...sourceEnv,ENV:"test",ENVIRONMENT:"test",PROJECT_ICV_EXECUTOR_ENABLED:"true",PROJECT_ICV_EXECUTOR_SECRET:"synthetic-project-icv-signing-secret-32-bytes",CLOUDFLARE_ACCOUNT_ID:"a".repeat(32),CLOUDFLARE_API_TOKEN:"synthetic-only-token",BEEMAX_REASONING_MODEL:model,BEEMAX_DAILY_FREE_NEURON_LIMIT:"9000",BEEMAX_MAX_BILLED_USD:"0.00"};
   const configured={...runtime,PROJECT_ICV_EMBEDDED_ENABLED:"true"};
   async function call(path:string,body?:unknown) {
     const context=createExecutionContext(),response=await worker.fetch(new Request(`https://portal.test${path}`,body===undefined ? {headers:{Authorization:"Bearer synthetic-test-token"}} : {method:"POST",headers:{Authorization:"Bearer synthetic-test-token","Content-Type":"application/json","Idempotency-Key":crypto.randomUUID()},body:JSON.stringify(body)}),configured,context);
