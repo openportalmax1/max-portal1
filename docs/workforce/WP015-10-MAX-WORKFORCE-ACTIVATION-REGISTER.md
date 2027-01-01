@@ -146,3 +146,41 @@ This is not a finding that the workforce does not exist. It is a finding that th
 **WP015.10 initial deliverable:** this register and bounded assignment queue.  
 **Next acceptance target:** at least one reproducible, permissioned cross-unit MAX-CHESS task with recorded evidence, followed by unit-by-unit activation decisions.  
 **Release boundary:** this work package does not authorize merge, production deployment, migration, live payments or publication of unvalidated engine claims.
+
+
+## 10. Directly observed repository and infrastructure evidence
+
+Observed during WP015.10 execution on 2027-01-01. These observations refine the baseline above; they do not establish end-to-end workforce operation.
+
+### Source evidence
+
+- The repository tree contains a substantial MAX-CHESS implementation under `apps/marketplace/src/chess/`, including `ChessScene.tsx`, visual renderer/stage/piece-model modules, animation modules, `spatialContract.ts`, doctrine, practice, tournament and test files.
+- `ChessScene.tsx` imports Three.js, OrbitControls, board-stage/camera logic, piece models and move animation. This is evidence of an implemented 3D scene path, not acceptance evidence for the required fully immersive 3D product across supported desktop/mobile devices.
+- `apps/marketplace/src/chess/localGame.ts` explicitly constructs a `chess.js` local game and states that the owner's MAX-CHESS engine is not connected. Therefore MAX AI cannot claim that the proprietary engine is active in this path.
+- `apps/marketplace/src/chess/maxChessDoctrine.ts` implements a pressure/telemetry heuristic. It must remain labelled as a heuristic capability, not a complete chess engine or verified MAX-QGA execution.
+- A BEEMAX reasoner implementation exists at `apps/worker/src/bemax/orchestration/bemax-reasoner.ts`; the inspected implementation combines a provider and memory-graph retrieval. Source existence is not evidence of a live BEEMAX-coordinated specialist workforce.
+- The current repository tree includes `MAX-ARCHITECTURE/sim/.gitkeep`, `MAX-ARCHITECTURE/virtual/.gitkeep` and `PLATFORM/icv-runtime/.gitkeep`. These specific directories are placeholders, not proof of a complete runtime. Separate historical/changed-file artifacts must be assessed by provenance and integration before being treated as active product code.
+- The tree includes security-related source, dashboards, policy and D1 migration artefacts. This establishes implementation material to inspect, not a completed security qualification or active MAX SECURITY assignment.
+
+### Cloudflare runtime observation
+
+A read-only Cloudflare architecture inspection of Worker `max-portal1` in the intended new account returned:
+- A deployed Worker deployment and version allocation were present at inspection time.
+- The `workers.dev` endpoint was disabled.
+- Logs and traces were disabled.
+- The inspection found no enabled workers.dev endpoint and did not establish a public application route or custom-domain entry point.
+
+Disposition: MAX INTERNET is **CONNECTED / PARTIALLY DEPLOYED / PUBLIC ENTRY-POINT UNVERIFIED**, not fully operational for the MAX-CHESS public experience. A deployed Worker version alone is not proof that the product is reachable or healthy.
+
+### CodeRabbit review observation
+
+A manual review request was posted on PR #4. CodeRabbit responded with its **skip review** notice and a “Trigger review” checkbox tied to its OSS review eligibility documentation. The PR currently has no submitted CodeRabbit review. This is a confirmed skip, not a pass or review approval. Human review remains required unless an eligible CodeRabbit review is actually returned.
+
+### Evidence disposition
+
+These findings strengthen the implementation inventory while preserving the operational boundary:
+- MAX-CHESS has real 3D and chess-domain source code; the proprietary engine connection and full immersive acceptance remain unverified.
+- BEEMAX has inspectable reasoner source; live multi-unit orchestration remains unverified.
+- Security implementation artefacts exist; runtime security acceptance remains unverified.
+- A Cloudflare Worker is deployed; public reachability and application health remain unverified.
+- MAX SIM and MAX VIRTUAL must be assessed against their actual execution paths, not placeholder directories or historical artifacts alone.
