@@ -23,7 +23,7 @@ const executor = { fetch: async (_url: string, init: RequestInit) => {
   executionCount++;
   const body = JSON.parse(init.body as string) as Record<string, unknown>;
   expect((init.headers as Record<string,string>)["Idempotency-Key"]).toBe(body.stepId);
-  expect((init.headers as Record<string,string>)["X-MAX-ICV-Timestamp"]).toMatch(/^\\d{13}$/);
+  expect((init.headers as Record<string,string>)["X-MAX-ICV-Timestamp"]).toMatch(/^\d{13}$/);
   expect((init.headers as Record<string,string>)["X-MAX-ICV-Signature"]).toMatch(/^[A-Za-z0-9_-]{43}$/);
   expect(body.reviewedInputs).toEqual(expect.arrayContaining([expect.objectContaining({ stepKey:"research" })]));
   return Response.json({ projectId:body.projectId,stepId:body.stepId,assignmentId:body.assignmentId,icvId:body.icvId,summary:"Synthetic analysis",payload:{ text:"Analysis for testing" } });
