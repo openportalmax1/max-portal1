@@ -81,7 +81,7 @@ export async function handleProjectICV(request:Request, env:Env, ctx:ExecutionCo
   // Lease renewal changes only the authority window, not the operation identity.
   const stableBody={...body};
   delete stableBody.leaseExpiresAt;
-  const hash=projectIcvOperationHash(env,stableBody,maxLayer?.template ?? null);
+  const hash=await projectIcvOperationHash(env,stableBody,maxLayer?.template ?? null);
   const existing=await env.DB.prepare("SELECT step_id FROM project_icv_operations WHERE step_id=?").bind(stepId).first();
   if (!existing && providerId!=="workers-ai") {
     const limit=Number(env.BEEMAX_MAX_BILLED_USD);
