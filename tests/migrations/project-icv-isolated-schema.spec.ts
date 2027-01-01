@@ -6,6 +6,13 @@ const bindings = env as unknown as {
   TEST_PROJECT_ICV_MIGRATION_BASE64: string;
 };
 const db = bindings.PROJECT_ICV_SCHEMA_TEST_DB;
+const executeMigration = async (sql: string) => {
+  // D1 exec is not a trigger-aware SQL script runner. Keep trigger bodies intact
+  // and submit each top-level CREATE statement separately.
+  for (const statement of sql.split(/;\\s*(?=CREATE\\s|$)/i).map((part) => part.trim()).filter(Boolean)) {
+    await db.exec(statement);
+  }
+};
 const decodeMigration=(value:string)=>new TextDecoder().decode(Uint8Array.from(atob(value),(character)=>character.charCodeAt(0)));
 const rollback = [
   "DROP TRIGGER IF EXISTS project_icv_no_delete",
@@ -16,7 +23,7 @@ const rollback = [
 
 beforeEach(async () => {
   await db.exec(rollback);
-  await db.exec(decodeMigration(bindings.TEST_PROJECT_ICV_MIGRATION_BASE64));
+  await executeMigration(decodeMigration(bindings.TEST_PROJECT_ICV_MIGRATION_BASE64));
 });
 
 describe("isolated Project ICV executor schema", () => {
