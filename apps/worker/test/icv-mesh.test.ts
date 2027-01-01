@@ -118,6 +118,31 @@ describe("CIEB five-ICV coordinator", () => {
     expect(result.status).toBe("partial");
   });
 
+  it("rejects blank evidence claims and source references from analytical lanes", async () => {
+    const configured = handlers();
+    configured.architect = { execute: async () => ({
+      ...contribution("architect"),
+      evidence: [{ claim: "   ", sourceRef: "repo://architect/source", confidence: 0.9 }],
+    }) };
+    const result = await new FiveIcvMesh().run("blank-lane-evidence", mission, { computeUnits: 100, timeMs: 5000 }, configured);
+    expect(result.status).toBe("partial");
+    expect(result.contributions.find((item) => item.lane === "architect")?.evidence).toHaveLength(0);
+    expect(result.contributions.find((item) => item.lane === "architect")?.unresolved[0]).toMatch(/Invalid contribution schema/);
+  });
+
+  it("rejects blank evidence claims and source references from synthesis", async () => {
+    const configured = handlers();
+    configured.synthesiser = { execute: async () => ({
+      lane: "synthesiser", summary: "Synthesis", integratedFindings: [],
+      acceptedEvidence: [{ claim: "Supported claim", sourceRef: "  ", confidence: 0.9 }],
+      conflicts: [], unresolved: [], usage,
+    }) };
+    const result = await new FiveIcvMesh().run("blank-synthesis-evidence", mission, { computeUnits: 100, timeMs: 5000 }, configured);
+    expect(result.synthesis).toBeUndefined();
+    expect(result.handoffs).toBe(4);
+    expect(result.status).toBe("partial");
+  });
+
   it("restricts synthesiser-only memory and registers five identities without activating them", () => {
     const memory = new CiebMeshMemory();
     memory.append({ runId: "r", taskId: "t", lane: "synthesiser", visibility: "synthesiser_only", content: "restricted", sourceRefs: [], createdAt: new Date().toISOString() });
