@@ -61,6 +61,12 @@ async function ensureOwnerPolicy(appId, label, ownerEmail) {
   if (!exactOwnerPolicy(policy, ownerEmail)) {
     throw new Error(label + " owner policy does not exactly match the single-owner allow rule");
   }
+  const verified = await api("GET", "/access/apps/" + appId + "/policies");
+  if (!Array.isArray(verified) || verified.length !== 1 || verified[0]?.id !== policy.id ||
+      verified[0]?.decision !== "allow" || verified[0]?.include?.length !== 1 ||
+      verified[0]?.include[0]?.email?.email !== owner) {
+    throw new Error(label + " owner-only policy did not persist as the sole application policy");
+  }
   return policy.id;
 }
 
