@@ -1,8 +1,12 @@
-import { sha256 } from "./access.js";
 import { FREE_TIER_BUDGET } from "./bemax/providers/workers-ai-budget.js";
 import type { Env } from "./types.js";
 
 const encoder = new TextEncoder();
+
+async function digestHex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
 
 function base64url(bytes: Uint8Array): string {
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
@@ -55,5 +59,5 @@ export async function verifyProjectIcvRequest(request: Request, body: string, se
 export async function projectIcvOperationHash(env: Env, body: unknown, template: string | null): Promise<string> {
   const providerId = env.PROJECT_ICV_PROVIDER_ID ?? "workers-ai";
   const model = env.PROJECT_ICV_MODEL ?? env.BEEMAX_REASONING_MODEL ?? FREE_TIER_BUDGET.defaultModel;
-  return sha256(JSON.stringify({ body, providerId, model, ...(template ? { template } : {}) }));
+  return digestHex(JSON.stringify({ body, providerId, model, ...(template ? { template } : {}) }));
 }
