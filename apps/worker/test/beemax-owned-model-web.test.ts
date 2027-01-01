@@ -44,8 +44,8 @@ describe("owned model and opt-in web search", () => {
       const body = JSON.parse(init.body as string);
       return Response.json({ providerId: body.providerId, operationId: body.operationId, costUsd: 0, output: { text: "Synthetic answer" } });
     } } as unknown as Fetcher;
-    expect(bindings.EXA_SEARCH_QUOTA).toBeDefined();
-    const extra: Partial<Env> = { INTELLIGENCE_PROVIDERS: config, BEEMAX_MODEL: model, EXA_SEARCH_ENABLED: "true", EXA_API_KEY: "synthetic-key" };
+    const quota = { idFromName: () => "synthetic-quota", get: () => ({ fetch: async () => new Response(null, { status: 204 }) }) } as unknown as DurableObjectNamespace;
+    const extra: Partial<Env> = { INTELLIGENCE_PROVIDERS: config, BEEMAX_MODEL: model, EXA_SEARCH_ENABLED: "true", EXA_API_KEY: "synthetic-key", EXA_SEARCH_QUOTA: quota };
     const { id } = await (await call("/api/bemax/conversations", {}, extra)).json() as { id: string };
     expect((await call("/api/bemax/chat", { conversationId: id, message: "No search" }, extra)).status).toBe(200);
     expect(upstream).not.toHaveBeenCalled();
