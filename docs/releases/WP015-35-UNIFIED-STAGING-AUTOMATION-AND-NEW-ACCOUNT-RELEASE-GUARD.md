@@ -56,11 +56,11 @@ No D1 migration, Worker upload/deployment, DO namespace creation, Pages deployme
 
 ## 5. Application boundaries retained
 
-- Project ICV staging remains disabled on both Portal and executor sides. Its D1 is isolated, billable provider execution is disabled, and the budget is zero.
+- Project ICV staging flags are enabled in the Portal and executor configs, but no Worker has been deployed and the shared HMAC secret has not been provisioned; effective execution therefore remains unavailable. The executor D1 is isolated, billable providers are disabled, and the budget is zero.
 - Research Source staging has its own `WebDomainReader` and `ResearchReaderQuota` classes, but its daily limit is zero and no source catalogue/domain allowlist is configured.
 - Exa staging has its own `ExaSearchQuota` class and remains disabled until a staging-only provider key is installed.
 - Marketplace staging has no service bindings, DOs or cron triggers. Only public catalogue GET routes are allowed. Customer identity, checkout, payments, settlement, downloads, wardrobe, seller/owner intake, staff and mission-control remain unavailable.
-- Portal staging is bound to the specialist Workers, but Research, Exa and Project ICV execution remain disabled. Marketplace does not bind to Portal.
+- Portal staging declares private service bindings to the specialist Workers, but none are deployed yet. Research is quota-disabled, Exa is provider-disabled, and Project ICV cannot authenticate without its post-deployment shared HMAC secret. Marketplace does not bind to Portal.
 
 ## 6. Exact-head CI status and security evidence
 
