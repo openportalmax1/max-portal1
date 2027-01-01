@@ -108,7 +108,7 @@ jobs:
     needs: [verify, security]
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    environment: staging
+    environment: staging-migrations
     concurrency:
       group: max-staging-d1-migrations
       cancel-in-progress: false
@@ -134,12 +134,37 @@ jobs:
           python3 - <<'PY'
           import tomllib
           expected = "3967f13e9c6ce899f4e177c113734a1e"
-          for path in ("wrangler.portal.staging.toml", "wrangler.marketplace.staging.toml", "wrangler.project-icv.staging.toml"):
+          databases = {
+              "wrangler.portal.staging.toml": ("max-portal-staging-db", "6d4cfe66-6dd0-4fbc-a4ae-ae2338602598", "DB"),
+              "wrangler.marketplace.staging.toml": ("max-marketplace-staging-db", "6ccc577c-aece-449f-b4b2-825c1dc616fe", "MARKETPLACE_DB"),
+              "wrangler.project-icv.staging.toml": ("max-project-icv-staging-db", "6b3450ee-9fd3-431e-b4c3-df1a52a6d600", "DB"),
+          }
+          for path, (name, uuid, binding) in databases.items():
               with open(path, "rb") as stream:
                   config = tomllib.load(stream)
               if config.get("account_id") != expected:
                   raise SystemExit(f"Refusing non-canonical Cloudflare account in {path}")
+              rows = config.get("d1_databases", [])
+              if len(rows) != 1 or rows[0].get("database_name") != name or rows[0].get("database_id") != uuid or rows[0].get("binding") != binding:
+                  raise SystemExit(f"Refusing unexpected D1 target in {path}")
           PY
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database?per_page=100" \
+            > staging-d1-inventory.json
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const data = JSON.parse(fs.readFileSync("staging-d1-inventory.json", "utf8"));
+          const expected = new Map([
+            ["max-portal-staging-db", "6d4cfe66-6dd0-4fbc-a4ae-ae2338602598"],
+            ["max-marketplace-staging-db", "6ccc577c-aece-449f-b4b2-825c1dc616fe"],
+            ["max-project-icv-staging-db", "6b3450ee-9fd3-431e-b4c3-df1a52a6d600"],
+          ]);
+          if (data.success !== true || !Array.isArray(data.result)) throw new Error("Could not verify staging D1 inventory");
+          for (const [name, uuid] of expected) {
+            if (!data.result.some((db) => db.name === name && db.uuid === uuid)) throw new Error("Staging D1 target missing or mismatched: " + name);
+          }
+          NODE
           npx wrangler d1 migrations apply DB --remote --config wrangler.portal.staging.toml
           npx wrangler d1 migrations apply MARKETPLACE_DB --remote --config wrangler.marketplace.staging.toml
           npx wrangler d1 migrations apply DB --remote --config wrangler.project-icv.staging.toml
@@ -212,6 +237,20 @@ jobs:
           set -euo pipefail
           test "$CLOUDFLARE_ACCOUNT_ID" = "3967f13e9c6ce899f4e177c113734a1e"
           npx wrangler deploy --config "$CONFIG"
+      - name: Provision isolated Portal-to-Project-ICV HMAC secret
+        if: matrix.app == 'portal'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$CLOUDFLARE_ACCOUNT_ID" = "3967f13e9c6ce899f4e177c113734a1e"
+          secret="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("base64url"))')"
+          echo "::add-mask::$secret"
+          printf '%s' "$secret" | npx wrangler secret put PROJECT_ICV_EXECUTOR_SECRET --config wrangler.project-icv.staging.toml
+          printf '%s' "$secret" | npx wrangler secret put PROJECT_ICV_EXECUTOR_SECRET --config wrangler.portal.staging.toml
+          unset secret
 
   acceptance:
     name: Smoke-test public staging surfaces
