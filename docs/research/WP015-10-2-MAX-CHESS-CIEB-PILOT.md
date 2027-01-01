@@ -1,6 +1,6 @@
 # WP015.10.2 — MAX-CHESS CIEB Five-ICV Pilot
 
-**Status:** Prototype implementation candidate; tests pending execution.  
+**Status:** Prototype implementation candidate; automated test/typecheck result pending.  
 **Repository baseline:** `openportalmax1/max-portal1@84cfe903daf8fc238dc077580c93f3f229bd2aa9`  
 **Branch:** `wp015-10-2/cieb-five-icv-prototype`  
 **Product:** MAX-CHESS R1 — Global Chess Platform: Foundational Release.
@@ -80,7 +80,7 @@ Implementation normalises Q, N, R and ES from 0–100 to 0–1. Compute and time
 
 ## Implementation boundary
 
-The code in `apps/worker/src/icvs/mesh/` provides injected five-lane handler contracts, four-lane concurrent execution, synthesis, run-scoped append-only memory (analytical lanes read shared records; Synthesiser reads all lane records), handler-reported usage and a BEQ calculator. It does not call an LLM provider, connect to deployed D1 registrations, enforce a hard execution timeout/cancellation, or prove a live five-ICV runtime. Budget/time overruns are detected after handler completion. Synthetic tests validate orchestration invariants only; they are not performance evidence.
+The code in `apps/worker/src/icvs/mesh/` provides injected five-lane handler contracts, four-lane concurrent execution, synthesis, immutable run-scoped append-only memory (analytical lanes read shared records; Synthesiser reads all lane records), handler-reported provider usage, orchestrator-counted request/response messages and memory reads/writes, run-scoped task IDs, and a BEQ calculator. `runtime-adapter.ts` registers five distinct identities in the existing `ICVRegistry` and bridges handler execution through `ICVExecutionService`; execution still requires lifecycle state `deployed` and a trusted handler binding. This branch's tests exercise that lifecycle gate synthetically, but no tests have yet been executed in this session. The adapter does not call an LLM provider or connect to deployed D1 registrations. Hard execution timeout/cancellation is not implemented; budget/time overruns are detected after handler completion. Synthetic tests are not performance evidence.
 
 The implementation must not write to production MAX-CHESS data, alter chess rules or claim MAX-QGA validation. It is isolated on a feature branch pending tests and review. No production deployment, migration or merge is authorised by this package.
 
