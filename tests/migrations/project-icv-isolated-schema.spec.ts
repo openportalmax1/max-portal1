@@ -10,7 +10,7 @@ const executeMigration = async (sql: string) => {
   // D1 exec is not a trigger-aware SQL script runner. Keep trigger bodies intact
   // and submit each top-level CREATE statement separately.
   for (const statement of sql.split(/;\s*(?=CREATE\s|$)/i).map((part) => part.trim()).filter(Boolean)) {
-    await db.exec(statement);
+    await db.exec(`${statement};`);
   }
 };
 const decodeMigration=(value:string)=>new TextDecoder().decode(Uint8Array.from(atob(value),(character)=>character.charCodeAt(0)));
