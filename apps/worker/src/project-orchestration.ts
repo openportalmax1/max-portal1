@@ -75,7 +75,7 @@ async function executeStep(env: Env, step: Step, project: Project): Promise<{ su
   const body = { projectId: step.project_id, stepId: step.id, workflowId: step.workflow_id, assignmentId: step.assignment_id,
     actorId: project.actor, icvId: step.icv_id, capability: step.capability, stepKey: step.step_key, task: step.name,
     leaseExpiresAt: step.lease_expires_at,
-    maxLayer: discoveryProject ? { template: discoveryProject.template, rawIdea: discoveryProject.raw_idea, preferredFormat: discoveryProject.preferred_format } : null,
+    maxLayer: discoveryProject && step.step_key === "discovery" ? { template: discoveryProject.template, rawIdea: discoveryProject.raw_idea, preferredFormat: discoveryProject.preferred_format } : null,
     reviewedInputs: parents.results.map((row) => ({ ...row, payload: JSON.parse(row.payload) })) };
   const unresolved = new ResearchSourceError("RECONCILIATION_REQUIRED", false);
   if (!env.PROJECT_ICV_EXECUTOR || !env.PROJECT_ICV_EXECUTOR_SECRET) throw new ResearchSourceError("EXECUTOR_NOT_CONFIGURED", false);
