@@ -76,8 +76,13 @@ jobs:
           echo "npm audit --omit=dev exit code: $code"
           exit 0
 
-      - name: Generate and validate CycloneDX from installed lockfile tree
-        run: npx --yes @cyclonedx/cyclonedx-npm@7.0.1 --validate --output-format JSON --output-file max-chess-r1.cdx.json
+      - name: Generate CycloneDX 1.6 from the installed dependency tree
+        run: npx --yes @cyclonedx/cyclonedx-npm@7.0.1 --spec-version 1.6 --no-validate --output-format JSON --output-file max-chess-r1.cdx.json
+
+      - name: Independently validate CycloneDX schema and document
+        run: |
+          test -s max-chess-r1.cdx.json
+          docker run --rm -v "$PWD:/work" cyclonedx/cyclonedx-cli:0.27.2 validate --input-file /work/max-chess-r1.cdx.json --input-format json --input-version v1_6 --fail-on-errors
 
       - name: Enforce critical/high vulnerability gate
         shell: bash
