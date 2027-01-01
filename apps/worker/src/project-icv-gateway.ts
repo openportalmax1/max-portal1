@@ -12,11 +12,6 @@ const routedInference:Inference=(env,model,input,operationId,lineage,outputProfi
   env,"reasoning",model,input,operationId,env.PROJECT_ICV_PROVIDER_ID ?? "workers-ai",lineage,outputProfile,
 );
 type MaxLayerInput = { template:string; rawIdea:string; preferredFormat:MaxLayerFormat } | null;
-type ProjectIcvBody = {
-  projectId:string; stepId:string; workflowId:string; assignmentId:string; actorId:string;
-  icvId:string; capability:string; stepKey:string; task:string; leaseExpiresAt:string;
-  maxLayer:MaxLayerInput; reviewedInputs:Array<{stepKey:string;summary:string;payload:Record<string,unknown>}>;
-};
 type Operation = { request_hash:string;model:string;status:"running"|"completed"|"uncertain";response:string|null;lease_until:string };
 const validId=(value:unknown):value is string=>typeof value==="string" && /^[A-Za-z0-9_-]{1,120}$/.test(value);
 const validActor=(value:unknown):value is string=>typeof value==="string" && value.trim().length>0 && value.length<=120 && !/[\u0000-\u001f]/.test(value);
