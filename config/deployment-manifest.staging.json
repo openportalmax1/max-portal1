@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "environment": "staging",
+  "accountSource": "CLOUDFLARE_ACCOUNT_ID",
+  "applications": [
+    {
+      "id": "portal",
+      "worker": "max-portal-staging",
+      "config": "wrangler.toml",
+      "entrypoint": "apps/worker/src/index.ts",
+      "database": {
+        "binding": "DB",
+        "name": "max-portal-staging-db",
+        "id": "6d4cfe66-6dd0-4fbc-a4ae-ae2338602598",
+        "migrations": "apps/worker/d1/migrations",
+        "status": "blocked-pending-durable-object-ownership"
+      },
+      "deploymentStatus": "not-authorized-in-this-work-package"
+    },
+    {
+      "id": "marketplace",
+      "worker": "marketplace-staging",
+      "config": "wrangler.marketplace.toml",
+      "entrypoint": "apps/worker/src/marketplace-worker.ts",
+      "database": {
+        "binding": "DB",
+        "name": "max-marketplace-staging-db",
+        "id": "6ccc577c-aece-449f-b4b2-825c1dc616fe",
+        "migrations": "apps/worker/d1/migrations",
+        "status": "blocked-pending-schema-and-service-binding-audit"
+      },
+      "deploymentStatus": "not-authorized-in-this-work-package"
+    },
+    {
+      "id": "project-icv",
+      "worker": "portal-project-icv-executor-staging",
+      "config": "wrangler.project-icv.toml",
+      "entrypoint": "apps/worker/src/project-icv-gateway.ts",
+      "database": {
+        "binding": "DB",
+        "name": "max-project-icv-staging-db",
+        "id": "6b3450ee-9fd3-431e-b4c3-df1a52a6d600",
+        "migrations": "apps/worker/d1/migrations",
+        "status": "blocked-pending-project-icv-schema-ownership"
+      },
+      "deploymentStatus": "not-authorized-in-this-work-package"
+    },
+    {
+      "id": "research-source",
+      "worker": "beemax-research-source-staging",
+      "config": "wrangler.research-source.toml",
+      "entrypoint": "apps/worker/src/research-source-gateway.ts",
+      "database": null,
+      "durableObjects": ["WebDomainReader"],
+      "deploymentStatus": "blocked-pending-unique-do-migration-lineage"
+    },
+    {
+      "id": "exa-search",
+      "worker": "beemax-exa-search-staging",
+      "config": "wrangler.exa-search.toml",
+      "entrypoint": "apps/worker/src/exa-web-gateway.ts",
+      "database": null,
+      "durableObjects": ["ExaSearchQuota"],
+      "deploymentStatus": "blocked-pending-unique-do-migration-lineage"
+    }
+  ],
+  "releasePolicy": {
+    "pullRequest": "verify-build-test-dry-run-only",
+    "staging": "manual-approval-after-configuration-and-ownership-gates",
+    "d1Migrations": "separate-explicit-job; never coupled to worker deployment",
+    "production": "separate-environment-and-approved-sha-gate; excluded from staging workflow",
+    "publicExposure": "no-custom-domain-or-workers-dev-unless-explicitly-approved"
+  }
+}
