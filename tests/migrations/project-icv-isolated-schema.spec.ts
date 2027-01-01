@@ -6,6 +6,7 @@ const bindings = env as unknown as {
   TEST_PROJECT_ICV_MIGRATION_BASE64: string;
 };
 const db = bindings.PROJECT_ICV_SCHEMA_TEST_DB;
+const decodeMigration=(value:string)=>new TextDecoder().decode(Uint8Array.from(atob(value),(character)=>character.charCodeAt(0)));
 const rollback = [
   "DROP TRIGGER IF EXISTS project_icv_no_delete",
   "DROP TRIGGER IF EXISTS project_icv_response_immutable",
