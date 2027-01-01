@@ -40,6 +40,14 @@ Use these statuses consistently:
 
 Source existence, tests, builds, previews, hardware evidence, production deployment and release approval are separate facts.
 
+### Repository and lineage boundary
+
+- **Target implementation:** `openportalmax1/max-portal1@84cfe903daf8fc238dc077580c93f3f229bd2aa9`. This is the active MAX-CHESS R1 qualification target. Its inspected source contains the Three.js chess scene, local chess.js rules path and doctrine demo/heuristic code.
+- **Historical Battle Studio candidate:** `jurreaumax1354/max-portal@1b585dd1b66d4042fe8a664e65dc8569097c801d`. This is a separate repository and revision, not a branch or merged component of the target repository. It contains `BattleStudio.tsx`, `BattleTimeline.tsx`, `archetypes.ts`, `development.ts`, `temporal.ts`, `director.ts`, `events.ts`, `careers.ts`, `RenderDesk.tsx`, `Competitive.tsx` and related tests.
+- The historical `archetypes.ts` blob is `8d99a93e4a0d2576f7092ac04bf4331a02deaa3e` and defines twelve entries. Its related temporal test asserts twelve lens rules. This confirms the later twelve-entry catalogue in that historical source, not the original eight and not an implementation present in the target baseline.
+- A GitHub code search of the target baseline returned no `BattleStudio`, `archetypes.ts`, `Temporal Intelligence` or `PlayerDevelopment` matches. Therefore the historical Battle Studio must be assessed and adapted as a separate integration; it must not be described as already connected to the active target.
+
+
 ## 3. Source-backed feature register
 
 | Feature | Evidence found | Current disposition | Remaining work |
