@@ -6,10 +6,11 @@ import { sha256 } from "../src/access";
 import worker from "../src/index";
 import type { Env } from "../src/types";
 
-const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[] };
+const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[]; TEST_RUNTIME_SEED: string };
 const origin = "http://localhost:5173";
 beforeAll(async () => {
   await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS);
+  await bindings.DB.exec(bindings.TEST_RUNTIME_SEED);
 });
 
 async function request(path: string, options: RequestInit = {}, overrides: Partial<Env> = {}) {
