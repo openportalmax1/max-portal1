@@ -89,8 +89,8 @@ This provisional ratio is not a validated universal efficiency metric. Publish r
 - Evidence references and assumptions separated.
 - Permissioned memory; only the Synthesiser may aggregate cross-lane outputs.
 - Parallel four-lane execution followed by synthesis.
-- Token, compute, tool, time and handoff telemetry; missing telemetry means NOT MEASURED.
-- Enforced global and per-lane budgets; timeout/cancellation and partial-failure semantics.
+- Token, compute, tool, time and handoff telemetry; missing telemetry means NOT MEASURED. The current harness aggregates handler-reported usage and flags overruns after execution; it does not yet enforce provider-side hard caps or cancel a running handler.
+- Hard global/per-lane budget enforcement, timeout/cancellation and durable partial-failure semantics are required before live-provider experiments.
 - Deterministic tests for routing, permissions, identity mismatch, missing lanes, budget exhaustion, duplicate work and trace integrity.
 - Human Governor review before external action or release decisions.
 - No production migration, deployment, payment or public release in this work package.
