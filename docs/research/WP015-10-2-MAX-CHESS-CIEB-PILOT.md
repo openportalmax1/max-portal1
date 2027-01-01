@@ -1,0 +1,97 @@
+# WP015.10.2 — MAX-CHESS CIEB Five-ICV Pilot
+
+**Status:** Prototype implementation candidate; tests pending execution.  
+**Repository baseline:** `openportalmax1/max-portal1@84cfe903daf8fc238dc077580c93f3f229bd2aa9`  
+**Branch:** `wp015-10-2/cieb-five-icv-prototype`  
+**Product:** MAX-CHESS R1 — Global Chess Platform: Foundational Release.
+
+## Mission 001
+
+Produce a source-backed MAX-CHESS R1 architecture, commercial readiness and release-risk assessment using the same frozen repository snapshot for every experimental arm.
+
+### Five distinct ICV identities
+
+| ICV | Bounded remit | Required output |
+|---|---|---|
+| Architect | Product architecture, interfaces, system boundaries and dependency graph | Architecture map, integration plan, unresolved interfaces |
+| Researcher | Source retrieval, provenance and factual verification | Claim/evidence ledger with repository path and revision |
+| Market | Market, user, product packaging and revenue readiness | Commercial opportunity map with assumptions explicitly labelled |
+| Risk | Security, privacy, delivery, legal, operational and technical failure analysis | Risk register, severity, mitigations and open gates |
+| Synthesiser | Cross-lane integration, conflict detection and decision-ready synthesis | Integrated report, evidence accepted/rejected, conflicts and next actions |
+
+The first four lanes execute concurrently. The Synthesiser receives their structured contributions and approved shared memory. No lane may claim another lane's identity.
+
+## Experiment design
+
+### Three comparison arms
+
+1. **Generic swarm:** 25 general-purpose agents.
+2. **Specialist swarm:** 5 specialist agents with separate role prompts and no shared ICV governance layer.
+3. **ICV mesh:** the five identities above, with governed task boundaries, provenance, shared-memory policy and synthesis.
+
+The initial software implementation in this branch is only the ICV mesh orchestration contract. Baseline adapters must be implemented separately; do not manufacture comparative results from the mesh alone.
+
+### Planned sample
+
+- 10 frozen MAX-CHESS tasks.
+- 3 repetitions per task and per arm.
+- 90 planned task-runs (10 × 3 × 3).
+- Same source revision, task specification, maximum token allowance, compute-unit budget and timeout for all arms.
+- Randomised arm order within each task/repetition.
+- Independent blinded scoring; report inter-rater agreement and adjudication.
+- Preserve raw prompts, responses, tool traces, timestamps, token counts, compute accounting, memory events and scoring sheets.
+
+### Initial task set
+
+1. Reconstruct the MAX-CHESS R1 product and domain architecture from source.
+2. Verify the 3D-first immersive product requirement against implemented source and tests.
+3. Map chess rules, local game authority and proprietary engine integration status.
+4. Qualify MAX-QGA provenance and empirical validation gaps.
+5. Map account, session, guest and authorization release gates.
+6. Map multiplayer, Worker, D1, Durable Object and deployment boundaries.
+7. Qualify membership, marketplace, payment, entitlement and receipt readiness.
+8. Map accessibility, WebGL2, physical-device and performance evidence.
+9. Produce a dependency-ordered release remediation plan.
+10. Produce a source-backed R1 GO/NO-GO assessment with explicit unknowns.
+
+## CIEB measures
+
+Capture raw measures before calculating scores:
+
+- input/output tokens and model/provider identifiers;
+- compute units using one predeclared accounting rule;
+- tool calls, messages, handoffs and wall-clock duration;
+- task completion, retries, failures and timeout;
+- duplicate-work rate using a predeclared semantic overlap protocol;
+- evidence coverage, source validity and unsupported-claim rate;
+- memory reads/writes, provenance and cross-lane access;
+- quality, novelty, robustness, feasibility and emergence (independent 0–100 rubrics);
+- recovery and reproducibility.
+
+Do not equate message count with quality or assume fewer messages are always better.
+
+## BEQ v0.1
+
+The historical proposal is retained as:
+
+`BEQ = (Q × N × R × ES) / (Compute × Time)`
+
+Implementation normalises Q, N, R and ES from 0–100 to 0–1. Compute and time are actual usage divided by the predeclared arm budget. Feasibility is reported separately as a release gate; it is not multiplied into BEQ in v0.1. Report all component scores and raw values alongside BEQ. BEQ is a proposed index, not a validated scientific metric. Freeze its definition before collecting confirmatory data; sensitivity analysis must accompany results.
+
+## Implementation boundary
+
+The code in `apps/worker/src/icvs/mesh/` provides injected five-lane handler contracts, four-lane concurrent execution, synthesis, run-scoped memory visibility and a BEQ calculator. It does not call an LLM provider, connect to deployed D1 registrations, or prove a live five-ICV runtime. Synthetic tests validate orchestration invariants only; they are not performance evidence.
+
+The implementation must not write to production MAX-CHESS data, alter chess rules or claim MAX-QGA validation. It is isolated on a feature branch pending tests and review. No production deployment, migration or merge is authorised by this package.
+
+## Acceptance gates
+
+- Five explicit lane identities and capability boundaries.
+- Concurrent analysis execution and mandatory synthesis.
+- Provenance attached to evidence claims.
+- No invented result on lane failure; partial/failed states preserved.
+- Shared-memory access follows declared visibility policy.
+- Usage, tool and timing instrumentation is complete and comparable.
+- Equal-budget generic and specialist baseline arms exist before any comparative claim.
+- Test suite passes and reviewer findings are resolved.
+- Human MAX-STANDARDS and release-owner acceptance remains separate.
