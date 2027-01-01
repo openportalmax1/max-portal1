@@ -5,6 +5,7 @@ import worker from "../../customer-payments/src/index";
 import marketplaceWorker from "../src/marketplace-worker";
 import { sha256 } from "../src/access";
 import type { Env } from "../src/types";
+import { grantSyntheticCommerceClearance } from "../../../tests/helpers/marketplace-commerce";
 
 const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[]; TEST_PAYMENT_MIGRATIONS: D1Migration[] };
 const config = { DB: bindings.DB, STRIPE_SECRET_KEY: "sk_test_synthetic", MARKETPLACE_ORIGIN: "https://market.test" };
@@ -16,6 +17,7 @@ const check = () => worker.fetch(new Request(`https://payments.internal/payments
 
 beforeAll(async () => {
   await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS);
+  await grantSyntheticCommerceClearance(bindings.DB);
   await applyD1Migrations(bindings.DB, bindings.TEST_PAYMENT_MIGRATIONS);
 });
 // Preserve the immutable sandbox ledger and its checkout foreign keys.
