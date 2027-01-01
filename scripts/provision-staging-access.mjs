@@ -10,7 +10,7 @@ if (!token) throw new Error("Missing CLOUDFLARE_API_TOKEN");
 if (!zoneId || !portalDomain || !marketplaceDomain) throw new Error("STAGING_ZONE_ID, PORTAL_STAGING_HOSTNAME and MARKETPLACE_STAGING_HOSTNAME are required");
 for (const [label, domain] of [["Portal", portalDomain], ["Marketplace", marketplaceDomain]]) {
   if (typeof domain !== "string" || domain.length > 253 || domain !== domain.toLowerCase() ||
-      !/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/.test(domain)) {
+      !/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)) {
     throw new Error(label + " staging hostname is invalid");
   }
 }
@@ -123,7 +123,8 @@ async function ensurePublicApp({ app, name, domain, idpId, ownerEmail }) {
   return { appId: result.id, policyId, domain };
 }
 
-const zoneName = await verifyZone();\nconst org = await api("GET", "/access/organizations");
+const zoneName = await verifyZone();
+const org = await api("GET", "/access/organizations");
 if (org.deny_unmatched_requests !== true || org.strict_service_token_auth !== true ||
     org.disable_end_user_app_creation !== true || org.session_duration !== "12h") {
   throw new Error("Access organization is not configured for the required default-deny posture");
@@ -165,7 +166,8 @@ const marketplace = await ensurePublicApp({
 });
 
 console.log(JSON.stringify({
-  organization: { name: org.name, auth_domain: org.auth_domain, deny_unmatched_requests: org.deny_unmatched_requests },\n  zone: { id: zoneId, name: zoneName },
+  organization: { name: org.name, auth_domain: org.auth_domain, deny_unmatched_requests: org.deny_unmatched_requests },
+  zone: { id: zoneId, name: zoneName },
   identityProvider: { id: oneTimePin.id, type: "onetimepin" },
   applications: [portal, marketplace],
   access: "owner-only; no service-token bypass; stale CI probe credentials removed before provisioning",
