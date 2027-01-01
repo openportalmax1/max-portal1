@@ -29,7 +29,7 @@ beforeEach(async () => {
 describe("isolated Project ICV executor schema", () => {
   it("creates only the executor-owned journal with no Portal foreign keys", async () => {
     const tables = await db.prepare(
-      "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
+      "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name",
     ).all<{ name: string }>();
     expect(tables.results).toEqual([{ name: "project_icv_operations" }]);
     const foreignKeys = await db.prepare("PRAGMA foreign_key_list(project_icv_operations)").all();
