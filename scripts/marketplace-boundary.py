@@ -90,7 +90,9 @@ def inspect():
             portal_forbidden = ("customer_accounts", "customer_sessions", "login_challenges", "sovereign_customer_sessions",
                                 "marketplace_orders", "customer_library", "marketplace_reviews", "marketplace_downloads",
                                 "marketplace_seller_submissions", "marketplace_owner_submissions", "chess_reviews",
-                                "marketplace_offers", "marketplace_opportunities", "wardrobe_orders", "commerce_events")
+                                "marketplace_offers", "marketplace_opportunities", "wardrobe_orders", "commerce_events",
+                                "marketplace_domain", "marketplace_factory_refs", "marketplace_commerce_control",
+                                "marketplace_commerce_control_events")
             portal_safe = (
                 portal_staging.get("account_id") == "3967f13e9c6ce899f4e177c113734a1e"
                 and portal_staging.get("workers_dev") is True
