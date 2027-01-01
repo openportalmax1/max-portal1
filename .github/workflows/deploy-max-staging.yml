@@ -66,6 +66,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: node scripts/export-marketplace-staging-migration.mjs staging
       - run: npm run build
       - run: npx wrangler deploy --config wrangler.research-source.staging.toml
       - run: npx wrangler deploy --config wrangler.exa-search.staging.toml
