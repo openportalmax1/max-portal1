@@ -23,10 +23,12 @@ const executor = { fetch: async (_url: string, init: RequestInit) => {
   executionCount++;
   const body = JSON.parse(init.body as string) as Record<string, unknown>;
   expect((init.headers as Record<string,string>)["Idempotency-Key"]).toBe(body.stepId);
+  expect((init.headers as Record<string,string>)["X-MAX-ICV-Timestamp"]).toMatch(/^\\d{13}$/);
+  expect((init.headers as Record<string,string>)["X-MAX-ICV-Signature"]).toMatch(/^[A-Za-z0-9_-]{43}$/);
   expect(body.reviewedInputs).toEqual(expect.arrayContaining([expect.objectContaining({ stepKey:"research" })]));
   return Response.json({ projectId:body.projectId,stepId:body.stepId,assignmentId:body.assignmentId,icvId:body.icvId,summary:"Synthetic analysis",payload:{ text:"Analysis for testing" } });
 } } as unknown as Fetcher;
-const runtime = { ...bindings, ENV:"test", ENVIRONMENT:"test",RESEARCH_SOURCE:source,PROJECT_ICV_EXECUTOR:executor };
+const runtime = { ...bindings, ENV:"test", ENVIRONMENT:"test",RESEARCH_SOURCE:source,PROJECT_ICV_EXECUTOR:executor,PROJECT_ICV_EXECUTOR_SECRET:"synthetic-project-icv-signing-secret-32-bytes" };
 async function seed() {
   await applyD1Migrations(bindings.DB,bindings.TEST_MIGRATIONS);
   const now = new Date().toISOString();
