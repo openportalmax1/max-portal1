@@ -1,0 +1,19 @@
+name = "beemax-exa-search-staging"
+main = "apps/worker/src/exa-web-gateway.ts"
+compatibility_date = "2026-10-26"
+account_id = "3967f13e9c6ce899f4e177c113734a1e"
+workers_dev = false
+preview_urls = false
+
+[[durable_objects.bindings]]
+name = "EXA_SEARCH_QUOTA"
+class_name = "ExaSearchQuota"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ExaSearchQuota"]
+
+[vars]
+# Provider access stays disabled until a staging-only key is installed and tested.
+EXA_SEARCH_ENABLED = "false"
+EXA_MONTHLY_SEARCH_LIMIT = "2000"
