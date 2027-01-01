@@ -1,3 +1,7 @@
+import { sha256 } from "./access.js";
+import { FREE_TIER_BUDGET } from "./bemax/providers/workers-ai-budget.js";
+import type { Env } from "./types.js";
+
 const encoder = new TextEncoder();
 
 function base64url(bytes: Uint8Array): string {
@@ -45,4 +49,11 @@ export async function verifyProjectIcvRequest(request: Request, body: string, se
   } catch {
     return false;
   }
+}
+
+/** Stable operation identity; lease renewal must not turn a replay into a new billable call. */
+export function projectIcvOperationHash(env: Env, body: unknown, template: string | null): string {
+  const providerId = env.PROJECT_ICV_PROVIDER_ID ?? "workers-ai";
+  const model = env.PROJECT_ICV_MODEL ?? env.BEEMAX_REASONING_MODEL ?? FREE_TIER_BUDGET.defaultModel;
+  return sha256(JSON.stringify({ body, providerId, model, ...(template ? { template } : {}) }));
 }
