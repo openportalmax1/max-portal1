@@ -129,7 +129,7 @@ it.each([false, true] as const)("keeps customer identity scoped and fails closed
     const accepted = await market("/api/orders",{method:"POST",headers,body:JSON.stringify({releaseId:"release",reviewRef})});
     if (independent) {
       expect(accepted.status).toBe(503);
-      expect(await accepted.json()).toMatchObject({ error: "SERVICE_UNAVAILABLE" });
+      expect(await accepted.json()).toMatchObject({ code: "SERVICE_UNAVAILABLE" });
       expect(paymentDispatches).toBe(0);
       expect(await (await market("/api/orders", { headers })).json()).toEqual([]);
       expect(await (await market("/api/library", { headers })).json()).toEqual([]);
