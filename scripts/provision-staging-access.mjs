@@ -142,5 +142,5 @@ console.log(JSON.stringify({
   organization: { name: org.name, auth_domain: org.auth_domain, deny_unmatched_requests: org.deny_unmatched_requests },
   identityProvider: { id: oneTimePin.id, type: "onetimepin" },
   applications: [portal, marketplace],
-  access: "owner-only; CI probe tokens are ephemeral and removed after smoke tests",
+  access: "owner-only; no service-token bypass; stale CI probe credentials removed before provisioning",
 }));
