@@ -5,9 +5,8 @@ import worker from "../../apps/worker/src/index";
 import type { Env } from "../../apps/worker/src/types";
 
 it("coordinates reviewed research and three ICVs inside the Portal Worker",async()=>{
-  const bindings=env as unknown as Env & {TEST_MIGRATIONS:D1Migration[];TEST_RUNTIME_SEED:string};
+  const bindings=env as unknown as Env & {TEST_MIGRATIONS:D1Migration[]};
   await applyD1Migrations(bindings.DB,bindings.TEST_MIGRATIONS);
-  await bindings.DB.exec(bindings.TEST_RUNTIME_SEED);
   const now=new Date().toISOString();
   for (const [id,role] of [["research-icv","research"],["analysis-icv","analysis"],["writer-icv","writing"],["review-icv","review"]]) {
     await bindings.DB.prepare("INSERT INTO icv_registry(id,name,role,domain,status,supervisor,updated_by,created_at,updated_at) VALUES(?,?,?,'global','inactive','governor','governor',?,?)").bind(id,id,role,now,now).run();
