@@ -36,7 +36,7 @@
       },
       {
         "name": "scope",
-        "value": "npm lockfile package inventory plus reconstructed npm dependency edges; non-npm assets omitted; not an advisory audit"
+        "value": "npm lockfile inventory with root/workspace and reconstructed dependency edges; non-npm assets omitted; not an advisory audit"
       }
     ]
   },
@@ -14124,7 +14124,65 @@
   "dependencies": [
     {
       "ref": "pkg:npm/portal-os1@0.1.0",
-      "depends": []
+      "depends": [
+        "pkg:npm/@beemax%2fapi-gateway@0.2.0",
+        "pkg:npm/@cloudflare%2fvitest-plugin@1.4.7",
+        "pkg:npm/@cloudflare%2fworkers-types@5.20261024.1",
+        "pkg:npm/@max%2fmarketplace@0.1.0",
+        "pkg:npm/@playwright%2ftest@1.65.2",
+        "pkg:npm/@portal%2fpages@0.1.0",
+        "pkg:npm/@portal%2fworker@0.1.0",
+        "pkg:npm/@redocly%2fcli@2.87.0",
+        "pkg:npm/@stoplight%2fspectral-cli@6.17.1",
+        "pkg:npm/prettier@3.9.10",
+        "pkg:npm/typescript@5.9.3",
+        "pkg:npm/vite@8.3.5",
+        "pkg:npm/vitest@5.0.5",
+        "pkg:npm/wrangler@4.152.0",
+        "pkg:npm/zod@4.6.7"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@max%2fmarketplace@0.1.0",
+      "depends": [
+        "pkg:npm/@types%2freact-dom@19.3.0",
+        "pkg:npm/@types%2freact@19.3.0",
+        "pkg:npm/@types%2fthree@0.187.0",
+        "pkg:npm/@vitejs%2fplugin-react@6.1.2",
+        "pkg:npm/axe-core@4.11.1",
+        "pkg:npm/chess.js@1.4.0",
+        "pkg:npm/jsdom@27.4.0",
+        "pkg:npm/react-dom@19.3.1",
+        "pkg:npm/react-router-dom@7.18.7",
+        "pkg:npm/react@19.3.1",
+        "pkg:npm/three@0.187.0",
+        "pkg:npm/typescript@5.9.3",
+        "pkg:npm/vite@8.3.5"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@portal%2fpages@0.1.0",
+      "depends": [
+        "pkg:npm/@types%2freact-dom@19.3.0",
+        "pkg:npm/@types%2freact@19.3.0",
+        "pkg:npm/@types%2fthree@0.187.0",
+        "pkg:npm/@vitejs%2fplugin-react@6.1.2",
+        "pkg:npm/chess.js@1.4.0",
+        "pkg:npm/react-dom@19.3.1",
+        "pkg:npm/react-router-dom@7.18.7",
+        "pkg:npm/react@19.3.1",
+        "pkg:npm/three@0.187.0",
+        "pkg:npm/typescript@5.9.3",
+        "pkg:npm/vite@8.3.5"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@portal%2fworker@0.1.0",
+      "depends": [
+        "pkg:npm/exa-js@2.30.0",
+        "pkg:npm/jose@6.2.19",
+        "pkg:npm/robots-parser@3.0.1"
+      ]
     },
     {
       "ref": "pkg:npm/@acemir%2fcssom@0.9.33",
@@ -16866,6 +16924,12 @@
     {
       "ref": "pkg:npm/zod-to-json-schema@3.25.2",
       "depends": []
+    },
+    {
+      "ref": "pkg:npm/@beemax%2fapi-gateway@0.2.0",
+      "depends": [
+        "pkg:npm/hono@4.13.23"
+      ]
     }
   ]
 }
