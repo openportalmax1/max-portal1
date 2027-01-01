@@ -27,7 +27,7 @@ export default defineConfig({
           TEST_MIGRATIONS: migrations,
           TEST_PROJECT_ICV_MIGRATION: readFileSync(new URL("./apps/project-icv/d1/migrations/0001_project_icv_operations.sql", import.meta.url), "utf8"),
           TEST_PROJECT_ICV_ACCOUNTING_MIGRATION: readFileSync(new URL("./apps/project-icv/d1/migrations/0002_workers_ai_accounting.sql", import.meta.url), "utf8"),
-          TEST_MARKET: partition(migrations, "staging").market,
+          TEST_MARKET: partition(migrations, "isolated-test").market,
           TEST_PAYMENT_MIGRATIONS: await readD1Migrations("./apps/customer-payments/migrations"),
         },
       },
