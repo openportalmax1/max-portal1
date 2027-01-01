@@ -11,6 +11,7 @@ const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[] };
 const model = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
 const headers = { Authorization: "Bearer synthetic-test-token", Origin: "http://localhost:5173", "Content-Type": "application/json" };
 const settings: Partial<Env> = {
+  AI: undefined,
   BEEMAX_REASONING_PROVIDER: "workers-ai", BEEMAX_REASONING_MODEL: model,
   BEEMAX_MAX_BILLED_USD: "0.00", BEEMAX_DAILY_FREE_NEURON_LIMIT: "9000",
   CLOUDFLARE_ACCOUNT_ID: "a".repeat(32), CLOUDFLARE_API_TOKEN: "synthetic-ai-token",
@@ -38,6 +39,23 @@ describe("Workers AI BEEMAX chat", () => {
     expect(prompt).toContain("message-7 ");
     expect(prompt).not.toContain("private system instruction");
     expect(prompt).not.toContain("x".repeat(1001));
+  });
+
+  it("uses the account AI binding without a runtime API token", async () => {
+    const run = vi.fn(async (_model: string, input: unknown) => {
+      expect(input).toMatchObject({ messages: [{ role: "user" }], max_tokens: 512 });
+      return { response: "Binding-backed synthetic answer", usage: { prompt_tokens: 18, completion_tokens: 4 } };
+    });
+    const { id } = await (await call("/api/bemax/conversations", {})).json() as { id: string };
+    const response = await call("/api/bemax/chat", { conversationId: id, message: "Hello from the AI binding" }, {
+      AI: { run }, CLOUDFLARE_ACCOUNT_ID: undefined, CLOUDFLARE_API_TOKEN: undefined,
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ response: "Binding-backed synthetic answer" });
+    expect(run).toHaveBeenCalledOnce();
+    expect(run.mock.calls[0][0]).toBe(model);
+    const row = await bindings.DB.prepare("SELECT status,prompt_tokens,completion_tokens,billed_cost_usd FROM beemax_call_accounting WHERE run_id=?").bind(id).first();
+    expect(row).toMatchObject({ status: "completed", prompt_tokens: 18, completion_tokens: 4, billed_cost_usd: null });
   });
 
   it("passes bounded conversation history from the owner when continuing a chat", async () => {
