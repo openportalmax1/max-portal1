@@ -59,7 +59,8 @@ def inspect():
              "Mismatched runtime or session audience.", "Verify isolated authority, callback, origin and revocation.")
         for key in ("CUSTOMER_IDENTITY", "PAYMENTS", "DOWNLOADS"):
             target = bindings.get(key)
-            edge(key, "private binding", "missing" if not target else "coupled" if target == portal["name"] else "unverified",
+            state = "disabled" if name == "staging" and not target else "missing" if not target else "coupled" if target == portal["name"] else "unverified"
+            edge(key, "private binding", state,
                  "Sign-in, checkout or delivery unavailable.", "Approve scoped provider, isolated storage, service identity and limits.")
         iv = identity["vars"]
         oidc_state = "disabled" if name == "staging" and "CUSTOMER_IDENTITY" not in bindings else (
@@ -106,7 +107,7 @@ def inspect():
                 and not any(key in bindings for key in ("CUSTOMER_IDENTITY", "PAYMENTS", "DOWNLOADS", "SPORTS_API", "PORTAL_MISSION_CONTROL", "MARKETPLACE_CONTROL"))
                 and 'env.MARKETPLACE_DOMAIN === "staging" && !isStagingCatalogueRequest(request)' in worker_source
                 and migration.exists()
-                and not any(__import__("re").search(r"CREATE\\s+TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?"+name+r"\\b", sql, __import__("re").I) for name in forbidden)
+                and not any(__import__("re").search(r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?"+name+r"\b", sql, __import__("re").I) for name in forbidden)
             )
             edge("catalogue-only staging manifest", "release", "verified" if safe else "mismatch",
                  "Only public catalogue reads may be enabled in this disposable customer compartment.",
