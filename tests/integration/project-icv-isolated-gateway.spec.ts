@@ -15,11 +15,11 @@ describe("isolated Project ICV executor", () => {
     });
     try {
       const db = await mf.getD1Database("DB");
-      db.exec(readFileSync("apps/project-icv/d1/migrations/0001_project_icv_operations.sql", "utf8"));
-      db.exec(readFileSync("apps/project-icv/d1/migrations/0002_workers_ai_accounting.sql", "utf8"));
+      await db.exec(readFileSync("apps/project-icv/d1/migrations/0001_project_icv_operations.sql", "utf8"));
+      await db.exec(readFileSync("apps/project-icv/d1/migrations/0002_workers_ai_accounting.sql", "utf8"));
       const secret = "isolated-project-icv-test-secret-at-least-32-bytes";
       const env = {
-        DB,
+        DB: db,
         PROJECT_ICV_EXECUTOR_ENABLED: "true",
         PROJECT_ICV_EXECUTOR_SECRET: secret,
         PROJECT_ICV_PROVIDER_ID: "workers-ai",
@@ -71,9 +71,10 @@ describe("isolated Project ICV executor", () => {
       });
       expect((await handleProjectICV(tampered, env, context, infer)).status).toBe(401);
 
-      expect(db.prepare("SELECT status,model FROM project_icv_operations WHERE step_id='step-1'").get())
+      expect(await db.prepare("SELECT status,model FROM project_icv_operations WHERE step_id='step-1'").first())
         .toMatchObject({ status: "completed", model: "@cf/meta/llama-3.1-8b-instruct-fp8-fast" });
-      const tables = new Set(db.prepare("SELECT name FROM sqlite_schema WHERE type='table'").all().map((row) => row.name));
+      const tablesResult = await db.prepare("SELECT name FROM sqlite_schema WHERE type='table'").all();
+      const tables = new Set(tablesResult.results.map((row) => row.name));
       for (const forbidden of ["staff_sessions", "workflows", "icv_registry", "capability_registry", "orchestration_projects", "orchestration_steps"])
         expect(tables.has(forbidden), forbidden).toBe(false);
     } finally {
