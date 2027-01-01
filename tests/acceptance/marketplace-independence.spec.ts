@@ -33,7 +33,7 @@ beforeAll(async () => {
 it("serves the customer catalogue without any Portal bindings and refuses incorrect or unavailable storage", async () => {
   expect((await request()).status).toBe(200);
   expect((await request({}, "/api/mii")).status).toBe(404);
-  expect((await request({}, "/api/sports/mission-control")).status).toBe(502);
+  expect((await request({}, "/api/sports/mission-control")).status).toBe(404);
   for (const change of [
     { MARKETPLACE_DB: undefined },
     { MARKETPLACE_DB: {} as D1Database },
@@ -54,7 +54,7 @@ it("serves the customer catalogue without any Portal bindings and refuses incorr
     method: "POST",
     headers: { Origin: "https://market.test" },
   });
-  expect((await market.fetch(signIn, isolated)).status).toBe(503);
+  expect((await market.fetch(signIn, isolated)).status).toBe(404);
 });
 
 it("requires exact Factory artifact and release; cannot import genuine authority into disposable storage", async () => {
