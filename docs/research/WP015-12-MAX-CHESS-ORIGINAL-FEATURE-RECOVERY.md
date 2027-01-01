@@ -100,7 +100,7 @@ The historical source counterpart at `jurreaumax1354/max-portal@1b585dd1b66d4042
 | `apps/marketplace/src/chess/archetypes.ts` | `8d99a93e4a0d2576f7092ac04bf4331a02deaa3e` | Twelve named editorial lenses, each with movement geometry, pressure description, signature/tradeoff, possible transformation and evidence prompt; separate challenge questions for each. |
 | `BattleStudio.tsx` | `5a21c016ce5f266d6ab1bd53590fed1f093220c0` | Arena/showcase replay, independent showcase cursor, optional read-only 3D replay board, facts, weighted attack-pressure map, lens comparison, piece-career timeline, RenderDesk and Competitive panels. |
 | `development.ts` | `53c9a918b21fa30f9a380613e5279ef465c863d9` | Rebuilds from canonical SAN with chess.js; maps twelve heuristic lenses to the catalogue; computes side-specific move-pattern rates and one-ply practice alternatives. |
-| `events.ts` | `854cf36cdd2a0e00ab5c2e8836bfbae5c626b2db` | Validates contiguous move history and records fact, calculation, candidate, experimental and narrative observation classes with counterevidence. |
+| `events.ts` | `854cf36cdd2a0e00ab5c2e8836bfbae5c626b2db` | Declares fact, calculation, candidate, experimental and narrative in the observation type union; the inspected `buildEvents` producer emits fact/calculation and conditional candidate/experimental observations, but does not emit narrative observations. Counterevidence is attached to candidate/experimental entries, not uniformly to every class. |
 | `battle.ts` | `fc1da7a6e0577fa7705780c0172b70eeaf28b86d` | Derives weighted attack-pressure shifts, tracks piece lineage, and defines a curated Drunkin Tiger vs Proud Monkey synthetic showcase. |
 | `docs/architecture/MAX-CHESS-BATTLE-STUDIO.md` | `024952ec43139930e8e4b95d5852ceba4605aefb` | Documents one replay position shared across Arena, pressure, commentary and highlights; explicitly limits pressure to attack geometry and archetypes to editorial hypotheses. |
 | `docs/architecture/MAX-CHESS-ANALYSIS.md` | `505789449affc082eae8265824cbc21a0b10e1f5` | Documents the analysis schema, evidence classes, heuristic structural phase and reconstructed lineage; explicitly states no accessible original build for `79ebe7a` or `64cea07`. |
@@ -133,12 +133,13 @@ This file-level inspection improves the implementation map; it does not resolve 
 
 ## 5. Commentary, flow and hidden-layer integrity
 
-The target's reconstructed Battle Studio implementation (also present in the historical source counterpart) separates:
+The target's reconstructed Battle Studio implementation (also present in the historical source counterpart) declares these observation kinds in its type contract, but the inspected `buildEvents` producer currently emits only:
 - facts derived from legal move replay and recorded positions;
 - calculations such as material, weighted attack pressure and king-ring danger;
-- candidate tactical interpretations with counterevidence;
-- experimental pattern matches;
-- narrative captions.
+- conditional candidate tactical interpretations with counterevidence;
+- conditional experimental pattern matches.
+
+Although `narrative` is present in the `Observation.kind` type union, `buildEvents` does not currently emit narrative observations. Narrative captions elsewhere in the UI must not be mistaken for emitted narrative-ledger records. Counterevidence is attached to candidate/experimental entries, not every observation class.
 
 This is a useful foundation. It is not equivalent to the complete original MAX-CHESS commentary and hidden-layer system.
 
