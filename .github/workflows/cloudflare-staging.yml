@@ -165,9 +165,9 @@ jobs:
             if (!data.result.some((db) => db.name === name && db.uuid === uuid)) throw new Error("Staging D1 target missing or mismatched: " + name);
           }
           NODE
-          npx wrangler d1 migrations apply DB --remote --config wrangler.portal.staging.toml
-          npx wrangler d1 migrations apply MARKETPLACE_DB --remote --config wrangler.marketplace.staging.toml
-          npx wrangler d1 migrations apply DB --remote --config wrangler.project-icv.staging.toml
+          npx wrangler d1 migrations apply DB --remote --force --config wrangler.portal.staging.toml
+          npx wrangler d1 migrations apply MARKETPLACE_DB --remote --force --config wrangler.marketplace.staging.toml
+          npx wrangler d1 migrations apply DB --remote --force --config wrangler.project-icv.staging.toml
 
   deploy-specialists:
     name: Deploy private specialist Workers
@@ -222,6 +222,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: node scripts/export-marketplace-staging-migration.mjs staging
       - name: Build Portal assets
         if: matrix.app == 'portal'
         run: npm run build -w @portal/pages
