@@ -103,10 +103,10 @@ describe("project ICV executor",()=>{
     const {step,body}=await claim();let calls=0, release!:()=>void, entered!:()=>void;
     const pending=new Promise<void>((resolve)=>{release=resolve;}),started=new Promise<void>((resolve)=>{entered=resolve;});
     const infer=async()=>{calls++;entered();await pending;return successful();};
-    const ctx=createExecutionContext();const first=handleProjectICV(request(body),runtime,ctx,infer);await started;
-    const concurrent=await handleProjectICV(request(body),runtime,createExecutionContext(),infer);
+    const ctx=createExecutionContext();const first=handleProjectICV(await request(body),runtime,ctx,infer);await started;
+    const concurrent=await handleProjectICV(await request(body),runtime,createExecutionContext(),infer);
     expect(concurrent.status).toBe(202);release();expect((await first).status).toBe(200);await waitOnExecutionContext(ctx);
-    const replay=await handleProjectICV(request(body),runtime,createExecutionContext(),infer);
+    const replay=await handleProjectICV(await request(body),runtime,createExecutionContext(),infer);
     expect(replay.status).toBe(200);expect(calls).toBe(1);
     expect(await bindings.DB.prepare("SELECT status FROM project_icv_operations WHERE step_id=?").bind(step.id).first()).toEqual({status:"completed"});
   });
@@ -133,8 +133,8 @@ describe("project ICV executor",()=>{
     const log=vi.spyOn(console,"error").mockImplementation(()=>{});
     try {
       const bad=async()=>{calls++;throw new Error("synthetic private provider detail");};const ctx=createExecutionContext();
-      expect((await handleProjectICV(request(body),runtime,ctx,bad)).status).toBe(503);await waitOnExecutionContext(ctx);
-      expect((await handleProjectICV(request(body),runtime,createExecutionContext(),bad)).status).toBe(409);expect(calls).toBe(1);
+      expect((await handleProjectICV(await request(body),runtime,ctx,bad)).status).toBe(503);await waitOnExecutionContext(ctx);
+      expect((await handleProjectICV(await request(body),runtime,createExecutionContext(),bad)).status).toBe(409);expect(calls).toBe(1);
       expect(log).toHaveBeenCalledWith("Project ICV execution failed",{stepId:step.id,stage:"provider"});
       expect(JSON.stringify(log.mock.calls)).not.toContain("synthetic private provider detail");
       expect(await bindings.DB.prepare("SELECT status FROM project_icv_operations WHERE step_id=?").bind(step.id).first()).toEqual({status:"uncertain"});
@@ -159,10 +159,10 @@ describe("Workers AI provider integration",()=>{
     const configured={...runtime,CLOUDFLARE_ACCOUNT_ID:"a".repeat(32),CLOUDFLARE_API_TOKEN:"synthetic-token",BEEMAX_REASONING_MODEL:model,BEEMAX_DAILY_FREE_NEURON_LIMIT:"9000",BEEMAX_MAX_BILLED_USD:"0.00"};
     try {
       const context=createExecutionContext();
-      const response=await handleProjectICV(request(body),configured,context);await waitOnExecutionContext(context);
+      const response=await handleProjectICV(await request(body),configured,context);await waitOnExecutionContext(context);
       expect(response.status).toBe(200);
       expect((await response.json() as {payload:{text:string}}).payload.text).toBe("Synthetic model output");
-      const replay=await handleProjectICV(request(body),configured,createExecutionContext());expect(replay.status).toBe(200);
+      const replay=await handleProjectICV(await request(body),configured,createExecutionContext());expect(replay.status).toBe(200);
       expect(upstream).toHaveBeenCalledTimes(1);
       expect(await bindings.DB.prepare("SELECT status FROM beemax_call_accounting WHERE call_id=?").bind(`project-icv-${step.id}`).first()).toEqual({status:"completed"});
       expect(await bindings.DB.prepare("SELECT count(*) AS n FROM workers_ai_neuron_reservations WHERE operation_id=?").bind(`project-icv-${step.id}`).first()).toEqual({n:1});
@@ -182,17 +182,17 @@ describe("model-agnostic project routing",()=>{
       return Response.json({providerId:input.providerId,operationId:input.operationId,costUsd:0,output:{text:"Synthetic routed draft"}});
     }} as unknown as Fetcher;
     const configured={...runtime,INTELLIGENCE_PROVIDERS:JSON.stringify(providers),INTELLIGENCE_GATEWAY:gateway,PROJECT_ICV_PROVIDER_ID:"synthetic-a",PROJECT_ICV_MODEL:"test-model",PROJECT_ICV_ALLOW_BILLABLE_PROVIDER:"true",BEEMAX_MAX_BILLED_USD:"0.00"};
-    expect((await handleProjectICV(request(body),configured,createExecutionContext())).status).toBe(503);
+    expect((await handleProjectICV(await request(body),configured,createExecutionContext())).status).toBe(503);
     expect(calls).toEqual([]);
     const approved={...configured,BEEMAX_MAX_BILLED_USD:"1.00"};
     await providerHealth(approved,"synthetic-a");
     await providerHealth(approved,"synthetic-b");
-    const ctx=createExecutionContext(),response=await handleProjectICV(request(body),approved,ctx);await waitOnExecutionContext(ctx);
+    const ctx=createExecutionContext(),response=await handleProjectICV(await request(body),approved,ctx);await waitOnExecutionContext(ctx);
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({payload:{text:"Synthetic routed draft",provider:"synthetic-a",model:"test-model",requiresReview:true}});
     healthFailure=true;await providerHealth(approved,"synthetic-a");
-    expect((await handleProjectICV(request(body),approved,createExecutionContext())).status).toBe(200);
-    expect((await handleProjectICV(request(body),{...approved,PROJECT_ICV_PROVIDER_ID:"synthetic-b"},createExecutionContext())).status).toBe(409);
+    expect((await handleProjectICV(await request(body),approved,createExecutionContext())).status).toBe(200);
+    expect((await handleProjectICV(await request(body),{...approved,PROJECT_ICV_PROVIDER_ID:"synthetic-b"},createExecutionContext())).status).toBe(409);
     expect(calls).toEqual(["synthetic-a"]);
   });
   it("does not fall back when the selected provider fails",async()=>{
@@ -206,8 +206,8 @@ describe("model-agnostic project routing",()=>{
     }} as unknown as Fetcher;
     const configured={...runtime,INTELLIGENCE_PROVIDERS:JSON.stringify(configuredProviders),INTELLIGENCE_GATEWAY:gateway,PROJECT_ICV_PROVIDER_ID:"fail-a",PROJECT_ICV_MODEL:"test-model",PROJECT_ICV_ALLOW_BILLABLE_PROVIDER:"true",BEEMAX_MAX_BILLED_USD:"1.00"};
     await providerHealth(configured,"fail-a");await providerHealth(configured,"fallback-b");
-    const ctx=createExecutionContext();expect((await handleProjectICV(request(body),configured,ctx)).status).toBe(503);await waitOnExecutionContext(ctx);
-    expect((await handleProjectICV(request(body),configured,createExecutionContext())).status).toBe(409);
+    const ctx=createExecutionContext();expect((await handleProjectICV(await request(body),configured,ctx)).status).toBe(503);await waitOnExecutionContext(ctx);
+    expect((await handleProjectICV(await request(body),configured,createExecutionContext())).status).toBe(409);
     expect(calls).toEqual(["fail-a"]);
     expect(await bindings.DB.prepare("SELECT status FROM project_icv_operations WHERE step_id=?").bind(body.stepId).first()).toEqual({status:"uncertain"});
   });
@@ -218,7 +218,7 @@ describe("project ICV cancellation",()=>{
     const {project,step,body}=await claim();let release!:()=>void,entered!:()=>void;
     const waiting=new Promise<void>((resolve)=>{release=resolve;}),started=new Promise<void>((resolve)=>{entered=resolve;});
     const infer=async()=>{entered();await waiting;return successful();};
-    const serviceCtx=createExecutionContext(),work=handleProjectICV(request(body),runtime,serviceCtx,infer);await started;
+    const serviceCtx=createExecutionContext(),work=handleProjectICV(await request(body),runtime,serviceCtx,infer);await started;
     const ctx=createExecutionContext();
     const cancelled=await worker.fetch(new Request(`https://portal.test/api/projects/${project.id}/cancel`,{method:"POST",headers:{Authorization:"Bearer synthetic-test-token","Content-Type":"application/json","Idempotency-Key":crypto.randomUUID()},body:JSON.stringify({reason:"Cancel synthetic work"})}),runtime,ctx);
     await waitOnExecutionContext(ctx);expect(cancelled.status).toBe(200);
