@@ -15,7 +15,7 @@ run_worker_first = ["/api/*"]
 ENVIRONMENT = "staging"
 MARKETPLACE_DOMAIN = "staging"
 MARKETPLACE_ORIGIN = "https://marketplace-staging.invalid"
-ALLOWED_ORIGINS = "https://marketplace-staging.openportalmax1.workers.dev"
+ALLOWED_ORIGINS = "https://marketplace-staging.invalid"
 
 
 [[d1_databases]]
