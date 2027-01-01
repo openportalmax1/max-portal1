@@ -7,7 +7,7 @@ import {readMarketplace} from "../../apps/worker/src/marketplace-domain";
 import report from "../../apps/customer-payments/src/report";
 import paymentWorker from "../../apps/customer-payments/src/index";
 import identityWorker from "../../apps/customer-identity/src/index";
-import marketplaceWorker from "../../apps/worker/src/marketplace-worker";
+import { marketplaceApi } from "../../apps/worker/src/marketplace";
 import type { Env } from "../../apps/worker/src/types";
 
 const bindings = env as unknown as Env & { TEST_PAYMENT_MIGRATIONS: D1Migration[]; PAYMENT_TEST_DB:D1Database; TEST_MIGRATIONS: D1Migration[]; TEST_MARKET: D1Migration[]; OTHER_DB: D1Database };
@@ -113,7 +113,15 @@ it.each([false, true, "square", "paypal", "braintree"] as const)("connects sign-
   const market = (path: string, init: RequestInit = {}, configured = true) => {
     const headers = new Headers(init.headers);
     if (init.method === "POST") { headers.set("Origin", origin); if (init.body) headers.set("Content-Type","application/json"); }
-    return marketplaceWorker.fetch(new Request(`${origin}${path}`, { ...init, headers }), { ...(independent ? { MARKETPLACE_DB: bindings.OTHER_DB, MARKETPLACE_DOMAIN: "staging", MARKETPLACE_STAGING_TESTERS: testers } : bindings), ALLOWED_ORIGINS: origin, MARKETPLACE_ORIGIN: origin, ENVIRONMENT: "staging", CUSTOMER_IDENTITY: identity, PAYMENTS: configured ? payments : undefined, DOWNLOADS: downloads } as Env);
+    // Exercise the customer API independently of the public staging Worker boundary.
+    // The separate staging-boundary suite asserts that auth/commerce routes stay 404 publicly.
+    const database = independent ? bindings.OTHER_DB : bindings.DB;
+    return marketplaceApi(new Request(`${origin}${path}`, { ...init, headers }), {
+      ...bindings, DB: database, MARKETPLACE_DOMAIN: independent ? "staging" : undefined,
+      MARKETPLACE_STAGING_TESTERS: independent ? testers : undefined,
+      ALLOWED_ORIGINS: origin, MARKETPLACE_ORIGIN: origin, ENVIRONMENT: "staging",
+      CUSTOMER_IDENTITY: identity, PAYMENTS: configured ? payments : undefined, DOWNLOADS: downloads,
+    } as Env);
   };
   vi.stubGlobal("fetch", upstream);
   try {
