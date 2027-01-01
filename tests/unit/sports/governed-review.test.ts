@@ -78,6 +78,11 @@ async function fixture() {
               }),
             };
           }
+          if (sql.includes("FROM sports_matchup_observations") && sql.includes("quality='confirmed'") && sql.includes("player IS NOT NULL"))
+            return {
+              all: async () => ({ results: [] }),
+              first: async () => null,
+            };
           if (sql.includes("FROM sports_investigations WHERE grant_id=?"))
             return {
               all: async () => ({
