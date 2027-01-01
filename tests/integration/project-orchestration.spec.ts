@@ -13,7 +13,7 @@ import sourceGateway, { WebDomainReader } from "../../apps/worker/src/research-s
 import type { Env } from "../../apps/worker/src/types";
 import { signStaffJwt } from "../../apps/worker/src/staff-jwt";
 
-const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[] };
+const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[]; TEST_RUNTIME_SEED: string };
 const source = { fetch: async () => {
   const now = new Date().toISOString();
   return Response.json({ results: [{ title:"Synthetic regulation",source:"Example agency",url:"https://example.gov/regulation",pageStatus:"read",pageText:"Synthetic source text.",publishedAt:now,accessedAt:now }] });
@@ -28,9 +28,10 @@ const executor = { fetch: async (_url: string, init: RequestInit) => {
   expect(body.reviewedInputs).toEqual(expect.arrayContaining([expect.objectContaining({ stepKey:"research" })]));
   return Response.json({ projectId:body.projectId,stepId:body.stepId,assignmentId:body.assignmentId,icvId:body.icvId,summary:"Synthetic analysis",payload:{ text:"Analysis for testing" } });
 } } as unknown as Fetcher;
-const runtime = { ...bindings, ENV:"test", ENVIRONMENT:"test",RESEARCH_SOURCE:source,PROJECT_ICV_EXECUTOR:executor,PROJECT_ICV_EXECUTOR_SECRET:"synthetic-project-icv-signing-secret-32-bytes" };
+const runtime = { ...bindings, ENV:"test", ENVIRONMENT:"test",PROJECT_ICV_EMBEDDED_ENABLED:"false",RESEARCH_SOURCE:source,PROJECT_ICV_EXECUTOR:executor,PROJECT_ICV_EXECUTOR_SECRET:"synthetic-project-icv-signing-secret-32-bytes" };
 async function seed() {
   await applyD1Migrations(bindings.DB,bindings.TEST_MIGRATIONS);
+  await bindings.DB.exec(bindings.TEST_RUNTIME_SEED);
   const now = new Date().toISOString();
   for (const [id,role] of [["research-icv","research"],["analysis-icv","analysis"],["writer-icv","writing"],["review-icv","review"]]) {
     await bindings.DB.prepare("INSERT INTO icv_registry(id,name,role,domain,status,supervisor,updated_by,created_at,updated_at) VALUES(?,?,?,'global','inactive','governor','governor',?,?)").bind(id,id,role,now,now).run();
