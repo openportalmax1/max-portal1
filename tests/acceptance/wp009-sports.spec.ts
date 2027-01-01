@@ -3,8 +3,8 @@ import { beforeAll, expect, it } from "vitest";
 import marketplace from "../../apps/worker/src/marketplace-worker";
 import { stagingRead } from "../../tools/beemax-wp009/sports-reader";
 
-const { DB, OTHER_DB, TEST_MIGRATIONS } = env as unknown as {
-  DB: D1Database; OTHER_DB: D1Database; TEST_MIGRATIONS: D1Migration[];
+const { DB, OTHER_DB, PAYMENT_TEST_DB, TEST_MIGRATIONS, TEST_MARKET } = env as unknown as {
+  DB: D1Database; OTHER_DB: D1Database; PAYMENT_TEST_DB: D1Database; TEST_MIGRATIONS: D1Migration[]; TEST_MARKET: D1Migration[];
 };
 const origin = "https://staging.example.invalid";
 const path = "/api/sports/mission-control";
@@ -14,6 +14,7 @@ const bindings = { ENVIRONMENT: "staging", SPORTS_STAGING_DB: OTHER_DB, SPORTS_R
 
 beforeAll(async () => {
   await applyD1Migrations(OTHER_DB, TEST_MIGRATIONS);
+  await applyD1Migrations(PAYMENT_TEST_DB, TEST_MARKET);
   await OTHER_DB.prepare("INSERT INTO sports_teams(id,league_id,name,city,abbreviation) VALUES('canary','local','Fixture','Lab','FIX')").run();
 });
 
@@ -30,7 +31,7 @@ it("reads dedicated catalog and v2 telemetry through Marketplace without using M
     catalog: { teams: before }, v2Telemetry: { leaderboard: [] },
   });
   const response = await marketplace.fetch(new Request(origin + path, { headers: { Origin: origin } }), {
-    DB, ENVIRONMENT: "staging", ALLOWED_ORIGINS: origin, SPORTS_TELEMETRY_TOKEN: grant,
+    DB, MARKETPLACE_DB: PAYMENT_TEST_DB, MARKETPLACE_DOMAIN: "staging", ENVIRONMENT: "staging", MARKETPLACE_ORIGIN: origin, ALLOWED_ORIGINS: origin, SPORTS_TELEMETRY_TOKEN: grant,
     SPORTS_API: { fetch: (req: Request) => stagingRead(req, bindings) } as unknown as Fetcher,
   });
   expect(response.status).toBe(200);
