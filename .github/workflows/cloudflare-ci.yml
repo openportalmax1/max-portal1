@@ -64,7 +64,7 @@ jobs:
 
   migrate-production:
     name: Apply production D1 migrations
-    if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
+    if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.PORTAL_RELEASE_APPROVED_SHA == github.sha && vars.PORTAL_PRODUCTION_D1_ID != '' && vars.PORTAL_PRODUCTION_D1_NAME != '' }}
     needs: [checks, rollback-verification]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -136,7 +136,7 @@ jobs:
           set -euo pipefail
           : "${CLOUDFLARE_API_TOKEN:?Set the production CLOUDFLARE_API_TOKEN secret}"
           : "${EXPECTED_D1_NAME:?Set PORTAL_PRODUCTION_D1_NAME after production D1 provisioning}"
-          npx wrangler d1 migrations apply "$EXPECTED_D1_NAME" --remote --config wrangler.toml
+          npx wrangler d1 migrations apply "$EXPECTED_D1_NAME" --remote --force --config wrangler.toml
 
   deploy:
     name: Deploy production Worker
