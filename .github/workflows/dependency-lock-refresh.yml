@@ -1,0 +1,55 @@
+name: Dependency Lockfile Refresh (candidate only)
+
+on:
+  push:
+    branches:
+      - "wp015-13/max-chess-intelligence-recovery"
+    paths:
+      - "package.json"
+      - "**/package.json"
+      - ".github/workflows/dependency-lock-refresh.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-lock-refresh-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  refresh-lockfile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Resolve a reproducible lockfile from reviewed manifests
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Verify exact lockfile installation
+        run: npm ci --ignore-scripts
+      - name: Capture dependency audit against refreshed lockfile
+        shell: bash
+        run: |
+          set +e
+          npm audit --json > audit-full.json
+          echo "$?" > audit-full.exit-code
+          npm audit --omit=dev --json > audit-production.json
+          echo "$?" > audit-production.exit-code
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: refreshed-lockfile-${{ github.sha }}
+          path: |
+            package-lock.json
+            audit-full.json
+            audit-full.exit-code
+            audit-production.json
+            audit-production.exit-code
+          retention-days: 7
