@@ -24,7 +24,7 @@ async function proxyMissionControl(request: Request, env: Env): Promise<Response
   if (request.method !== "GET") {
     return Response.json({ error: "Method not allowed" }, { status: 405 });
   }
-  if (!env.SPORTS_API) {
+  if (!env.PORTAL_MISSION_CONTROL) {
     return Response.json(
       { error: "Sports mission control service binding is not configured" },
       { status: 502 },
@@ -46,7 +46,7 @@ async function proxyMissionControl(request: Request, env: Env): Promise<Response
     Accept: "application/json",
     Authorization: `Bearer ${env.SPORTS_TELEMETRY_TOKEN}`,
   });
-  const upstream = await env.SPORTS_API.fetch(
+  const upstream = await env.PORTAL_MISSION_CONTROL.fetch(
     new Request(targetUrl.toString(), { method: "GET", headers, redirect: "manual" }),
   );
   // Portal also returns staff activity, model diagnostics and internal headers.
