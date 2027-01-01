@@ -15,7 +15,7 @@ test("Portal staging migration retains Portal authority and excludes customer Ma
   assert.equal(migrations.includes("0010_marketplace_download_audits.sql"), false);
   for (const migration of migrations) {
     const sql = readFileSync(directory + "/" + migration, "utf8");
-    db.exec("BEGIN;\\n" + sql + "\\nCOMMIT;");
+    db.exec("BEGIN;\n" + sql + "\nCOMMIT;");
     assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), [], "foreign-key violation after " + migration);
   }
 
