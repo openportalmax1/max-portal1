@@ -45,6 +45,8 @@ test("Portal staging migration retains Portal authority and excludes customer Ma
     "sovereign_customer_sessions",
     "marketplace_domain",
     "marketplace_factory_refs",
+    "marketplace_commerce_control",
+    "marketplace_commerce_control_events",
     "marketplace_orders",
     "customer_library",
     "marketplace_reviews",
