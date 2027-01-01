@@ -6,13 +6,12 @@ import identityWorker from "../../apps/customer-identity/src/index";
 import { marketplaceApi } from "../../apps/worker/src/marketplace";
 import type { Env } from "../../apps/worker/src/types";
 
-const bindings = env as unknown as Env & { TEST_PAYMENT_MIGRATIONS: D1Migration[]; PAYMENT_TEST_DB:D1Database; TEST_MIGRATIONS: D1Migration[]; TEST_MARKET: D1Migration[]; OTHER_DB: D1Database };
+const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[]; TEST_MARKET: D1Migration[]; OTHER_DB: D1Database };
 const origin = "https://market.test";
 const issuer = "https://identity.test";
 const identityConfig = { OIDC_ISSUER: issuer, OIDC_CLIENT_ID: "synthetic-client", OIDC_CLIENT_SECRET: "synthetic-secret", MARKETPLACE_ORIGIN: origin };
 
 beforeAll(async () => {
-  await applyD1Migrations(bindings.PAYMENT_TEST_DB, bindings.TEST_PAYMENT_MIGRATIONS);
   await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS);
   await applyD1Migrations(bindings.OTHER_DB, bindings.TEST_MARKET);
   for (const db of [bindings.DB, bindings.OTHER_DB]) await db.batch([
@@ -54,16 +53,6 @@ it.each([false, true] as const)("keeps customer identity scoped and fails closed
     throw new Error(`Unexpected upstream request: ${url}`);
   });
   const identity = { fetch: (url: string, init: RequestInit) => identityWorker.fetch(new Request(url, init), identityConfig) } as unknown as Fetcher;
-  const sdk={fetch:async(url:string,init:RequestInit)=>{
-    const method=url.split("/").at(-1);
-    const sale={id:"bt",orderId,amount:"19.99",currencyIsoCode:"USD",merchantAccountId:"shop",type:"sale",
-      status:method==="sale"?"authorized":method==="submitForSettlement"?"submitted_for_settlement":"settled",
-      refundIds:paymentStatus==="refunded"?["credit"]:[]};
-    const value=method==="clientToken"?"synthetic":method==="find"?
-      (JSON.parse(String(init.body))==="credit"?{...sale,id:"credit",type:"credit",refundedTransactionId:"bt"}:sale):
-      {transaction:sale};
-    return Response.json({environment:"sandbox",value});
-  }} as unknown as Fetcher;
   const payments = { fetch: async (url: string, init?: RequestInit) => {
     paymentDispatches++;
     if (url.endsWith("/checkout")) {
