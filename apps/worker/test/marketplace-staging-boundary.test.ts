@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isStagingCatalogueRequest } from "../src/marketplace-worker";
+import marketplace, { isStagingCatalogueRequest } from "../src/marketplace-worker";
 
 describe("Marketplace staging public catalogue boundary", () => {
   it("allows only the explicit public catalogue GET routes", () => {
@@ -46,5 +46,23 @@ describe("Marketplace staging public catalogue boundary", () => {
       "/api/creators/a/b",
       "/api/games/checkout",
     ]) expect(isStagingCatalogueRequest(new Request("https://marketplace-staging.test" + path))).toBe(false);
+  });
+
+  it("returns 404 for commerce and identity routes at the actual public staging Worker boundary", async () => {
+    const origin = "https://marketplace-staging.test";
+    const env = {
+      ENVIRONMENT: "staging",
+      MARKETPLACE_DOMAIN: "staging",
+      MARKETPLACE_ORIGIN: origin,
+      ALLOWED_ORIGINS: origin,
+    } as never;
+    for (const path of ["/api/auth/start", "/api/orders", "/api/downloads", "/api/wardrobe/checkout"]) {
+      const response = await marketplace.fetch(new Request(origin + path, {
+        method: "POST",
+        headers: { Origin: origin, "Content-Type": "application/json" },
+        body: "{}",
+      }), env);
+      expect(response.status).toBe(404);
+    }
   });
 });
