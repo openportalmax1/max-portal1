@@ -24,6 +24,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
+      - run: node --test tests/migrations/project-icv-isolation.spec.mjs
       - run: node scripts/export-marketplace-staging-migration.mjs staging
       - run: npm run openapi:lint
       - run: npm run openapi:test-rules
@@ -33,7 +34,7 @@ jobs:
       - run: npx wrangler deploy --dry-run --config wrangler.research-source.staging.toml
       - run: npx wrangler deploy --dry-run --config wrangler.exa-search.toml
       - run: npx wrangler deploy --dry-run --config wrangler.exa-search.staging.toml
-      - run: npx wrangler deploy --dry-run --config wrangler.project-icv.toml
+      - run: npx wrangler deploy --dry-run --config wrangler.project-icv.staging.toml
       - run: npx wrangler deploy --dry-run --config wrangler.marketplace.staging.toml
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
