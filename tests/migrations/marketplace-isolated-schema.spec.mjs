@@ -54,7 +54,7 @@ test("Marketplace staging migration is independently executable and contains onl
   ]) assert.equal(tables.has(forbidden), false, "Portal-owned table leaked into Marketplace: " + forbidden);
 
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
-  assert.deepEqual(db.prepare("SELECT state,source,proof_digest,verified_at,valid_until FROM marketplace_commerce_control WHERE id=1").get(), {
+  assert.deepEqual({ ...db.prepare("SELECT state,source,proof_digest,verified_at,valid_until FROM marketplace_commerce_control WHERE id=1").get() }, {
     state: "hold", source: "bootstrap", proof_digest: null, verified_at: null, valid_until: null,
   });
   assert.equal(db.prepare("SELECT EXISTS(SELECT 1 FROM marketplace_commerce_control WHERE id=1 AND state='clear' AND source='portal-governor' AND proof_digest IS NOT NULL AND verified_at IS NOT NULL AND valid_until>CURRENT_TIMESTAMP) AS clear").get().clear, 0);
