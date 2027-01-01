@@ -17,7 +17,7 @@ migrations_dir = "apps/project-icv/d1/migrations"
 [vars]
 ENV = "staging"
 ENVIRONMENT = "staging"
-PROJECT_ICV_EXECUTOR_ENABLED = "false"
+PROJECT_ICV_EXECUTOR_ENABLED = "true"
 PROJECT_ICV_ALLOW_BILLABLE_PROVIDER = "false"
 PROJECT_ICV_PROVIDER_ID = "workers-ai"
 PROJECT_ICV_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast"
