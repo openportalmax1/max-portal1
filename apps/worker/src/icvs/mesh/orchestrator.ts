@@ -105,6 +105,7 @@ export class FiveIcvMesh {
     }
 
     let synthesis: CiebSynthesis | undefined;
+    let synthesisFailed = false;
     const synthesisMemory = this.memory.readForLane("synthesiser", runId);
     usage.memoryReads += synthesisMemory.length;
     recordHandoff("coordinator", "synthesiser", "synthesis", "request");
@@ -120,6 +121,7 @@ export class FiveIcvMesh {
       usage.memoryWrites++;
       recordHandoff("synthesiser", "coordinator", "synthesis", "success");
     } catch (error) {
+      synthesisFailed = true;
       recordHandoff("synthesiser", "coordinator", "synthesis", "failure");
       failures.push("synthesiser");
       if (error instanceof Error) failures.push(error.message);
@@ -127,7 +129,8 @@ export class FiveIcvMesh {
 
     const elapsedMs = Math.max(1, Math.ceil(globalThis.performance.now() - started));
     const successfulLanes = settled.filter((item) => item.status === "fulfilled").length;
-    const failedLaneCount = failures.filter((item) => LANES.includes(item as AnalysisLane) || item === "synthesiser").length;
+    // Count structured lane outcomes only; never interpret free-form error text as an identity.
+    const failedLaneCount = settled.filter((item) => item.status === "rejected").length + Number(synthesisFailed);
     const status: CiebRunResult["status"] = usage.computeUnits > budget.computeUnits ? "budget_exceeded"
       : elapsedMs > budget.timeMs ? "time_exceeded"
       : failedLaneCount === 5 ? "failed"
