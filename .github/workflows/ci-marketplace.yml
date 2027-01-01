@@ -2,7 +2,7 @@ name: Marketplace & MAX-CHESS CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, wp015-13/max-chess-intelligence-recovery]
   pull_request:
     branches: [main]
   workflow_dispatch:
