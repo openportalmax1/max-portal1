@@ -52,6 +52,8 @@ export function partition(migrations, environment) {
             ),
         ],
       });
+    } else if (number === "0061") {
+      market.push(migration);
     } else if (number === "0013") {
       const staff = queries.filter(
         (q) => !q.includes("sovereign_customer_sessions"),
@@ -62,8 +64,10 @@ export function partition(migrations, environment) {
       // Legacy sovereign tokens have no grant in the new domain. Do not migrate them.
     } else (customer.has(number) ? market : portal).push(migration);
   }
-  if (market.length !== customer.size + 1)
+  if (market.length !== customer.size + 2)
     throw Error("Incomplete Marketplace migration plan");
-  market[market.length-1] = { ...market.at(-1), queries: [...market.at(-1).queries, ...commerceEvents(environment)] };
+  const publicationIndex = market.findIndex((migration) => migration.name.startsWith("0059"));
+  if (publicationIndex < 0) throw Error("Marketplace publication migration is missing");
+  market[publicationIndex] = { ...market[publicationIndex], queries: [...market[publicationIndex].queries, ...commerceEvents(environment)] };
   return { portal, market };
 }
