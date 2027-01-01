@@ -14,3 +14,11 @@ class_name = "WebDomainReader"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["WebDomainReader"]
+
+[[durable_objects.bindings]]
+name = "RESEARCH_READER_QUOTA"
+class_name = "ResearchReaderQuota"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["ResearchReaderQuota"]
