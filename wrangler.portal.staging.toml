@@ -41,7 +41,7 @@ RESEARCH_READER_DAILY_LIMIT = "0"
 binding = "DB"
 database_name = "max-portal-staging-db"
 database_id = "6d4cfe66-6dd0-4fbc-a4ae-ae2338602598"
-migrations_dir = "apps/worker/d1/migrations"
+migrations_dir = "apps/portal/d1/migrations"
 
 [durable_objects]
 bindings = [
