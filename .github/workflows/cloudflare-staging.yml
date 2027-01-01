@@ -302,7 +302,7 @@ jobs:
   bind-staging-access:
     name: Bind deployed staging Workers to owner-only Access
     if: github.ref == 'refs/heads/main'
-    needs: bind-staging-access
+    needs: deploy-apps
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: staging
@@ -320,9 +320,9 @@ jobs:
         run: node scripts/provision-staging-access.mjs
 
   acceptance:
-    name: Smoke-test public staging surfaces
+    name: Verify protected staging Access boundaries
     if: github.ref == 'refs/heads/main'
-    needs: deploy-apps
+    needs: bind-staging-access
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
