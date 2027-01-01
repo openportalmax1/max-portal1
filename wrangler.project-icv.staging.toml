@@ -1,0 +1,25 @@
+name = "portal-project-icv-executor-staging"
+main = "apps/worker/src/project-icv-gateway.ts"
+compatibility_date = "2026-10-26"
+account_id = "3967f13e9c6ce899f4e177c113734a1e"
+workers_dev = false
+preview_urls = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "max-project-icv-staging-db"
+database_id = "6b3450ee-9fd3-431e-b4c3-df1a52a6d600"
+migrations_dir = "apps/project-icv/d1/migrations"
+
+[vars]
+ENV = "staging"
+ENVIRONMENT = "staging"
+PROJECT_ICV_EXECUTOR_ENABLED = "true"
+PROJECT_ICV_ALLOW_BILLABLE_PROVIDER = "false"
+PROJECT_ICV_PROVIDER_ID = "workers-ai"
+PROJECT_ICV_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast"
+BEEMAX_REASONING_PROVIDER = "workers-ai"
+BEEMAX_REASONING_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast"
+BEEMAX_DAILY_FREE_NEURON_LIMIT = "9000"
+BEEMAX_MAX_BILLED_USD = "0.00"
+CLOUDFLARE_ACCOUNT_ID = "3967f13e9c6ce899f4e177c113734a1e"
