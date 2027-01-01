@@ -1,13 +1,22 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 
 test("Marketplace staging migration is independently executable and contains only approved customer-domain schema", (t) => {
   const db = new DatabaseSync(":memory:");
   t.after(() => db.close());
   db.exec("PRAGMA foreign_keys = ON");
-  db.exec(readFileSync("apps/marketplace/d1/migrations/0001_marketplace_staging.sql", "utf8"));
+  const directory = "apps/marketplace/d1/migrations";
+  const migrations = readdirSync(directory).filter((name) => name.endsWith(".sql")).sort();
+  assert.equal(migrations.length, 9, "expected the reviewed Marketplace migration set");
+  assert.ok(migrations.includes("0006_ecosystem.sql"));
+  assert.ok(migrations.includes("0059_marketplace_publications.sql"));
+  for (const migration of migrations) {
+    const sql = readFileSync(directory + "/" + migration, "utf8");
+    db.exec("BEGIN;\\n" + sql + "\\nCOMMIT;");
+    assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), [], "foreign-key violation after " + migration);
+  }
 
   const tables = new Set(db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'").all().map((row) => row.name));
   for (const name of [
