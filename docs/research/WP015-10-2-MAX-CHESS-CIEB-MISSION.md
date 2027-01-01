@@ -16,7 +16,7 @@ The mesh is evaluated as an orchestration architecture, not as five independent 
 |---|---|---|
 | Architect | Map current MAX-CHESS source, components, interfaces, runtime boundaries and target architecture. | Architecture map, dependencies, critical path, integration decisions. |
 | Researcher | Recover and verify repository evidence, prior decisions, MAX-QGA status, tests and product requirements. | Evidence ledger with paths/revisions, facts, assumptions and unknowns. |
-| Market | Assess R1 customer, launchable offers, monetization dependencies and staged commercial path. | Sellable-now vs blocked offer map, customer journey and commercial assumptions. |
+| Market | Assess R1 customer, launchable offers, monetisation dependencies and staged commercial path. | Sellable-now vs blocked offer map, customer journey and commercial assumptions. |
 | Risk | Independently challenge architecture, security, deployment, 3D device, engine, finance and governance claims. | Threat/blocker register, failure modes, severity and mitigations. |
 | Synthesiser | Reconcile lane outputs, expose disagreements and produce one traceable decision package. | Integrated recommendation, accepted evidence, conflicts and unresolved decisions. |
 
@@ -31,9 +31,9 @@ Use the same source revision and task statement for all arms. Relevant known fac
 - `apps/marketplace/src/chess/localGame.ts` uses `chess.js` and explicitly notes the proprietary MAX-CHESS engine is not connected in that path.
 - `apps/marketplace/src/chess/maxChessDoctrine.ts` contains heuristic doctrine/pressure logic; it is not a qualified chess engine or verified MAX-QGA integration.
 - MAX-QGA V1.0 remains Tier C experimental framework pending empirical validation; its archive claims do not substitute for engine/database results.
-- MAX-CHESS R1 release blockers include native WebGL2 desktop/mobile evidence, production identity/authorization acceptance, isolated Worker/D1 and rollback evidence where persistence is in scope, and review-timeout evidence or controlled replacement.
+- MAX-CHESS R1 release blockers include native WebGL2 desktop/mobile evidence, production identity/authorisation acceptance, isolated Worker/D1 and rollback evidence where persistence is in scope, and review-timeout evidence or controlled replacement.
 - Cloudflare target reconciliation is open: inspected new-account Worker `max-portal1` has not been mapped to the repository's root `wrangler.toml` target `max-portal` in a different legacy account. Do not infer candidate deployment.
-- WP015.10 workforce register and CIEB protocol are qualification artifacts, not production activation.
+- WP015.10 workforce register and CIEB protocol are qualification artefacts, not production activation.
 
 ## 4. First mission task
 
@@ -57,7 +57,7 @@ The first experiment compares:
 - **Arm C — Specialist-5:** five role-specialist agents with the same five remits, shared task brief and explicit handoffs, but no identity-bound ICV governance/memory.
 - **Arm D — ICV-5:** the five governed ICV lanes above, identity-bound memory, provenance, permissions, parallel analysis and controlled synthesis.
 
-All four arms receive the same task, frozen source snapshot, provider/model version, external-tool permissions, maximum token allowance and aggregate compute budget (proposed starting cap: 100 compute units per task-run). Agent count does not increase the budget. Randomize arm order and preserve raw traces.
+All four arms receive the same task, frozen source snapshot, provider/model version, external-tool permissions, maximum token allowance and aggregate compute budget (proposed starting cap: 100 compute units per task-run). Agent count does not increase the budget. Randomise arm order and preserve raw traces.
 
 ## 6. Controlled run design
 
@@ -72,7 +72,7 @@ All four arms receive the same task, frozen source snapshot, provider/model vers
 - 100 frozen MAX-CHESS tasks: 10 task categories × 10 pre-registered variants.
 - 3 repetitions per task per arm across four arms: 1,200 task-runs (100 × 3 × 4).
 - Every arm receives the identical task instances and frozen source snapshot.
-- Randomize arm order and blind output labels before independent scoring.
+- Randomise arm order and blind output labels before independent scoring.
 - Hold provider/model version, external-tool permissions, maximum token allowance and aggregate compute budget equal; proposed starting cap is 100 compute units per task-run. Report budget and actual consumption.
 - No arm may access another arm's private output or run memory.
 - Independent reviewers score quality, novelty, robustness, feasibility and emergence against predeclared rubrics.
@@ -85,12 +85,12 @@ The first code deliverable is the five-lane orchestration contract and determini
 
 Quality, novelty, robustness, feasibility and emergence are independently scored 0–100. Feasibility is a separately reported gate, not a hidden multiplier.
 
-For a provisional normalized BEQ:
+For a provisional normalised BEQ:
 `BEQ = (Q × N × R × E) / (C × T)`
 
 where Q/N/R/E are scores divided by 100; C is actual compute divided by the fixed compute budget; T is elapsed time divided by the fixed time budget.
 
-This provisional ratio is not a validated universal efficiency metric. Publish raw component scores and denominators alongside it. Do not compare BEQ values across tasks with different scoring rubrics or budgets without normalization and uncertainty analysis.
+This provisional ratio is not a validated universal efficiency metric. Publish raw component scores and denominators alongside it. Do not compare BEQ values across tasks with different scoring rubrics or budgets without normalisation and uncertainty analysis.
 
 ## 8. Acceptance gates
 
