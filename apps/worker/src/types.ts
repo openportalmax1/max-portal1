@@ -61,6 +61,7 @@ export interface Env {
   WEB_DOMAIN_READER?: DurableObjectNamespace;
   BROWSER?: Pick<BrowserRun, "quickAction">;
   PROJECT_ICV_EXECUTOR?: Fetcher;
+  PROJECT_ICV_EXECUTOR_SECRET?: string;
   PROJECT_ICV_EXECUTOR_ENABLED?: string;
   PROJECT_ICV_EMBEDDED_ENABLED?: string;
   PROJECT_ICV_PROVIDER_ID?: string;
