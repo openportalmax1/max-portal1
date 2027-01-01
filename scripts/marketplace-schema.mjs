@@ -37,7 +37,7 @@ export function partition(migrations, environment) {
           UNIQUE(id,release_id,digest))`,
           "CREATE TRIGGER immutable_factory_ref BEFORE UPDATE ON marketplace_factory_refs BEGIN SELECT RAISE(ABORT,'Immutable origin reference'); END",
           ...queries
-            .slice(1)
+            .slice(3)
             .map((q) =>
               q
                 .replace(
