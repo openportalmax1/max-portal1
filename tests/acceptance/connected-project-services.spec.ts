@@ -7,8 +7,9 @@ import { handleProjectICV } from "../../apps/worker/src/project-icv-gateway";
 import type { Env } from "../../apps/worker/src/types";
 
 it("coordinates research and three model ICVs through private service contracts and reviews",async()=>{
-  const bindings=env as unknown as Env & {TEST_MIGRATIONS:D1Migration[]};
+  const bindings=env as unknown as Env & {TEST_MIGRATIONS:D1Migration[];TEST_RUNTIME_SEED:string};
   await applyD1Migrations(bindings.DB,bindings.TEST_MIGRATIONS);
+  await bindings.DB.exec(bindings.TEST_RUNTIME_SEED);
   const now=new Date().toISOString();
   for (const [id,role] of [["research-icv","research"],["analysis-icv","analysis"],["writer-icv","writing"],["review-icv","review"]]) {
     await bindings.DB.prepare("INSERT INTO icv_registry(id,name,role,domain,status,supervisor,updated_by,created_at,updated_at) VALUES(?,?,?,'global','inactive','governor','governor',?,?)").bind(id,id,role,now,now).run();
@@ -18,7 +19,7 @@ it("coordinates research and three model ICVs through private service contracts 
   const sourceEnv={WEB_DOMAIN_READER:reader,WEB_ALLOWED_DOMAINS:"agency.gov",RESEARCH_SOURCE_CATALOG:JSON.stringify([{url:"https://agency.gov/rules",title:"Synthetic New York sportsbook rules",source:"Synthetic agency",publishedAt:now,keywords:["sportsbook","regulations"]}])};
   const source={fetch:(url:string,init:RequestInit)=>sourceGateway.fetch(new Request(url,init),sourceEnv)} as unknown as Fetcher;
   const model="@cf/meta/llama-3.1-8b-instruct-fp8-fast";
-  const runtime={...bindings,ENV:"test",ENVIRONMENT:"test",RESEARCH_SOURCE:source,PROJECT_ICV_EXECUTOR_ENABLED:"true",PROJECT_ICV_EXECUTOR_SECRET:"synthetic-project-icv-signing-secret-32-bytes",CLOUDFLARE_ACCOUNT_ID:"a".repeat(32),CLOUDFLARE_API_TOKEN:"synthetic-only-token",BEEMAX_REASONING_MODEL:model,BEEMAX_DAILY_FREE_NEURON_LIMIT:"9000",BEEMAX_MAX_BILLED_USD:"0.00"};
+  const runtime={...bindings,AI:undefined,ENV:"test",ENVIRONMENT:"test",RESEARCH_SOURCE:source,PROJECT_ICV_EXECUTOR_ENABLED:"true",PROJECT_ICV_EXECUTOR_SECRET:"synthetic-project-icv-signing-secret-32-bytes",CLOUDFLARE_ACCOUNT_ID:"a".repeat(32),CLOUDFLARE_API_TOKEN:"synthetic-only-token",BEEMAX_REASONING_MODEL:model,BEEMAX_DAILY_FREE_NEURON_LIMIT:"9000",BEEMAX_MAX_BILLED_USD:"0.00"};
   const projectExecutor={fetch:async(url:string,init:RequestInit)=>{const context=createExecutionContext();const response=await handleProjectICV(new Request(url,init),runtime,context);await waitOnExecutionContext(context);return response;}} as unknown as Fetcher;
   const configured={...runtime,PROJECT_ICV_EXECUTOR:projectExecutor};
   async function call(path:string,body?:unknown) {
