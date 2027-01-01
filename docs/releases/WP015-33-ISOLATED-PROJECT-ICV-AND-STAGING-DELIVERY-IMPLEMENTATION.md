@@ -1,6 +1,6 @@
 # WP015.33 — Isolated Project ICV and Unified Staging Delivery
 
-**Status:** IMPLEMENTED IN CANDIDATE / CI QUEUED / NO REMOTE STAGING MUTATIONS  
+**Status:** IMPLEMENTED IN CANDIDATE / SECURITY-SBOM PASS / OTHER CI QUEUED / NO REMOTE STAGING MUTATIONS  
 **Repository:** `openportalmax1/max-portal1`  
 **Branch:** `wp015-13/max-chess-intelligence-recovery`  
 **PR:** #8 — draft, open, unmerged  
@@ -40,7 +40,7 @@ Workers AI can execute through the account-bound `AI` service binding without pl
 - Workers AI chat tests cover account-bound AI execution without runtime API credentials.
 - Marketplace isolated-schema test runs after its generated staging migration is produced and now compiles the exact public catalogue GET query shapes for category/product listings, product detail/reviews and creator listings against the fresh schema.
 
-These tests are committed but remain uncertified until CI completes successfully.
+The exact-head Dependency Security and SBOM workflow (run `53190320902`, head `8d4f7c55b14a48e550c6033490e0653d7a100747`) passed: full and production npm audits both report zero findings; CycloneDX 1.6 contains 365 components and 386 dependency records; independent schema validation and critical/high enforcement passed. The other current-head CI workflows remain queued/pending, so the full candidate is not yet certified.
 
 ## Staging architecture
 
