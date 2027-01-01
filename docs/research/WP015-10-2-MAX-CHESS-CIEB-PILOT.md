@@ -115,3 +115,16 @@ Cloudflare Workers Builds observed build `2b3a118f-2653-4e66-8d71-da7019fb159b` 
 - This build does not run `npm test` or the Worker TypeScript typecheck; therefore the new ICV coordinator tests and Worker strict typecheck remain UNVERIFIED.
 
 This is the same class of target-account reconciliation blocker recorded in WP015.10. It must be corrected only through an explicitly scoped staging target/configuration; do not replace production or legacy account IDs blindly.
+
+
+### Latest preview build evidence (2027-01-01)
+
+Cloudflare build `0ae55756-02a8-4ce9-85f8-3bc4824d5bec` for source commit `b8b88c469293419627ee1388eaf76f226c645434` confirms:
+
+- `npm ci` completed and reported **7 dependency vulnerabilities: 1 low, 1 moderate, 4 high and 1 critical**. The build log does not identify the affected packages/advisories; a full lockfile audit and reachability triage are required before release. Do not run blanket forced upgrades.
+- `npm run build` completed successfully for Portal Pages and Marketplace.
+- `npx wrangler preview` failed with Cloudflare authentication error 10000 because root Wrangler config targets account `99960cd7f2ea8da54f2a37fa3d8beda3`, while the authenticated connection is account `3967f13e9c6ce899f4e177c113734a1e`.
+- Build outcome is FAIL at preview stage; no preview URL or deployment was produced.
+- This configured build does not run the Worker strict typecheck or `npm test`; CIEB tests remain unexecuted.
+
+The vulnerability count is a release-risk signal, not proof that all findings are exploitable in the deployed product. Obtain the detailed audit report, map direct/transitive dependency paths, assess runtime reachability and fix/mitigate each finding with lockfile-preserving changes.

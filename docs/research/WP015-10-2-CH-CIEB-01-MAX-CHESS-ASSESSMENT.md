@@ -87,6 +87,7 @@ The objective is to identify a controlled route to revenue without making full M
 | High | Payment and entitlement boundary | Sandbox funds-flow, ledger, reconciliation, refund, receipt and access-revocation evidence before live money. | OPEN |
 | High | MAX-QGA overclaim | Preserve Tier C label; obtain engine/database validation and independent scoring before strength claims. | OPEN |
 | High | D1 schema/migration safety | Isolated binding, schema/ledger checks, migration tests and rollback guard if R1 persistence is in scope. | BLOCKED / SCOPE DECISION REQUIRED |
+| Critical review required | Dependency audit findings | Latest `npm ci` reported 7 vulnerabilities (1 critical, 4 high, 1 moderate, 1 low); package/advisory details were not present in the build summary. Obtain full audit JSON, dependency paths, runtime reachability and patched versions. | OPEN — TRIAGE REQUIRED |
 | Medium | Qualification provenance mismatch | Reconcile declared release-doc baseline with the exact CIEB source snapshot and artifact digests. | OPEN |
 
 ## 6. Synthesiser ICV — integrated decisions
@@ -118,7 +119,7 @@ The objective is to identify a controlled route to revenue without making full M
 - **CH-CIEB-01 desk assessment:** completed as a structured five-role analysis; not executed by the five-ICV runtime.
 - **Five-ICV coordinator:** source implementation candidate on the feature branch; tests and Worker typecheck not yet independently executed.
 - **Existing runtime adapter:** five identities map to `ICVRegistry` and `ICVExecutionService`; they remain unactivated until explicitly lifecycle-qualified and deployed with trusted handlers.
-- **Cloudflare:** Pages and Marketplace build command PASS for the inspected build; preview stage FAIL due Wrangler account mismatch; no preview or deployment.
+- **Cloudflare:** Pages and Marketplace build command PASS; preview stage FAIL due Wrangler account mismatch; no preview or deployment. Latest `npm ci` summary reported 7 dependency vulnerabilities (1 critical, 4 high, 1 moderate, 1 low); detailed advisory triage is outstanding.
 - **Comparative experiment:** NOT STARTED. Generic and specialist baseline adapters, equal-budget run harness, independent scoring and raw telemetry still required.
 - **Historical Run 001/002:** illustrative only; do not use their scores as evidence.
 
