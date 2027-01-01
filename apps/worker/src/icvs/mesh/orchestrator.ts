@@ -9,7 +9,8 @@ const isRecord = (value: unknown): value is UnknownRecord => typeof value === "o
 const isStringArray = (value: unknown): value is string[] => Array.isArray(value) && value.every((item) => typeof item === "string");
 const isEvidenceArray = (value: unknown): value is CiebContribution["evidence"] =>
   Array.isArray(value) && value.every((item) => isRecord(item) &&
-    typeof item.claim === "string" && typeof item.sourceRef === "string" &&
+    typeof item.claim === "string" && item.claim.trim().length > 0 &&
+    typeof item.sourceRef === "string" && item.sourceRef.trim().length > 0 &&
     typeof item.confidence === "number" && Number.isFinite(item.confidence) && item.confidence >= 0 && item.confidence <= 1);
 
 function readProviderUsage(value: unknown): CiebProviderUsage | null {
