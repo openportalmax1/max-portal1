@@ -1,0 +1,237 @@
+name: MAX// Unified Cloudflare Staging Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: max-staging-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify all staging targets and local schemas
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - run: node --test tests/migrations/project-icv-isolation.spec.mjs
+      - run: node scripts/export-marketplace-staging-migration.mjs staging
+      - run: node --test tests/migrations/marketplace-isolated-schema.spec.mjs
+      - run: python3 scripts/marketplace-boundary.py staging
+      - run: npm run openapi:lint
+      - run: npm run openapi:test-rules
+      - run: npm run openapi:runtime
+      - run: npx wrangler deploy --dry-run --config wrangler.portal.staging.toml
+      - run: npx wrangler deploy --dry-run --config wrangler.marketplace.staging.toml
+      - run: npx wrangler deploy --dry-run --config wrangler.project-icv.staging.toml
+      - run: npx wrangler deploy --dry-run --config wrangler.research-source.staging.toml
+      - run: npx wrangler deploy --dry-run --config wrangler.exa-search.staging.toml
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+  security:
+    name: Require exact-lockfile security and SBOM gate
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Full and production dependency audits
+        shell: bash
+        run: |
+          set +e
+          npm audit --json > audit-full.json 2> audit-full.stderr
+          full_code=$?
+          npm audit --omit=dev --json > audit-production.json 2> audit-production.stderr
+          production_code=$?
+          echo "full audit exit: $full_code"
+          echo "production audit exit: $production_code"
+          exit 0
+      - name: Generate CycloneDX 1.6
+        run: npx --yes @cyclonedx/cyclonedx-npm@7.0.1 --spec-version 1.6 --output-reproducible --no-validate --output-format JSON --output-file max-chess-r1.cdx.json
+      - name: Independently validate CycloneDX 1.6
+        run: docker run --rm -v "$PWD:/work" cyclonedx/cyclonedx-cli:0.27.2 validate --input-file /work/max-chess-r1.cdx.json --input-format json --input-version v1_6 --fail-on-errors
+      - name: Enforce zero critical and high vulnerabilities
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          let failed = false;
+          for (const [label, file] of [['full', 'audit-full.json'], ['production', 'audit-production.json']]) {
+            let data;
+            try { data = JSON.parse(fs.readFileSync(file, 'utf8')); }
+            catch (error) { console.error(label + ' audit JSON invalid:', error.message); failed = true; continue; }
+            const v = data.metadata?.vulnerabilities;
+            if (!v || data.error) { console.error(label + ' audit incomplete'); failed = true; continue; }
+            console.log(label + ' vulnerabilities:', JSON.stringify(v));
+            if ((v.critical || 0) > 0 || (v.high || 0) > 0) failed = true;
+          }
+          if (failed) process.exit(1);
+          NODE
+      - name: Upload security evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: max-staging-security-${{ github.sha }}
+          path: |
+            audit-full.json
+            audit-full.stderr
+            audit-production.json
+            audit-production.stderr
+            max-chess-r1.cdx.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  migrate-staging:
+    name: Apply isolated staging D1 migrations
+    if: github.ref == 'refs/heads/main'
+    needs: [verify, security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: staging
+    concurrency:
+      group: max-staging-d1-migrations
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node scripts/export-marketplace-staging-migration.mjs staging
+      - run: python3 scripts/marketplace-boundary.py staging
+      - name: Verify new-account target and apply only isolated staging migrations
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${CLOUDFLARE_API_TOKEN:?Set the staging CLOUDFLARE_API_TOKEN secret}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Set the staging CLOUDFLARE_ACCOUNT_ID secret}"
+          test "$CLOUDFLARE_ACCOUNT_ID" = "3967f13e9c6ce899f4e177c113734a1e"
+          python3 - <<'PY'
+          import tomllib
+          expected = "3967f13e9c6ce899f4e177c113734a1e"
+          for path in ("wrangler.portal.staging.toml", "wrangler.marketplace.staging.toml", "wrangler.project-icv.staging.toml"):
+              with open(path, "rb") as stream:
+                  config = tomllib.load(stream)
+              if config.get("account_id") != expected:
+                  raise SystemExit(f"Refusing non-canonical Cloudflare account in {path}")
+          PY
+          npx wrangler d1 migrations apply DB --remote --config wrangler.portal.staging.toml
+          npx wrangler d1 migrations apply MARKETPLACE_DB --remote --config wrangler.marketplace.staging.toml
+          npx wrangler d1 migrations apply DB --remote --config wrangler.project-icv.staging.toml
+
+  deploy-specialists:
+    name: Deploy private specialist Workers
+    if: github.ref == 'refs/heads/main'
+    needs: migrate-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: staging
+    strategy:
+      fail-fast: true
+      matrix:
+        config:
+          - wrangler.research-source.staging.toml
+          - wrangler.exa-search.staging.toml
+          - wrangler.project-icv.staging.toml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Deploy private specialist
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CONFIG: ${{ matrix.config }}
+        run: |
+          set -euo pipefail
+          test "$CLOUDFLARE_ACCOUNT_ID" = "3967f13e9c6ce899f4e177c113734a1e"
+          npx wrangler deploy --config "$CONFIG"
+
+  deploy-apps:
+    name: Deploy Portal and Marketplace applications
+    if: github.ref == 'refs/heads/main'
+    needs: deploy-specialists
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: staging
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - app: portal
+            config: wrangler.portal.staging.toml
+          - app: marketplace
+            config: wrangler.marketplace.staging.toml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build Portal assets
+        if: matrix.app == 'portal'
+        run: npm run build -w @portal/pages
+      - name: Build Marketplace assets
+        if: matrix.app == 'marketplace'
+        run: npm run build:marketplace
+      - name: Deploy application Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CONFIG: ${{ matrix.config }}
+        run: |
+          set -euo pipefail
+          test "$CLOUDFLARE_ACCOUNT_ID" = "3967f13e9c6ce899f4e177c113734a1e"
+          npx wrangler deploy --config "$CONFIG"
+
+  acceptance:
+    name: Smoke-test public staging surfaces
+    if: github.ref == 'refs/heads/main'
+    needs: deploy-apps
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify Portal health endpoint
+        run: |
+          node --input-type=module <<'NODE'
+          const response = await fetch("https://max-portal-staging.openportalmax1.workers.dev/healthz", { signal: AbortSignal.timeout(15000) });
+          if (!response.ok) throw new Error("Portal staging health returned HTTP " + response.status);
+          const body = await response.json();
+          if (!["CONNECTED", "DEGRADED"].includes(body.status)) throw new Error("Unexpected Portal health response");
+          console.log("Portal staging health:", body.status);
+          NODE
+      - name: Verify public Marketplace catalogue
+        run: node scripts/smoke-marketplace.mjs https://marketplace-staging.openportalmax1.workers.dev
