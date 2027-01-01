@@ -28,6 +28,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
+      - run: node --check scripts/provision-staging-access.mjs
       - run: node scripts/export-portal-staging-migration.mjs staging
       - run: node --test tests/migrations/portal-isolated-schema.spec.mjs
       - run: node --test tests/migrations/project-icv-isolation.spec.mjs
