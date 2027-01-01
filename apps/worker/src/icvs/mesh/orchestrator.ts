@@ -93,7 +93,7 @@ export class FiveIcvMesh {
     usage.memoryReads += synthesisMemory.length;
     usage.messages += 2;
     try {
-      synthesis = await handlers.synthesiser.execute({ mission, budget: laneBudget, memory: synthesisMemory, contributions });
+      synthesis = await handlers.synthesiser.execute({ runId, mission, budget: laneBudget, memory: synthesisMemory, contributions });
       validateSynthesis(synthesis);
       addProviderUsage(usage, synthesis.usage);
       this.memory.append({
