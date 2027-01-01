@@ -52,6 +52,9 @@ describe("CIEB five-ICV coordinator", () => {
     expect(result.usage.messages).toBe(10);
     expect(result.usage.memoryReads).toBe(4);
     expect(result.usage.memoryWrites).toBe(5);
+    expect(result.memory).toHaveLength(5);
+    expect(result.handoffTrace).toHaveLength(10);
+    expect(result.handoffTrace.filter((event) => event.phase === "analysis" && event.outcome === "request")).toHaveLength(4);
   });
 
   it("gives Synthesiser the four shared lane records", async () => {
@@ -73,6 +76,7 @@ describe("CIEB five-ICV coordinator", () => {
     const result = await new FiveIcvMesh().run("run-2", mission, { computeUnits: 100, timeMs: 5000 }, configured);
     expect(result.status).toBe("partial");
     expect(result.contributions.find((item) => item.lane === "market")?.evidence).toHaveLength(0);
+    expect(result.handoffTrace.some((event) => event.from === "market" && event.phase === "analysis" && event.outcome === "failure")).toBe(true);
   });
 
   it("restricts synthesiser-only memory and registers five identities without activating them", () => {

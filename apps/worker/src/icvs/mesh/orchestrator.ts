@@ -1,5 +1,5 @@
 import { CiebMeshMemory } from "./memory.js";
-import type { AnalysisLane, CiebBudget, CiebContribution, CiebMission, CiebProviderUsage, CiebRunResult, CiebSynthesis, CiebUsage, FiveIcvHandlers } from "./types.js";
+import type { AnalysisLane, CiebBudget, CiebContribution, CiebHandoffRecord, CiebMission, CiebProviderUsage, CiebRunResult, CiebSynthesis, CiebUsage, FiveIcvHandlers } from "./types.js";
 
 const LANES: readonly AnalysisLane[] = ["architect", "researcher", "market", "risk"];
 const zeroProvider = (): CiebProviderUsage => ({ inputTokens: 0, outputTokens: 0, computeUnits: 0, toolCalls: 0 });
@@ -55,14 +55,25 @@ export class FiveIcvMesh {
     const laneBudget = Object.freeze({ computeUnits: budget.computeUnits / 5, timeMs: budget.timeMs });
     const frozenMission = Object.freeze({ ...mission, sourceContext: Object.freeze([...mission.sourceContext]) });
     const usage = zeroUsage();
+    const handoffTrace: CiebHandoffRecord[] = [];
+    const recordHandoff = (from: CiebHandoffRecord["from"], to: CiebHandoffRecord["to"], phase: CiebHandoffRecord["phase"], outcome: CiebHandoffRecord["outcome"]) => {
+      handoffTrace.push({ sequence: handoffTrace.length + 1, runId, taskId: mission.taskId, from, to, phase, outcome, createdAt: new Date().toISOString() });
+      usage.messages++;
+    };
 
     const settled = await Promise.allSettled(LANES.map(async (lane) => {
       const visibleMemory = this.memory.readForLane(lane, runId);
       usage.memoryReads += visibleMemory.length;
-      usage.messages += 2;
-      const contribution = await handlers[lane].execute({ runId, mission: frozenMission, budget: laneBudget, memory: visibleMemory });
-      validateContribution(lane, contribution);
-      return contribution;
+      recordHandoff("coordinator", lane, "analysis", "request");
+      try {
+        const contribution = await handlers[lane].execute({ runId, mission: frozenMission, budget: laneBudget, memory: visibleMemory });
+        validateContribution(lane, contribution);
+        recordHandoff(lane, "coordinator", "analysis", "success");
+        return contribution;
+      } catch (error) {
+        recordHandoff(lane, "coordinator", "analysis", "failure");
+        throw error;
+      }
     }));
 
     const contributions: CiebContribution[] = [];
@@ -91,7 +102,7 @@ export class FiveIcvMesh {
     let synthesis: CiebSynthesis | undefined;
     const synthesisMemory = this.memory.readForLane("synthesiser", runId);
     usage.memoryReads += synthesisMemory.length;
-    usage.messages += 2;
+    recordHandoff("coordinator", "synthesiser", "synthesis", "request");
     try {
       synthesis = await handlers.synthesiser.execute({ runId, mission, budget: laneBudget, memory: synthesisMemory, contributions });
       validateSynthesis(synthesis);
@@ -102,7 +113,9 @@ export class FiveIcvMesh {
         createdAt: new Date().toISOString(),
       });
       usage.memoryWrites++;
+      recordHandoff("synthesiser", "coordinator", "synthesis", "success");
     } catch (error) {
+      recordHandoff("synthesiser", "coordinator", "synthesis", "failure");
       failures.push("synthesiser");
       if (error instanceof Error) failures.push(error.message);
     }
@@ -117,6 +130,7 @@ export class FiveIcvMesh {
 
     return {
       runId, missionId: mission.id, taskId: mission.taskId, status, contributions, synthesis,
+      memory: this.memory.snapshot(runId), handoffTrace: Object.freeze([...handoffTrace]),
       usage, elapsedMs, handoffs: successfulLanes + (synthesis ? 1 : 0), budget,
     };
   }

@@ -56,6 +56,16 @@ export interface FiveIcvHandlers {
   risk: CiebLaneHandler<CiebContribution>;
   synthesiser: CiebLaneHandler<CiebSynthesis>;
 }
+export interface CiebHandoffRecord {
+  sequence: number;
+  runId: string;
+  taskId: string;
+  from: "coordinator" | FiveIcvLane;
+  to: "coordinator" | FiveIcvLane;
+  phase: "analysis" | "synthesis";
+  outcome: "request" | "success" | "failure";
+  createdAt: string;
+}
 export interface CiebRunResult {
   runId: string;
   missionId: string;
@@ -63,6 +73,8 @@ export interface CiebRunResult {
   status: "completed" | "partial" | "failed" | "budget_exceeded" | "time_exceeded";
   contributions: readonly CiebContribution[];
   synthesis?: CiebSynthesis;
+  memory: readonly CiebMemoryRecord[];
+  handoffTrace: readonly CiebHandoffRecord[];
   usage: CiebUsage;
   elapsedMs: number;
   handoffs: number;
