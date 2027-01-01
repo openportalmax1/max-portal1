@@ -110,8 +110,10 @@ describe("CIEB five-ICV coordinator", () => {
         confidence: 0.9,
       }));
     }
-    const result = await runtimeHandlers.architect.execute({ mission, budget: { computeUnits: 20, timeMs: 1000 }, memory: [] });
-    expect(result.lane).toBe("architect");
+    const result = await new FiveIcvMesh().run("runtime-test", mission, { computeUnits: 100, timeMs: 5000 }, runtimeHandlers);
+    expect(result.status).toBe("completed");
+    expect(result.contributions.map((item) => item.lane)).toEqual(["architect", "researcher", "market", "risk"]);
+    expect(result.synthesis?.lane).toBe("synthesiser");
   });
 
   it("calculates normalised BEQ and rejects out-of-range scores", () => {
