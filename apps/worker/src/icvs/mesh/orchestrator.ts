@@ -89,7 +89,7 @@ export class FiveIcvMesh {
     });
     const elapsedMs = Date.now() - started;
     const memory = this.memory.snapshot(runId);
-    const laneFailures = contributions.some((c) => c.unresolved.some((v) => /lane failed/i.test(v)));
+    const laneFailures = contributions.some((c) => c.summary.startsWith("Lane failed;") || c.unresolved.some((v) => /identity mismatch|lane execution failed/i.test(v)));
     const exceeded = usage.computeUnits > budget.computeUnits || usage.inputTokens > budget.inputTokens ||
       usage.outputTokens > budget.outputTokens || usage.toolCalls > budget.toolCalls;
     const status: CiebRunResult["status"] = exceeded ? "budget_exceeded"
