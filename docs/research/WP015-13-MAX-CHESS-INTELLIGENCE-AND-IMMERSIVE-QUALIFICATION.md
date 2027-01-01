@@ -1,0 +1,133 @@
+# WP015.13 — MAX-CHESS Intelligence and Immersive Experience Qualification
+
+**Status:** SOURCE AUDIT AND TEST PLAN — NOT RUNTIME ACCEPTANCE OR RELEASE APPROVAL  
+**Target repository:** `openportalmax1/max-portal1`  
+**Target baseline:** `84cfe903daf8fc238dc077580c93f3f229bd2aa9` (MAX-CHESS source baseline recorded by WP015.12)  
+**Work branch:** `wp015-13/max-chess-intelligence-recovery`  
+**Audit date:** 2027-01-01
+
+## 1. Purpose and boundary
+
+WP015.13 turns the recovered source inventory into an executable qualification plan for the existing MAX-CHESS intelligence and immersive experience. It does not replace Battle Studio, rebuild the 3D board, claim recovery of the original eight archetypes, or authorise production operations.
+
+Preserve the distinction between:
+- **Recovered original:** exact artifact and provenance verified.
+- **Reconstructed generation:** source exists, but original-generation equivalence is not established.
+- **Source integrated:** imported or called by the target application.
+- **Runtime verified:** exact revision executes in a reproducible environment.
+- **Accepted:** defined tests, evidence and independent disposition pass.
+
+No PR merge, production deployment, database migration, production identity activation or live-money operation is authorised by this work package.
+
+## 2. Source baseline and findings
+
+### 2.1 Immersive 3D scene
+
+Inspected source files in the target branch:
+- `apps/marketplace/src/chess/ChessScene.tsx` — blob `ad225ce706d48d599500aeecc27d9ee960ec67ac`.
+- `apps/marketplace/src/chess/visuals/renderer.ts` — blob `4ff14a33848462ee51619ae157291bacda163d66`.
+- `apps/marketplace/src/chess/visuals/boardStage.ts` — blob `5ec26b7808baa584d05b0922815ee5bc5917ccc7`.
+- `apps/marketplace/src/chess/visuals/pieceModels.ts` — blob `cc15e6a02ae9681924458caaa941528531b084e5`.
+- `apps/marketplace/src/chess/MaxChess.tsx` — blob `c7d0cd79b508c1334611a22785f26ddaca6f4c8f`.
+- `apps/marketplace/src/chess/arena.css` — blob `116b39c71ab7cfd7d6896a2f4d7519e34ae95aa2`.
+- `apps/marketplace/src/chess/max-chess.css` — blob `6a4f86abfef6094ef55dae655a4620049cb1c80e`.
+
+Verified source properties:
+- `MaxChess.tsx` initialises the view as `3d`; the 3D scene is the default path, not a decorative screenshot.
+- Native rendering uses Three.js `WebGLRenderer`, antialiasing, sRGB output and shadow mapping. Renderer pixel ratio is capped at 2.
+- The board stage builds a lit scene with multiple directional/hemisphere lights, procedural studio reflections, environment stages, detailed board geometry and appearance presets.
+- Piece models are generated from authored geometry profiles and configurable collections, with a reduced-detail software path.
+- The scene provides orbit rotation, zoom limits, camera rotation controls, board orientation, move animation, square picking, responsive resizing and reduced-motion handling.
+- WebGL context loss invokes a fallback path. The renderer abstraction includes a software-board renderer; source also includes focus restoration and a user-facing recovery message.
+- Touch interaction uses pointer events, a drag threshold and `touchAction = none`; interactive controls have minimum touch-target sizing in the arena stylesheet.
+- CSS keeps a square responsive scene and stacks the play layout at narrower widths.
+
+**Disposition:** immersive 3D is materially implemented in source and is the default presentation. It is not yet proven to be a complete immersive product or physically accepted on desktop/mobile devices. A software/2D fallback is a resilience mechanism, not a replacement for the 3D-first product requirement.
+
+### 2.2 Battle Studio and replay
+
+Inspected source files:
+- `apps/marketplace/src/chess/BattleStudio.tsx` — blob `5a21c016ce5f266d6ab1bd53590fed1f093220c0`.
+- `apps/marketplace/src/chess/BattleTimeline.tsx` — blob `886caed51b5b65b022ff406f9e0adb1c838e1f0b`.
+- `apps/marketplace/src/chess/maxChessDoctrine.ts` — blob `e70f894bc6670215d4433feb671ac6765a613c19`.
+- `apps/marketplace/src/chess/localGame.ts` — blob `728b721ea63b40d52451730f586ad285fbca730f`.
+
+Source-integrated capabilities include:
+- replay timeline, previous/next move, play/pause, selectable replay speed and capture/check highlights;
+- verified move facts from recorded move objects and a replayed `chess.js` position;
+- read-only optional 3D replay board;
+- piece-career, pressure-shift and king-ring telemetry;
+- temporal pressure timeline, reversals, lens comparisons, RenderDesk and Competitive views;
+- twelve editorial archetype lenses and a synthetic showcase, explicitly labelled as hypotheses / reconstructed material;
+- source-position evidence and narrative/candidate interpretation separated from objective move facts.
+
+The local play path remains governed by `chess.js`. `localGame.ts` explicitly says the owner's proprietary MAX-CHESS engine is not connected to that local play path. `maxChessDoctrine.ts` describes its selector as a bounded deterministic demo selector, not a chess engine; its telemetry weights are experimental, not calibrated engine evaluations or win probabilities.
+
+**Disposition:** Battle Studio is integrated at source level and has substantial reconstructed functionality. It is not runtime accepted. The original eight archetypes, original commentary system, original named flow-state model, original interplay model and original hidden-layer taxonomy remain **NOT RECOVERED**. The current twelve-entry catalogue must remain a separate generation.
+
+### 2.3 Initial code-level risk probes for qualification
+
+The inspected `BattleStudio.tsx` reconstructs replay frames from the move sequence. The qualification suite must explicitly cover empty sequences and incomplete analysis input, because the analysis reconstruction path reads the first move's `before` position. This is a test target, not a confirmed defect.
+
+Replay and live-game separation must be proven, not inferred from the UI labels. The read-only 3D board passes an inert square callback, but the complete journey still needs tests showing that seeking, autoplay, changing lenses, opening the replay board and switching between Arena and showcase never mutate the live Arena game, PGN, result or move history.
+
+## 3. Qualification matrix
+
+| ID | Area | Required test | Acceptance evidence |
+|---|---|---|---|
+| IMM-01 | Native WebGL2 | Run the exact candidate on physical desktop and mobile devices; verify WebGL2 context, renderer creation, first frame and stable resize. | Device/browser matrix, console log, captured canvas/context evidence and candidate commit SHA. |
+| IMM-02 | 3D-first | Confirm initial route renders the 3D scene without a user toggle; confirm 3D replay board also renders when requested. | Browser test plus screen recording on each device class. |
+| IMM-03 | Camera and spatial controls | Rotate, zoom, reset, flip orientation; verify bounds, stable focus and no unintended move selection during drag. | Automated pointer tests and physical touch/trackpad evidence. |
+| IMM-04 | Chess interaction | Select pieces, show legal targets, execute legal moves, captures, castling, en passant and promotions; compare rendered board with authoritative `chess.js` FEN after every move. | Deterministic move fixtures and FEN/render consistency report. |
+| IMM-05 | Animation | Verify ordinary move, capture, castling, en passant and promotion animation; reduced-motion mode must settle without broken state. | Frame-level assertions, no duplicate/missing pieces and reduced-motion test. |
+| IMM-06 | Resilience | Simulate WebGL context loss/restoration, renderer creation failure, software fallback, retry and focus recovery. | Controlled browser test, recovery transcript and successful return to native 3D. |
+| IMM-07 | Mobile/accessibility | Test portrait/landscape, touch drag versus tap, keyboard navigation, focus restoration, screen-reader labels and 44px controls. | Physical-device matrix and accessibility audit. |
+| IMM-08 | Performance | Measure startup, frame pacing, memory and GPU load on defined low/mid/high device tiers; test repeated route mount/unmount and appearance changes. | Reproducible performance traces and leak check. |
+| REP-01 | Replay reconstruction | Seek to every ply and reconstruct from the initial position; compare FEN and SAN against authoritative recorded history. | Per-ply FEN equality report. |
+| REP-02 | Replay edge cases | Cover empty sequence, one move, invalid PGN, incomplete analysis, promotion, castling, en passant, check, checkmate and draw. | Regression tests with explicit expected outcomes. |
+| REP-03 | Live-state isolation | During replay/autoplay/lens changes/3D replay, assert live game FEN, PGN, history, result and storage remain unchanged. | Before/after state snapshots and browser test. |
+| REP-04 | Playback lifecycle | Verify pause, speed changes, end-of-sequence stop, return to live, switching match source and unmount cleanup. | Fake-timer tests and no orphan timers. |
+| INT-01 | Evidence classes | Every displayed item is tagged or structurally distinguishable as verified fact, calculation, candidate, experiment or narrative. | Schema tests and rendered review examples. |
+| INT-02 | Pressure telemetry | Recompute weighted attack maps from each replay FEN; verify deltas, king-ring counts and square labels. Do not present pressure as advantage. | Independent deterministic oracle fixtures. |
+| INT-03 | Commentary and flow | Require source positions, counterevidence, uncertainty and legal-line support; distinguish heuristic pressure momentum from the unrecovered original flow-state model. | Reviewed annotated game set with reviewer dispositions. |
+| INT-04 | Archetype integrity | Keep the twelve hypotheses labelled noncanonical; do not map them to the missing original eight. | UI assertions, catalogue provenance and owner review. |
+| INT-05 | Engine boundary | Verify no doctrine demo output is represented as proprietary MAX-CHESS engine analysis or validated best move. | Route/data-flow test and copy review. |
+| INT-06 | MAX-QGA boundary | Verify candidate MAX-QGA metrics remain supplied/unverified unless source logs and reproducible experiments are attached. | Provenance and evidence-ledger audit. |
+
+## 4. Execution sequence
+
+1. Locate the repository's actual test scripts and existing chess/visual test suites; do not infer test coverage from file names.
+2. Add deterministic unit tests for replay reconstruction and telemetry before browser-level acceptance.
+3. Add browser tests for 3D rendering, camera interaction, move animation, replay isolation and fallback/recovery.
+4. Run exact branch commit through typecheck, lint, unit tests, browser tests and production build in a nonproduction environment.
+5. Run the physical-device matrix and record device/browser/GPU details.
+6. Publish a qualification report with failures, exclusions, screenshots/video, logs and exact candidate SHA.
+7. Obtain independent review and owner disposition before any release-scope decision.
+
+No test is considered passed unless its exact command, environment, commit SHA and result are recorded. No screenshot or source inspection alone proves runtime acceptance.
+
+## 5. Dependencies and blockers
+
+- Physical desktop and mobile hardware/browser evidence is not present in this source audit.
+- This audit did not execute the repository's build, typecheck, unit tests or browser tests.
+- The GitHub code-search index did not return the expected test-file queries; test-suite discovery must use the repository's actual package scripts and checked-out tree rather than assuming a test file path.
+- The proprietary MAX-CHESS engine remains unrecovered and unconnected to the local play path.
+- The original eight archetypes and first-generation intelligence definitions remain unrecovered.
+- MAX-QGA physical archive bytes, full 17-node package and underlying empirical logs remain unverified.
+- Customer-facing BEEMAX continuity and production identity/multiplayer operations remain outside this source qualification.
+
+## 6. Recovery custody request
+
+The historical recovery chain identifies inaccessible source bundles for the original master, independent reconstruction, integrated reconstruction and product finalisation. Continue requesting those exact task exports and bundle bytes from their custodians. If those exports are not accessible through connected sources, the next required input is one concrete authorized archive/repository pointer or the relevant exported bundle. Do not replace missing originals with the twelve-entry catalogue or a new reconstruction.
+
+## 7. Acceptance decision
+
+Current disposition:
+- 3D-first source implementation: **IMPLEMENTED — SOURCE VERIFIED; RUNTIME / DEVICE ACCEPTANCE BLOCKED**.
+- Battle Studio and replay: **IMPLEMENTED — SOURCE INTEGRATED; RUNTIME ACCEPTANCE BLOCKED**.
+- Twelve-entry archetype lenses: **RECONSTRUCTED GENERATION; NOT THE ORIGINAL EIGHT**.
+- Original eight and first-generation intelligence layers: **NOT RECOVERED**.
+- Proprietary MAX-CHESS engine: **NOT RECOVERED / NOT CONNECTED**.
+- Test execution, physical-device verification and release acceptance: **NOT PERFORMED / NOT ACCEPTED**.
+
+This document is a qualification plan only. It does not change WP015 R1 gates, approve public release, merge a pull request, deploy production or activate payments.
