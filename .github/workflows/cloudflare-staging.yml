@@ -399,7 +399,7 @@ jobs:
             "https://max-portal-staging.openportalmax1.workers.dev/healthz",
             "https://marketplace-staging.openportalmax1.workers.dev/api/marketplace/catalog",
           ]) {
-            const response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(15000) });
+            const response = await fetch(url, { redirect: "manual", headers: { "User-Agent": "max-staging-access-acceptance/1.0" }, signal: AbortSignal.timeout(15000) });
             if (![302, 401, 403].includes(response.status)) {
               throw new Error("Unauthenticated staging request was not denied by Access: " + url + " returned " + response.status);
             }
