@@ -8,6 +8,12 @@ function fromBase64url(value: string): Uint8Array {
   const binary = atob(normalized + "=".repeat((4 - normalized.length % 4) % 4));
   return Uint8Array.from(binary, (character) => character.charCodeAt(0));
 }
+function bufferSource(bytes: Uint8Array): ArrayBuffer {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  return copy.buffer;
+}
+
 async function keyFor(secret: string, usage: KeyUsage[]): Promise<CryptoKey> {
   if (secret.length < 32) throw new Error("Project ICV signing secret is not configured");
   return crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, usage);
@@ -20,7 +26,7 @@ async function canonical(timestamp: string, idempotencyKey: string, body: string
 
 export async function signProjectIcvRequest(secret: string, timestamp: string, idempotencyKey: string, body: string): Promise<string> {
   const key = await keyFor(secret, ["sign"]);
-  return base64url(new Uint8Array(await crypto.subtle.sign("HMAC", key, await canonical(timestamp, idempotencyKey, body))));
+  return base64url(new Uint8Array(await crypto.subtle.sign("HMAC", key, bufferSource(await canonical(timestamp, idempotencyKey, body)))));
 }
 
 export async function verifyProjectIcvRequest(request: Request, body: string, secret: string): Promise<boolean> {
@@ -35,7 +41,7 @@ export async function verifyProjectIcvRequest(request: Request, body: string, se
         !/^[A-Za-z0-9_-]{1,120}$/.test(idempotencyKey) ||
         !/^[A-Za-z0-9_-]{43}$/.test(signature)) return false;
     const key = await keyFor(secret, ["verify"]);
-    return crypto.subtle.verify("HMAC", key, fromBase64url(signature), await canonical(timestamp, idempotencyKey, body));
+    return crypto.subtle.verify("HMAC", key, bufferSource(fromBase64url(signature)), bufferSource(await canonical(timestamp, idempotencyKey, body)));
   } catch {
     return false;
   }
