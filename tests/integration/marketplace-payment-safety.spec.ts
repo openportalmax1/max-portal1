@@ -5,10 +5,11 @@ import marketplaceWorker from "../../apps/worker/src/marketplace-worker";
 import { randomToken } from "../../apps/worker/src/customer-auth";
 import { sha256 } from "../../apps/worker/src/access";
 import type { Env } from "../../apps/worker/src/types";
+import { grantSyntheticCommerceClearance } from "../helpers/marketplace-commerce";
 
 const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[] };
 const origin = "https://market.test";
-beforeAll(async () => { await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS); });
+beforeAll(async () => { await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS); await grantSyntheticCommerceClearance(bindings.DB); });
 
 async function fixture() {
   const id = crypto.randomUUID(), userId = crypto.randomUUID(), token = randomToken();
