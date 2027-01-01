@@ -1,5 +1,6 @@
 import { projectLeaseMs } from "./project-plan.js";
-import { brokenDependency, claimCount, operationHash, readyDependencies } from "./project-evidence.js";
+import { signProjectIcvRequest } from "./project-icv-contract.js";
+import { brokenDependency, claimCount, readyDependencies } from "./project-evidence.js";
 import { allowsUnboundFixture } from "./session-write.js";
 import { parseDiscovery } from "./max-layer-discovery.js";
 import { staffStillConfigured } from "./access.js";
@@ -8,7 +9,7 @@ import { BoundResearchSourceAdapter, ResearchSourceError } from "./research-sour
 import type { Env } from "./types.js";
 
 type Project = { id: string; actor: string; session_id: string | null; status: string };
-type Step = { id: string; project_id: string; workflow_id: string; assignment_id: string; icv_id: string; capability: string; step_key: string; name: string; attempts: number; lease_owner: string };
+type Step = { id: string; project_id: string; workflow_id: string; assignment_id: string; icv_id: string; capability: string; step_key: string; name: string; attempts: number; lease_owner: string; lease_expires_at: string };
 const liveSession = `(p.session_id IS NULL OR EXISTS (SELECT 1 FROM staff_sessions session WHERE session.id=p.session_id AND session.user_id=p.actor
   AND session.role='Governor' AND session.revoked_at IS NULL AND session.expires_at>CAST((julianday('now')-2440587.5)*86400000 AS INTEGER)))`;
 const activeCapability = `EXISTS (SELECT 1 FROM capability_registry c JOIN icv_registry i ON i.id=c.default_icv_id
@@ -36,8 +37,6 @@ async function executeStep(env: Env, step: Step, project: Project): Promise<{ su
   const dispatch = await env.DB.prepare(`INSERT INTO orchestration_events
     SELECT ?,p.id,s.id,'inputs_bound',p.actor,p.correlation_id,
       json_object('assignmentId',s.assignment_id,'workflowId',s.workflow_id,'icvId',s.icv_id,'attempt',s.attempts,'claim',${claimCount},
-        'operationStatus',(SELECT status FROM project_icv_operations WHERE step_id=s.id),
-        'requestHash',(SELECT request_hash FROM project_icv_operations WHERE step_id=s.id),
         'parents',(SELECT json_group_array(json_object('stepId',dep.id,'assignmentId',dep.assignment_id,
           'workflowId',dep.workflow_id,'icvId',dep.icv_id,'resultId',r.id,'reviewId',v.id))
           FROM orchestration_dependencies d JOIN orchestration_steps dep ON dep.id=d.depends_on
@@ -52,8 +51,8 @@ async function executeStep(env: Env, step: Step, project: Project): Promise<{ su
       AND NOT EXISTS (SELECT 1 FROM orchestration_results WHERE step_id=s.id)`)
     .bind(crypto.randomUUID(),step.id,step.lease_owner,project.session_id).run();
   if (!dispatch.meta.changes) throw new ResearchSourceError("STEP_NOT_READY", false);
-  const discoveryProject = await env.DB.prepare("SELECT template FROM orchestration_max_layer WHERE project_id=?")
-    .bind(step.project_id).first<{template:string}>();
+  const discoveryProject = await env.DB.prepare("SELECT template,raw_idea,preferred_format FROM orchestration_max_layer WHERE project_id=?")
+    .bind(step.project_id).first<{template:string;raw_idea:string;preferred_format:string}>();
   if (step.capability === "research") {
     if (!env.RESEARCH_SOURCE) throw new ResearchSourceError("SOURCE_NOT_CONFIGURED", false);
     let query = step.name;
@@ -74,31 +73,31 @@ async function executeStep(env: Env, step: Step, project: Project): Promise<{ su
     JOIN orchestration_steps dep ON dep.id=d.depends_on JOIN orchestration_results r ON r.step_id=dep.id
     WHERE d.step_id=? AND dep.status='completed' ORDER BY dep.step_key`).bind(step.id).all<{ stepKey: string; summary: string; payload: string }>();
   const body = { projectId: step.project_id, stepId: step.id, workflowId: step.workflow_id, assignmentId: step.assignment_id,
-    icvId: step.icv_id, capability: step.capability, task: step.name,
+    actorId: project.actor, icvId: step.icv_id, capability: step.capability, stepKey: step.step_key, task: step.name,
+    leaseExpiresAt: step.lease_expires_at,
+    maxLayer: discoveryProject ? { template: discoveryProject.template, rawIdea: discoveryProject.raw_idea, preferredFormat: discoveryProject.preferred_format } : null,
     reviewedInputs: parents.results.map((row) => ({ ...row, payload: JSON.parse(row.payload) })) };
-  const evidence = await env.DB.prepare(`SELECT ${claimCount} claims,op.status,op.response,op.request_hash,op.project_id
-    FROM orchestration_steps s LEFT JOIN project_icv_operations op ON op.step_id=s.id
-    WHERE s.id=? AND s.lease_owner=? AND s.status='running'`).bind(step.id,step.lease_owner)
-    .first<{claims:number;status:string|null;response:string|null;request_hash:string|null;project_id:string|null}>();
   const unresolved = new ResearchSourceError("RECONCILIATION_REQUIRED", false);
+  if (!env.PROJECT_ICV_EXECUTOR || !env.PROJECT_ICV_EXECUTOR_SECRET) throw new ResearchSourceError("EXECUTOR_NOT_CONFIGURED", false);
   let data: unknown;
-  if (!evidence || evidence.claims!==1 || step.attempts!==1 || evidence.status) {
-    // Never redispatch an interrupted operation. Replay only the immutable local receipt.
-    if (evidence?.status!=="completed" || !evidence.response || evidence.project_id!==step.project_id ||
-        evidence.request_hash!==await operationHash(env,body,discoveryProject?.template ?? null)) throw unresolved;
-    data = JSON.parse(evidence.response);
-    if ((data as {workflowId?:unknown}|null)?.workflowId!==step.workflow_id) throw unresolved;
-  } else {
-    if (!env.PROJECT_ICV_EXECUTOR) throw new ResearchSourceError("EXECUTOR_NOT_CONFIGURED", false);
-    try {
-      const response = await env.PROJECT_ICV_EXECUTOR.fetch("https://project-icv.internal/execute", {
-        method: "POST", headers: { "Content-Type": "application/json", "Idempotency-Key": step.id },
-        body: JSON.stringify(body), signal: AbortSignal.timeout(20000),
-      });
-      if (response.status!==200) throw unresolved;
-      data = await boundedJson(response,65536);
-    } catch { throw unresolved; }
-  }
+  try {
+    const requestBody = JSON.stringify(body);
+    const timestamp = String(Date.now());
+    const signature = await signProjectIcvRequest(env.PROJECT_ICV_EXECUTOR_SECRET, timestamp, step.id, requestBody);
+    const response = await env.PROJECT_ICV_EXECUTOR.fetch("https://project-icv.internal/execute", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Idempotency-Key": step.id,
+        "X-MAX-ICV-Timestamp": timestamp,
+        "X-MAX-ICV-Signature": signature,
+      },
+      body: requestBody,
+      signal: AbortSignal.timeout(20000),
+    });
+    if (response.status !== 200) throw unresolved;
+    data = await boundedJson(response, 65536);
+  } catch { throw unresolved; }
   if (!data || typeof data !== "object" || Array.isArray(data)) throw new ResearchSourceError("INVALID_EXECUTOR_RESPONSE", false);
   const result = data as Record<string, unknown>;
   if ((result.workflowId !== undefined && result.workflowId !== step.workflow_id) || result.projectId !== step.project_id || result.stepId !== step.id || result.assignmentId !== step.assignment_id || result.icvId !== step.icv_id ||
@@ -131,7 +130,7 @@ export async function processProject(env: Env, projectId: string): Promise<void>
       AND ${activeCapability}
       AND EXISTS (SELECT 1 FROM workflows w WHERE w.workflow_id=s.workflow_id AND w.status IN ('queued','running'))
       AND NOT EXISTS (SELECT 1 FROM icv_assignments a WHERE a.workflow_id=s.workflow_id AND a.id!=s.assignment_id AND a.status!='failed') ORDER BY s.created_at,s.id LIMIT 1)
-      RETURNING id,project_id,workflow_id,assignment_id,icv_id,capability,step_key,name,attempts,lease_owner`)
+      RETURNING id,project_id,workflow_id,assignment_id,icv_id,capability,step_key,name,attempts,lease_owner,lease_expires_at`)
       .bind(token, new Date(now.getTime() + projectLeaseMs).toISOString(), timestamp, project.id, timestamp, timestamp, project.session_id).first<Step>();
     if (!step) {
       // Completed status without matching approval and result is an incident, not a wait.
