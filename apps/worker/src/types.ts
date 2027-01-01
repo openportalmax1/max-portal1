@@ -1,4 +1,5 @@
 export interface Env {
+  AI?: { run(model: string, input: unknown): Promise<unknown> };
   MARKETPLACE_SELLER_UPLOADS_ENABLED?: string;
   INTELLIGENCE_GATEWAY?: Fetcher;
   BEEMAX_MODEL?: Fetcher;
