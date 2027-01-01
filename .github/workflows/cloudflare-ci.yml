@@ -62,10 +62,66 @@ jobs:
       - run: npm ci
       - run: npx vitest run tests/migrations/rollback.spec.ts tests/migrations/runtime-seed.spec.ts
 
+  migrate-production:
+    name: Apply production D1 migrations
+    if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
+    needs: [checks, rollback-verification]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    concurrency:
+      group: portal-os1-production-migrations
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify approved SHA, new-account ownership and production D1 mapping
+        env:
+          APPROVED_SHA: ${{ vars.PORTAL_RELEASE_APPROVED_SHA }}
+          EXPECTED_D1_ID: ${{ vars.PORTAL_PRODUCTION_D1_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$APPROVED_SHA" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          test "$CLOUDFLARE_ACCOUNT_ID" = "3967f13e9c6ce899f4e177c113734a1e"
+          : "${EXPECTED_D1_ID:?Set PORTAL_PRODUCTION_D1_ID after production D1 provisioning}"
+          python3 - <<'PY'
+          import os, tomllib
+          with open("wrangler.toml", "rb") as stream:
+              config = tomllib.load(stream)
+          expected_account = "3967f13e9c6ce899f4e177c113734a1e"
+          expected_db = os.environ["EXPECTED_D1_ID"]
+          if config.get("account_id") != expected_account:
+              raise SystemExit("Production Wrangler account is not the approved new Cloudflare account")
+          dbs = config.get("d1_databases", [])
+          if len(dbs) != 1 or dbs[0].get("binding") != "DB" or dbs[0].get("database_id") != expected_db:
+              raise SystemExit("Production D1 binding does not match the explicitly provisioned production database")
+          if expected_db in {
+              "6d4cfe66-6dd0-4fbc-a4ae-ae2338602598",
+              "6ccc577c-aece-449f-b4b2-825c1dc616fe",
+              "6b3450ee-9fd3-431e-b4c3-df1a52a6d600",
+          }:
+              raise SystemExit("A staging D1 database cannot be used for production")
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Apply production migrations only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          : "${CLOUDFLARE_API_TOKEN:?Set the production CLOUDFLARE_API_TOKEN secret}"
+          npx wrangler d1 migrations apply DB --remote --config wrangler.toml
+
   deploy:
     name: Deploy production Worker
     if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
-    needs: [checks, rollback-verification]
+    needs: [checks, rollback-verification, migrate-production]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: production
@@ -74,21 +130,27 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
-      - name: Verify release gate and current main
+      - name: Verify approved SHA and new-account ownership
         env:
           APPROVED_SHA: ${{ vars.PORTAL_RELEASE_APPROVED_SHA }}
+          EXPECTED_D1_ID: ${{ vars.PORTAL_PRODUCTION_D1_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$APPROVED_SHA" != "$GITHUB_SHA" ]]; then
-            echo "::error::Complete docs/PRODUCTION_CI_RELEASE_GATE.md and set PORTAL_RELEASE_APPROVED_SHA to this commit before deployment."
-            exit 1
-          fi
-          main_sha="$(git ls-remote origin refs/heads/main | cut -f1)"
-          if [[ "$main_sha" != "$GITHUB_SHA" ]]; then
-            echo "::error::This run is not the current main commit. Run the workflow for the latest main commit."
-            exit 1
-          fi
+          test "$APPROVED_SHA" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          test "$CLOUDFLARE_ACCOUNT_ID" = "3967f13e9c6ce899f4e177c113734a1e"
+          : "${EXPECTED_D1_ID:?Set PORTAL_PRODUCTION_D1_ID after production D1 provisioning}"
+          python3 - <<'PY'
+          import os, tomllib
+          with open("wrangler.toml", "rb") as stream:
+              config = tomllib.load(stream)
+          if config.get("account_id") != "3967f13e9c6ce899f4e177c113734a1e":
+              raise SystemExit("Production Wrangler account is not the approved new Cloudflare account")
+          if config["d1_databases"][0].get("database_id") != os.environ["EXPECTED_D1_ID"]:
+              raise SystemExit("Production D1 binding changed after migration approval")
+          PY
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -99,13 +161,8 @@ jobs:
         with:
           name: tested-portal-assets
           path: apps/pages/dist
-      - name: Apply D1 migrations and deploy Worker
+      - name: Deploy Worker without implicit migrations
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          : "${CLOUDFLARE_API_TOKEN:?Set the CLOUDFLARE_API_TOKEN secret}"
-          : "${CLOUDFLARE_ACCOUNT_ID:?Set the CLOUDFLARE_ACCOUNT_ID secret}"
-          npm run deploy:worker:with-migrations
+        run: npx wrangler deploy --config wrangler.toml
