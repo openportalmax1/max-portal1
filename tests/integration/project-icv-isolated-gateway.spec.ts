@@ -11,6 +11,10 @@ type IsolatedTestEnv = Env & {
 };
 const bindings=env as unknown as IsolatedTestEnv;
 const decodeMigration=(value:string)=>new TextDecoder().decode(Uint8Array.from(atob(value),(character)=>character.charCodeAt(0)));
+const executeMigration=async(db:D1Database,sql:string)=>{
+  // Keep semicolons inside CREATE TRIGGER bodies; submit each top-level statement separately.
+  for(const statement of sql.split(/;\s*(?=CREATE\s|$)/i).map((part)=>part.trim()).filter(Boolean)) await db.exec(statement);
+};
 const secret="isolated-project-icv-test-secret-at-least-32-bytes";
 const aiCalls:Array<{model:string;input:unknown}>=[];
 const ai={run:async(model:string,input:unknown)=>{
@@ -22,8 +26,8 @@ const executorEnv={...bindings,DB:bindings.PROJECT_ICV_TEST_DB,AI:ai,PROJECT_ICV
   BEEMAX_REASONING_MODEL:"@cf/meta/llama-3.1-8b-instruct-fp8-fast",BEEMAX_MAX_BILLED_USD:"0.00",BEEMAX_DAILY_FREE_NEURON_LIMIT:"9000"} as unknown as Env;
 
 beforeAll(async()=>{
-  await bindings.PROJECT_ICV_TEST_DB.exec(decodeMigration(bindings.TEST_PROJECT_ICV_MIGRATION_BASE64));
-  await bindings.PROJECT_ICV_TEST_DB.exec(decodeMigration(bindings.TEST_PROJECT_ICV_ACCOUNTING_MIGRATION_BASE64));
+  await executeMigration(bindings.PROJECT_ICV_TEST_DB,decodeMigration(bindings.TEST_PROJECT_ICV_MIGRATION_BASE64));
+  await executeMigration(bindings.PROJECT_ICV_TEST_DB,decodeMigration(bindings.TEST_PROJECT_ICV_ACCOUNTING_MIGRATION_BASE64));
 });
 
 describe("isolated Project ICV executor",()=>{
