@@ -12,14 +12,6 @@ import {
   grantFromRequest,
   resolveMarketplaceDownloadGrant,
 } from "./marketplace-downloads";
-export { InstantSpaceDurableObject } from "./InstantSpaceDurableObject";
-export { MicrokernelProcessActor } from "./kernel";
-export { ProductFactoryActor } from "./factory";
-// Staging may already own these namespaces from a Portal Worker deployment.
-// Keep the original classes available so a storefront deploy preserves their data.
-export { ExaSearchQuota } from "./exa-web-gateway.js";
-export { WebDomainReader } from "./bemax/web/domain-reader.js";
-export { ResearchReaderQuota } from "./research-reader-quota.js";
 
 function allowedOrigins(env: Env): string[] {
   return (env.ALLOWED_ORIGINS ?? env.MARKETPLACE_ORIGIN ?? "")
