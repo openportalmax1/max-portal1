@@ -4,12 +4,13 @@ import type { D1Migration } from "@cloudflare/vitest-plugin";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import worker from "../../apps/worker/src/index";
 import { handleProjectICV } from "../../apps/worker/src/project-icv-gateway";
+import { signProjectIcvRequest } from "../../apps/worker/src/project-icv-contract";
 import { providerHealth } from "../../apps/worker/src/providers";
 import type { Env } from "../../apps/worker/src/types";
 import { withEmbeddedProjectICV } from "../../apps/worker/src/embedded-project-icv";
 
 const bindings=env as unknown as Env & {TEST_MIGRATIONS:D1Migration[];TEST_ROLLBACKS:Record<string,string>};
-const runtime={...bindings,ENV:"test",ENVIRONMENT:"test",PROJECT_ICV_EXECUTOR_ENABLED:"true"};
+const runtime={...bindings,ENV:"test",ENVIRONMENT:"test",PROJECT_ICV_EXECUTOR_ENABLED:"true",PROJECT_ICV_EXECUTOR_SECRET:"synthetic-project-icv-signing-secret-32-bytes"};
 beforeAll(async()=>{
   await applyD1Migrations(bindings.DB,bindings.TEST_MIGRATIONS);
   const now=new Date().toISOString();
@@ -24,21 +25,27 @@ async function create() {
   return response.json() as Promise<{id:string;steps:{id:string;workflowId:string;assignmentId:string}[]}>;
 }
 async function claim() {
-  const project=await create(),step=project.steps[0]!,now=new Date().toISOString();
+  const project=await create(),step=project.steps[0]!,now=new Date().toISOString(),leaseExpiresAt=new Date(Date.now()+120000).toISOString();
+  const actor=await bindings.DB.prepare("SELECT actor FROM orchestration_projects WHERE id=?").bind(project.id).first<{actor:string}>();
   await bindings.DB.prepare("UPDATE orchestration_projects SET status='running',updated_at=? WHERE id=?").bind(now,project.id).run();
   await bindings.DB.prepare("UPDATE orchestration_steps SET status='running',lease_owner='test-owner',lease_expires_at=?,attempts=1,updated_at=? WHERE id=?")
-    .bind(new Date(Date.now()+120000).toISOString(),now,step.id).run();
-  return {project,step,body:{projectId:project.id,stepId:step.id,workflowId:step.workflowId,assignmentId:step.assignmentId,icvId:"analysis-icv",capability:"analysis",task:"Analyze test data",reviewedInputs:[]}};
+    .bind(leaseExpiresAt,now,step.id).run();
+  return {project,step,body:{projectId:project.id,stepId:step.id,workflowId:step.workflowId,assignmentId:step.assignmentId,
+    actorId:actor!.actor,icvId:"analysis-icv",capability:"analysis",stepKey:"analysis",task:"Analyze test data",
+    leaseExpiresAt,maxLayer:null,reviewedInputs:[]}};
 }
-function request(body:Record<string,unknown>,key=String(body.stepId)) {
-  return new Request("https://project-icv.internal/execute",{method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":key},body:JSON.stringify(body)});
+async function request(body:Record<string,unknown>,key=String(body.stepId)) {
+  const raw=JSON.stringify(body),timestamp=String(Date.now());
+  const signature=await signProjectIcvRequest(runtime.PROJECT_ICV_EXECUTOR_SECRET!,timestamp,key,raw);
+  return new Request("https://project-icv.internal/execute",{method:"POST",
+    headers:{"Content-Type":"application/json","Idempotency-Key":key,"X-MAX-ICV-Timestamp":timestamp,"X-MAX-ICV-Signature":signature},body:raw});
 }
 const successful=async()=>({providerId:"workers-ai",output:{text:"Synthetic analysis draft"}});
 
 describe("project ICV executor",()=>{
   it("requires explicit activation and complete provider configuration before exposing the embedded executor",()=>{
     const context=createExecutionContext(), existing={fetch:async()=>new Response()} as unknown as Fetcher;
-    const configured={...runtime,PROJECT_ICV_EMBEDDED_ENABLED:"true",CLOUDFLARE_ACCOUNT_ID:"a".repeat(32),CLOUDFLARE_API_TOKEN:"synthetic-token",
+    const configured={...runtime,PROJECT_ICV_EMBEDDED_ENABLED:"true",PROJECT_ICV_EXECUTOR_SECRET:runtime.PROJECT_ICV_EXECUTOR_SECRET,CLOUDFLARE_ACCOUNT_ID:"a".repeat(32),CLOUDFLARE_API_TOKEN:"synthetic-token",
       BEEMAX_REASONING_MODEL:"@cf/meta/llama-3.1-8b-instruct-fp8-fast",BEEMAX_MAX_BILLED_USD:"0.00",BEEMAX_DAILY_FREE_NEURON_LIMIT:"9000"};
     expect(withEmbeddedProjectICV({...configured,PROJECT_ICV_EMBEDDED_ENABLED:undefined},context).PROJECT_ICV_EXECUTOR).toBeUndefined();
     expect(withEmbeddedProjectICV({...configured,PROJECT_ICV_EXECUTOR_ENABLED:undefined},context).PROJECT_ICV_EXECUTOR).toBeUndefined();
@@ -79,7 +86,7 @@ describe("project ICV executor",()=>{
   });
   it.each([false,true])("recovers a lost reply only from matching immutable evidence (model drift: %s)",async(drift)=>{
     const {project,step,body}=await claim(), ctx=createExecutionContext(), infer=vi.fn(successful);
-    expect((await handleProjectICV(request(body),runtime,ctx,infer)).status).toBe(200);
+    expect((await handleProjectICV(await request(body),runtime,ctx,infer)).status).toBe(200);
     await waitOnExecutionContext(ctx);
     // Crash after operation persistence but before the runner's result insert.
     await bindings.DB.prepare("UPDATE orchestration_steps SET lease_expires_at='2000-01-01' WHERE id=?").bind(step.id).run();
@@ -103,13 +110,16 @@ describe("project ICV executor",()=>{
     expect(replay.status).toBe(200);expect(calls).toBe(1);
     expect(await bindings.DB.prepare("SELECT status FROM project_icv_operations WHERE step_id=?").bind(step.id).first()).toEqual({status:"completed"});
   });
-  it("does not invoke the executor when its capability was withdrawn after claim", async () => {
-    const { body } = await claim();
-    const infer = vi.fn(successful);
+  it("does not dispatch when Portal capability authority was withdrawn after claim", async () => {
+    const { project, step } = await claim();
+    const fetch = vi.fn(async () => new Response(null,{status:500}));
     const registration = await bindings.DB.prepare("DELETE FROM capability_registry WHERE capability_name='analysis' RETURNING capability_id,created_at").first<{ capability_id: string; created_at: string }>();
     try {
-      expect((await handleProjectICV(request(body), runtime, createExecutionContext(), infer)).status).toBe(409);
-      expect(infer).not.toHaveBeenCalled();
+      await bindings.DB.prepare("UPDATE orchestration_steps SET lease_expires_at='2000-01-01' WHERE id=?").bind(step.id).run();
+      await processProject({...runtime,PROJECT_ICV_EXECUTOR:{fetch} as unknown as Fetcher},project.id);
+      expect(fetch).not.toHaveBeenCalled();
+      expect(await bindings.DB.prepare("SELECT status,failure_code FROM orchestration_steps WHERE id=?").bind(step.id).first())
+        .toEqual({status:"failed",failure_code:"STEP_NOT_READY"});
     } finally {
       await bindings.DB.prepare("INSERT INTO capability_registry VALUES(?,'analysis','analysis-icv',?)")
         .bind(registration!.capability_id, registration!.created_at).run();
@@ -117,7 +127,9 @@ describe("project ICV executor",()=>{
   });
   it("rejects fabricated inputs and leaves unknown provider outcomes fenced",async()=>{
     const {step,body}=await claim();let calls=0;
-    expect((await handleProjectICV(request({...body,reviewedInputs:[{summary:"fabricated"}]}),runtime,createExecutionContext(),successful)).status).toBe(409);
+    const signed=await request(body);
+    const forged=new Request(signed.url,{method:"POST",headers:signed.headers,body:JSON.stringify({...body,reviewedInputs:[{summary:"fabricated"}]})});
+    expect((await handleProjectICV(forged,runtime,createExecutionContext(),successful)).status).toBe(401);
     const log=vi.spyOn(console,"error").mockImplementation(()=>{});
     try {
       const bad=async()=>{calls++;throw new Error("synthetic private provider detail");};const ctx=createExecutionContext();
@@ -129,10 +141,12 @@ describe("project ICV executor",()=>{
       await expect(bindings.DB.exec(bindings.TEST_ROLLBACKS["0035_project_icv_executor"]!)).rejects.toThrow(/CHECK/);
     } finally {log.mockRestore();}
   });
-  it("refuses execution unless enabled and the assignment is running",async()=>{
+  it("refuses execution unless enabled and the Portal signature covers the exact request",async()=>{
     const {body}=await claim();
-    expect((await handleProjectICV(request(body),{...runtime,PROJECT_ICV_EXECUTOR_ENABLED:undefined},createExecutionContext(),successful)).status).toBe(503);
-    expect((await handleProjectICV(request({...body,assignmentId:crypto.randomUUID()}),runtime,createExecutionContext(),successful)).status).toBe(409);
+    expect((await handleProjectICV(await request(body),{...runtime,PROJECT_ICV_EXECUTOR_ENABLED:undefined},createExecutionContext(),successful)).status).toBe(503);
+    const signed=await request(body);
+    const tampered=new Request(signed.url,{method:"POST",headers:signed.headers,body:JSON.stringify({...body,assignmentId:crypto.randomUUID()})});
+    expect((await handleProjectICV(tampered,runtime,createExecutionContext(),successful)).status).toBe(401);
   });
 });
 
@@ -200,7 +214,7 @@ describe("model-agnostic project routing",()=>{
 });
 
 describe("project ICV cancellation",()=>{
-  it("does not persist a late model result after a project is cancelled",async()=>{
+  it("does not accept a late executor result after cancellation; the private journal retains its receipt",async()=>{
     const {project,step,body}=await claim();let release!:()=>void,entered!:()=>void;
     const waiting=new Promise<void>((resolve)=>{release=resolve;}),started=new Promise<void>((resolve)=>{entered=resolve;});
     const infer=async()=>{entered();await waiting;return successful();};
@@ -208,8 +222,8 @@ describe("project ICV cancellation",()=>{
     const ctx=createExecutionContext();
     const cancelled=await worker.fetch(new Request(`https://portal.test/api/projects/${project.id}/cancel`,{method:"POST",headers:{Authorization:"Bearer synthetic-test-token","Content-Type":"application/json","Idempotency-Key":crypto.randomUUID()},body:JSON.stringify({reason:"Cancel synthetic work"})}),runtime,ctx);
     await waitOnExecutionContext(ctx);expect(cancelled.status).toBe(200);
-    release();expect((await work).status).toBe(409);await waitOnExecutionContext(serviceCtx);
+    release();expect((await work).status).toBe(200);await waitOnExecutionContext(serviceCtx);
     expect(await bindings.DB.prepare("SELECT count(*) AS n FROM orchestration_results WHERE step_id=?").bind(step.id).first()).toEqual({n:0});
-    expect(await bindings.DB.prepare("SELECT status,response FROM project_icv_operations WHERE step_id=?").bind(step.id).first()).toEqual({status:"uncertain",response:null});
+    expect(await bindings.DB.prepare("SELECT status,response FROM project_icv_operations WHERE step_id=?").bind(step.id).first()).toMatchObject({status:"completed",response:expect.any(String)});
   });
 });
