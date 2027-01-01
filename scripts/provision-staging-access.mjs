@@ -19,16 +19,16 @@ async function api(method, path, body) {
   if (!response.ok || data.success !== true) throw new Error(method + " " + path + " failed: " + JSON.stringify(data.errors ?? data));
   return data.result;
 }
-async function ensureOwnerPolicy(appId, label) {
+async function ensureOwnerPolicy(appId, label, policyName = label + " owner access") {
   const policies = await api("GET", "/access/apps/" + appId + "/policies");
   if (!Array.isArray(policies)) throw new Error(label + " Access policy inventory is invalid");
-  const matches = policies.filter((p) => p.name === label + " owner access");
+  const matches = policies.filter((p) => p.name === policyName);
   if (matches.length > 1) throw new Error(label + " has duplicate owner policies");
   if (policies.length > 1) throw new Error(label + " has unexpected additional policies; refusing implicit privilege changes");
   let policy = matches[0];
   if (!policy) {
     policy = await api("POST", "/access/apps/" + appId + "/policies", {
-      name: label + " owner access",
+      name: policyName,
       decision: "allow",
       precedence: 1,
       include: [{ email: { email: owner } }],
@@ -44,7 +44,7 @@ async function ensureOwnerPolicy(appId, label) {
   }
   return policy.id;
 }
-async function ensureWorkerApp({ name, domain, workerId, appId }) {
+async function ensureWorkerApp({ name, domain, workerId, appId, policyName }) {
   const payload = {
     name,
     type: "self_hosted",
@@ -65,7 +65,7 @@ async function ensureWorkerApp({ name, domain, workerId, appId }) {
       !Array.isArray(app.allowed_idps) || app.allowed_idps.length !== 1 || app.allowed_idps[0] !== idpId) {
     throw new Error(name + " Access application did not retain its Worker destination and one-time PIN IdP");
   }
-  const policyId = await ensureOwnerPolicy(appId, name);
+  const policyId = await ensureOwnerPolicy(appId, name, policyName);
   return { appId: app.id, policyId, workerId, domain };
 }
 const org = await api("GET", "/access/organizations");
@@ -82,6 +82,7 @@ const portal = await ensureWorkerApp({
   domain: "max-portal-staging.openportalmax1.workers.dev",
   workerId: "max-portal-staging",
   appId: portalAppId,
+  policyName: "MAX Portal owner access",
 });
 const apps = await api("GET", "/access/apps");
 const marketplaceExisting = apps.find((app) => app.name === "MAX Marketplace Staging");
