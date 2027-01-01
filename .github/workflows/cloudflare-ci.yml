@@ -78,6 +78,7 @@ jobs:
         env:
           APPROVED_SHA: ${{ vars.PORTAL_RELEASE_APPROVED_SHA }}
           EXPECTED_D1_ID: ${{ vars.PORTAL_PRODUCTION_D1_ID }}
+          EXPECTED_D1_NAME: ${{ vars.PORTAL_PRODUCTION_D1_NAME }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         shell: bash
@@ -87,16 +88,18 @@ jobs:
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
           test "$CLOUDFLARE_ACCOUNT_ID" = "3967f13e9c6ce899f4e177c113734a1e"
           : "${EXPECTED_D1_ID:?Set PORTAL_PRODUCTION_D1_ID after production D1 provisioning}"
+          : "${EXPECTED_D1_NAME:?Set PORTAL_PRODUCTION_D1_NAME after production D1 provisioning}"
           python3 - <<'PY'
           import os, tomllib
           with open("wrangler.toml", "rb") as stream:
               config = tomllib.load(stream)
           expected_account = "3967f13e9c6ce899f4e177c113734a1e"
           expected_db = os.environ["EXPECTED_D1_ID"]
+          expected_name = os.environ["EXPECTED_D1_NAME"]
           if config.get("account_id") != expected_account:
               raise SystemExit("Production Wrangler account is not the approved new Cloudflare account")
           dbs = config.get("d1_databases", [])
-          if len(dbs) != 1 or dbs[0].get("binding") != "DB" or dbs[0].get("database_id") != expected_db:
+          if len(dbs) != 1 or dbs[0].get("binding") != "DB" or dbs[0].get("database_id") != expected_db or dbs[0].get("database_name") != expected_name:
               raise SystemExit("Production D1 binding does not match the explicitly provisioned production database")
           if expected_db in {
               "6d4cfe66-6dd0-4fbc-a4ae-ae2338602598",
@@ -114,7 +117,8 @@ jobs:
           import fs from "node:fs";
           const data = JSON.parse(fs.readFileSync("production-d1-inventory.json", "utf8"));
           const expected = process.env.EXPECTED_D1_ID;
-          if (data.success !== true || !Array.isArray(data.result) || !data.result.some((db) => db.uuid === expected)) {
+          const expectedName = process.env.EXPECTED_D1_NAME;
+          if (data.success !== true || !Array.isArray(data.result) || !data.result.some((db) => db.uuid === expected && db.name === expectedName)) {
             throw new Error("The approved production D1 database is not present in the new Cloudflare account");
           }
           NODE
@@ -127,10 +131,12 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          EXPECTED_D1_NAME: ${{ vars.PORTAL_PRODUCTION_D1_NAME }}
         run: |
           set -euo pipefail
           : "${CLOUDFLARE_API_TOKEN:?Set the production CLOUDFLARE_API_TOKEN secret}"
-          npx wrangler d1 migrations apply portal-os1-production4-db --remote --config wrangler.toml
+          : "${EXPECTED_D1_NAME:?Set PORTAL_PRODUCTION_D1_NAME after production D1 provisioning}"
+          npx wrangler d1 migrations apply "$EXPECTED_D1_NAME" --remote --config wrangler.toml
 
   deploy:
     name: Deploy production Worker
@@ -148,6 +154,7 @@ jobs:
         env:
           APPROVED_SHA: ${{ vars.PORTAL_RELEASE_APPROVED_SHA }}
           EXPECTED_D1_ID: ${{ vars.PORTAL_PRODUCTION_D1_ID }}
+          EXPECTED_D1_NAME: ${{ vars.PORTAL_PRODUCTION_D1_NAME }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         shell: bash
         run: |
@@ -156,13 +163,14 @@ jobs:
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
           test "$CLOUDFLARE_ACCOUNT_ID" = "3967f13e9c6ce899f4e177c113734a1e"
           : "${EXPECTED_D1_ID:?Set PORTAL_PRODUCTION_D1_ID after production D1 provisioning}"
+          : "${EXPECTED_D1_NAME:?Set PORTAL_PRODUCTION_D1_NAME after production D1 provisioning}"
           python3 - <<'PY'
           import os, tomllib
           with open("wrangler.toml", "rb") as stream:
               config = tomllib.load(stream)
           if config.get("account_id") != "3967f13e9c6ce899f4e177c113734a1e":
               raise SystemExit("Production Wrangler account is not the approved new Cloudflare account")
-          if config["d1_databases"][0].get("database_id") != os.environ["EXPECTED_D1_ID"]:
+          if config["d1_databases"][0].get("database_id") != os.environ["EXPECTED_D1_ID"] or config["d1_databases"][0].get("database_name") != os.environ["EXPECTED_D1_NAME"]:
               raise SystemExit("Production D1 binding changed after migration approval")
           PY
       - uses: actions/setup-node@v4
