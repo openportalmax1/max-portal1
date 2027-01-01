@@ -52,5 +52,3 @@ export const brokenDependency = `EXISTS (${ancestry} WHERE dep.id IS NULL OR dep
 // Attempts reset on manual retry. Count original claims, including pre-upgrade ones.
 export const claimCount = `(SELECT count(*) FROM orchestration_events e WHERE e.project_id=s.project_id
   AND e.step_id=s.id AND e.event_type IN ('step_started','step_reclaimed'))`;
-export const completedReceipt = `EXISTS (SELECT 1 FROM project_icv_operations op WHERE op.step_id=s.id
-  AND op.project_id=s.project_id AND op.status='completed' AND op.response IS NOT NULL)`;
