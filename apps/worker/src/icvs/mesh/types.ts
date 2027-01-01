@@ -3,10 +3,10 @@ export type FiveIcvLane = typeof FIVE_ICV_LANES[number];
 export type AnalysisLane = Exclude<FiveIcvLane,"synthesiser">;
 export interface CiebMission { id:string; taskId:string; title:string; objective:string; sourceRevision:string; sourceContext:readonly string[] }
 export interface CiebBudget { computeUnits:number; timeMs:number }
-export interface CiebUsage { inputTokens:number; outputTokens:number; computeUnits:number; toolCalls:number }
+export interface CiebProviderUsage { inputTokens:number; outputTokens:number; computeUnits:number; toolCalls:number }\nexport interface CiebUsage extends CiebProviderUsage { messages:number; memoryReads:number; memoryWrites:number }
 export interface CiebEvidence { claim:string; sourceRef:string; confidence:number }
-export interface CiebContribution { lane:AnalysisLane; summary:string; evidence:readonly CiebEvidence[]; assumptions:readonly string[]; unresolved:readonly string[]; usage:CiebUsage }
-export interface CiebSynthesis { lane:"synthesiser"; summary:string; integratedFindings:readonly string[]; acceptedEvidence:readonly CiebEvidence[]; conflicts:readonly string[]; unresolved:readonly string[]; usage:CiebUsage }
+export interface CiebContribution { lane:AnalysisLane; summary:string; evidence:readonly CiebEvidence[]; assumptions:readonly string[]; unresolved:readonly string[]; usage:CiebProviderUsage }
+export interface CiebSynthesis { lane:"synthesiser"; summary:string; integratedFindings:readonly string[]; acceptedEvidence:readonly CiebEvidence[]; conflicts:readonly string[]; unresolved:readonly string[]; usage:CiebProviderUsage }
 export interface CiebMemoryRecord { id:string; runId:string; taskId:string; lane:FiveIcvLane; visibility:"shared"|"synthesiser_only"; content:string; sourceRefs:readonly string[]; createdAt:string }
 export interface CiebLaneInput { mission:CiebMission; budget:CiebBudget; memory:readonly CiebMemoryRecord[]; contributions?:readonly CiebContribution[] }
 export interface CiebLaneHandler<T> { execute(input:CiebLaneInput):Promise<T> }
