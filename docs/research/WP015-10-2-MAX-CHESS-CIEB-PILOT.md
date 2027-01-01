@@ -106,13 +106,14 @@ The implementation must not write to production MAX-CHESS data, alter chess rule
 
 ## Build and preview evidence
 
-Cloudflare Workers Builds observed build `2b3a118f-2653-4e66-8d71-da7019fb159b` for this PR head `55aae0160f1f8b59caa14c96057c7fc1018551ff`:
+Historical Cloudflare Workers Builds record: build `2b3a118f-2653-4e66-8d71-da7019fb159b` ran for the earlier PR head `55aae0160f1f8b59caa14c96057c7fc1018551ff`; that SHA is not the later reviewed candidate:
 
 - Dependency installation completed.
 - The configured `npm run build` command completed successfully. Both Portal Pages and Marketplace build steps ran; the output included the Three.js/WebGL chess scene assets.
 - The subsequent `npx wrangler preview` command failed before producing a preview because the root `wrangler.toml` account ID `99960cd7f2ea8da54f2a37fa3d8beda3` does not match the authenticated Cloudflare account `3967f13e9c6ce899f4e177c113734a1e`. Wrangler returned authentication error 10000.
-- Build outcome: **FAIL** at preview/deploy stage; **build command PASS**. No preview URL or deployment was produced.
-- This build does not run `npm test` or the Worker TypeScript typecheck; therefore the new ICV coordinator tests and Worker strict typecheck remain UNVERIFIED.
+- Build outcome for that earlier revision: **FAIL** at preview/deploy stage; **build command PASS**. No preview URL or deployment was produced.
+- A later build record cited during review is associated with short revision `b8b88c4`; it also does not establish a preview result for the subsequently reviewed PR head `2b699060548cee2c3878efe6c98ca804dcfdcd1c`. No preview URL is verified for that reviewed revision.
+- These build records do not run `npm test` or the Worker TypeScript typecheck; therefore the ICV coordinator tests and Worker strict typecheck remain UNVERIFIED.
 
 This is the same class of target-account reconciliation blocker recorded in WP015.10. It must be corrected only through an explicitly scoped staging target/configuration; do not replace production or legacy account IDs blindly.
 
