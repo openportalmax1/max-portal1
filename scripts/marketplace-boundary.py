@@ -95,7 +95,7 @@ def inspect():
                                 "marketplace_commerce_control_events")
             portal_safe = (
                 portal_staging.get("account_id") == "3967f13e9c6ce899f4e177c113734a1e"
-                and portal_staging.get("workers_dev") is True
+                and portal_staging.get("workers_dev") is False
                 and portal_staging.get("preview_urls") is False
                 and len(portal_dbs) == 1
                 and portal_dbs[0].get("database_id") == "6d4cfe66-6dd0-4fbc-a4ae-ae2338602598"
