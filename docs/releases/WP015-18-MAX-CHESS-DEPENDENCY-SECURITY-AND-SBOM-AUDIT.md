@@ -101,3 +101,35 @@ The previous vulnerability count includes one critical and four high findings. U
 No dependencies, lockfile entries, package scripts, build workflows, secrets or deployment settings were changed. No merge or deployment was performed.
 
 **MAX-CHESS R1 remains NO-GO.**
+
+
+## 7. Quantified lockfile license-field distribution
+
+A second read-only parse of the exact branch lockfile counted the declared license expressions across the 461 external package nodes:
+
+| License expression | Nodes |
+|---|---:|
+| MIT | 334 |
+| Apache-2.0 | 56 |
+| MPL-2.0 | 13 |
+| ISC | 13 |
+| LGPL-3.0-or-later | 10 |
+| BSD-2-Clause | 5 |
+| MIT OR Apache-2.0 | 4 |
+| BSD-3-Clause | 4 |
+| 0BSD | 3 |
+| Unlicense | 3 |
+| MIT-0 | 2 |
+| CC0-1.0 | 2 |
+| BlueOak-1.0.0 | 2 |
+| Apache-2.0 AND LGPL-3.0-or-later AND MIT | 1 |
+| Apache-2.0 AND LGPL-3.0-or-later | 3 |
+| Missing license field | 6 |
+
+The six missing fields comprise the five local workspace links and `reserved@0.1.2`, as detailed above. Counts are package-node metadata, not unique legal works, not a determination of license compatibility, and not a distribution-level compliance result.
+
+## 8. Candidate CI status recheck
+
+At the latest read of candidate head `25d6c9e4f27d957e3b7d69c7ece3940648c3cb7d`, the connected GitHub integration returned no pull-request workflow runs and no combined commit statuses. This is a point-in-time connector result; it does not establish why GitHub Actions did not run and does not substitute for an audit execution.
+
+**Updated disposition remains PARTIAL / release NO-GO.** The exact advisory report, generated SBOM and licensing/asset review remain outstanding.
