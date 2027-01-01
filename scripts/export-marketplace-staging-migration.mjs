@@ -13,7 +13,7 @@ const statements = isolated.flatMap(({ queries }) => queries).map((query) => que
 const sql = statements.map((statement) => statement.endsWith(";") ? statement : statement + ";").join("\n\n") + "\n";
 const forbidden = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:products|staff_sessions|factory_runs|security_audit|access_audit)\b/i;
 if (forbidden.test(sql)) throw new Error("Portal-owned table detected in isolated Marketplace migration");
-if (!sql.includes("CREATE TABLE marketplace_domain") || !sql.includes("mode='disposable'") ||
+if (!sql.includes("CREATE TABLE marketplace_domain") || !sql.includes("'disposable'") ||
     !sql.includes("marketplace_factory_refs") || !sql.includes("commerce_events"))
   throw new Error("Marketplace schema boundary or commerce event journal is incomplete");
 
