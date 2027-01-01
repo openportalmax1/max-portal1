@@ -61,8 +61,8 @@ export async function inferWorkersAI(
             model,
             text: (output as Record<string, unknown>).response as string,
             usage: {
-              inputTokens: usageRecord.prompt_tokens as number | undefined,
-              outputTokens: usageRecord.completion_tokens as number | undefined,
+              inputTokens: typeof usageRecord.prompt_tokens === "number" ? usageRecord.prompt_tokens : 0,
+              outputTokens: typeof usageRecord.completion_tokens === "number" ? usageRecord.completion_tokens : 0,
             },
           };
         })()
