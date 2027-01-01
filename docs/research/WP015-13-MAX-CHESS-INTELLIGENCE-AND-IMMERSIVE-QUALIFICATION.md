@@ -121,14 +121,22 @@ The following configured-glob files were directly retrieved and inspected from t
 
 | File | Existing assertions inspected | Qualification mapping |
 |---|---|---|
-| `apps/marketplace/src/chess/__tests__/maxChessDoctrine.test.ts` | Opening PGN scaffolds; 64-square telemetry; king-ring danger; knight escape count; blocked pawn pair; deterministic legal move; null on no legal moves; bounded depth. | INT-02 partial; doctrine selector guardrails. Does not validate proprietary engine strength. |
-| `tests/playwright/marketplace/max-chess-studio.spec.ts` | Battle Studio previous/next, play/pause, capture navigation, lens comparison; Arena PGN preservation around imported review; mobile-width review and archived replay; repetition draw and manual history selection. | REP-01/03/04 partial; INT-04 UI path partial. |
-| `tests/playwright/marketplace/max-chess-spatial.spec.ts` | Spatial HUD shared-position isolation; viewport fit; forced WebGL2 unavailability/fallback and promotion; native WebGL2 canvas hit testing and context-loss fallback. | IMM-01/02/04/06 partial; spatial handoff. |
-| `tests/playwright/marketplace/max-chess-qualification.spec.ts` | Software 3D keyboard interaction and focus transfer; synthetic context-loss event; emulated touch at 390×844 and 768×1024; rematch/archive replay draft isolation. | IMM-06/07 partial; REP-03 partial. |
+| `apps/marketplace/src/chess/__tests__/maxChessDoctrine.test.ts` — blob `fb9d3bdd7c9e3538919cf90a09e3c0036ba73cca` | Opening PGN scaffolds; 64-square telemetry; king-ring danger; knight escape count; blocked pawn pair; deterministic legal move; null on no legal moves; bounded depth. | INT-02 partial; doctrine selector guardrails. Does not validate proprietary engine strength. |
+| `tests/playwright/marketplace/max-chess-studio.spec.ts` — blob `272d225aacacdec483ebd159908fb5be74704efe` | Battle Studio previous/next, play/pause, capture navigation, lens comparison; Arena PGN preservation around imported review; mobile-width review and archived replay; repetition draw and manual history selection. | REP-01/03/04 partial; INT-04 UI path partial. |
+| `tests/playwright/marketplace/max-chess-spatial.spec.ts` — blob `ad69e3fdac5c997fedd40a865cb41b64d72cb5fb` | Spatial HUD shared-position isolation; viewport fit; forced WebGL2 unavailability/fallback and promotion; native WebGL2 canvas hit testing and context-loss fallback. | IMM-01/02/04/06 partial; spatial handoff. |
+| `tests/playwright/marketplace/max-chess-qualification.spec.ts` — blob `300eb24623801ebd2a6f345d1f38303314486fa1` | Software 3D keyboard interaction and focus transfer; synthetic context-loss event; emulated touch at 390×844 and 768×1024; rematch/archive replay draft isolation. | IMM-06/07 partial; REP-03 partial. |
 
-The browser specs are located under the root `tests/playwright/marketplace` directory (not under `apps/marketplace`). The Vitest config includes the doctrine test path. Playwright config uses Chromium and a single worker. The GitHub file API successfully returned these four source files; this establishes their existence and inspected assertions, not that the exact current PR checkout contains identical blobs or that any test passes.
+The browser specs are located under the root `tests/playwright/marketplace` directory (not under `apps/marketplace`). The Vitest config includes the doctrine test path. Playwright config uses Chromium and a single worker. The four file blobs above were fetched from both `main` and `wp015-13/max-chess-intelligence-recovery` at candidate commit `a712c0824c5a9c072827df6eb27d679e68a8c9a6`; all four SHA values matched exactly. This establishes exact source presence at that candidate revision and inspected assertions, not that any test passes.
 
-**Coverage conclusion:** the project already has meaningful functional coverage. Additions should target the explicit gaps in §3 rather than creating parallel suites for behaviours already asserted. Before execution, compare the four source blobs against the candidate branch tree and capture their exact blob SHAs in the run report.
+**Coverage conclusion:** the project already has meaningful functional coverage. Additions should target the explicit gaps in §3 rather than creating parallel suites for behaviours already asserted. The inspected suite hashes are now recorded above.
+
+### 4.2 Execution status and environment boundary
+
+- Candidate source revision audited: `a712c0824c5a9c072827df6eb27d679e68a8c9a6` (documentation branch; the four test blobs match `main` exactly at this revision).
+- No GitHub Actions workflow run or commit status was returned for this candidate revision.
+- The connected repository interface provided source retrieval, PR review and workflow-status inspection, but no checked-out workspace or remote command-execution result. Therefore none of the npm commands in §4.1 has been run in this work session.
+- No test is reported PASS/FAIL. Unit tests, Playwright, typecheck and production build remain **NOT EXECUTED** for this candidate.
+- Physical desktop/mobile, GPU and accessibility acceptance remain **NOT EXECUTED**.
 
 ## 5. Dependencies and blockers
 
