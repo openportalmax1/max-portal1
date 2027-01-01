@@ -7,10 +7,10 @@ const bindings = env as unknown as {
 };
 const db = bindings.PROJECT_ICV_SCHEMA_TEST_DB;
 const executeMigration = async (sql: string) => {
-  // D1 exec is not a trigger-aware SQL script runner. Keep trigger bodies intact
-  // and submit each top-level CREATE statement separately.
+  // Prepare one complete top-level statement at a time. D1 exec splits scripts
+  // on semicolons and therefore cannot safely execute CREATE TRIGGER bodies.
   for (const statement of sql.split(/;\s*(?=CREATE\s|$)/i).map((part) => part.trim()).filter(Boolean)) {
-    await db.exec(`${statement};`);
+    await db.prepare(statement).run();
   }
 };
 const decodeMigration=(value:string)=>new TextDecoder().decode(Uint8Array.from(atob(value),(character)=>character.charCodeAt(0)));
