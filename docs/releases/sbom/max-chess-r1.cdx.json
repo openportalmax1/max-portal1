@@ -36,7 +36,7 @@
       },
       {
         "name": "scope",
-        "value": "npm lockfile package inventory; dependency edges and non-npm assets are not included; not an advisory audit"
+        "value": "npm lockfile package inventory plus reconstructed npm dependency edges; non-npm assets omitted; not an advisory audit"
       }
     ]
   },
@@ -14119,6 +14119,2753 @@
           "value": "missing"
         }
       ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:npm/portal-os1@0.1.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@acemir%2fcssom@0.9.33",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@asamuzakjp%2fcss-color@4.1.2",
+      "depends": [
+        "pkg:npm/@csstools%2fcss-calc@3.4.4",
+        "pkg:npm/@csstools%2fcss-color-parser@4.2.8",
+        "pkg:npm/@csstools%2fcss-parser-algorithms@4.0.3",
+        "pkg:npm/@csstools%2fcss-tokenizer@4.0.3",
+        "pkg:npm/lru-cache@11.6.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@asamuzakjp%2fdom-selector@6.8.1",
+      "depends": [
+        "pkg:npm/@asamuzakjp%2fnwsapi@2.3.9",
+        "pkg:npm/bidi-js@1.1.0",
+        "pkg:npm/css-tree@3.2.1",
+        "pkg:npm/is-potential-custom-element-name@1.0.1",
+        "pkg:npm/lru-cache@11.6.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@asamuzakjp%2fnwsapi@2.3.9",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@asyncapi%2fspecs@6.11.1",
+      "depends": [
+        "pkg:npm/@types%2fjson-schema@7.0.15"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@beemax%2fapi-gateway@0.0.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@cloudflare%2fkv-asset-handler@0.5.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@cloudflare%2funenv-preset@2.16.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@cloudflare%2fvitest-plugin@1.4.7",
+      "depends": [
+        "pkg:npm/cjs-module-lexer@1.2.3",
+        "pkg:npm/esbuild@0.28.2",
+        "pkg:npm/miniflare@5.20261019.2-beta",
+        "pkg:npm/wrangler@4.152.0",
+        "pkg:npm/zod@4.6.7"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@cloudflare%2fworkerd-darwin-64@1.20261019.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@cloudflare%2fworkerd-darwin-arm64@1.20261019.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@cloudflare%2fworkerd-linux-64@1.20261019.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@cloudflare%2fworkerd-linux-arm64@1.20261019.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@cloudflare%2fworkerd-windows-64@1.20261019.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@cloudflare%2fworkers-types@5.20261024.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@cspotcode%2fsource-map-support@0.8.1",
+      "depends": [
+        "pkg:npm/@jridgewell%2ftrace-mapping@0.3.9"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@csstools%2fcolor-helpers@6.1.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@csstools%2fcss-calc@3.4.4",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@csstools%2fcss-color-parser@4.2.8",
+      "depends": [
+        "pkg:npm/@csstools%2fcolor-helpers@6.1.3",
+        "pkg:npm/@csstools%2fcss-calc@3.4.4"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@csstools%2fcss-parser-algorithms@4.0.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@csstools%2fcss-syntax-patches-for-csstree@1.1.17",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@csstools%2fcss-tokenizer@4.0.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@dimforge%2frapier3d-compat@0.12.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@emnapi%2fruntime@1.11.3",
+      "depends": [
+        "pkg:npm/tslib@2.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2faix-ppc64@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2fandroid-arm@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2fandroid-arm64@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2fandroid-x64@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2fdarwin-arm64@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2fdarwin-x64@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2ffreebsd-arm64@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2ffreebsd-x64@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2flinux-arm@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2flinux-arm64@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2flinux-ia32@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2flinux-loong64@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2flinux-mips64el@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2flinux-ppc64@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2flinux-riscv64@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2flinux-s390x@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2flinux-x64@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2fnetbsd-arm64@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2fnetbsd-x64@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2fopenbsd-arm64@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2fopenbsd-x64@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2fopenharmony-arm64@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2fsunos-x64@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2fwin32-arm64@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2fwin32-ia32@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@esbuild%2fwin32-x64@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@exodus%2fbytes@1.16.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fcolour@1.1.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-darwin-arm64@0.35.5",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-darwin-x64@0.35.5",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-freebsd-wasm32@0.35.5",
+      "depends": [
+        "pkg:npm/@img%2fsharp-wasm32@0.35.5"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-libvips-darwin-arm64@1.3.4",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-libvips-darwin-x64@1.3.4",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-libvips-linux-arm@1.3.4",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-libvips-linux-arm64@1.3.4",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-libvips-linux-ppc64@1.3.4",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-libvips-linux-riscv64@1.3.4",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-libvips-linux-s390x@1.3.4",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-libvips-linux-x64@1.3.4",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-libvips-linuxmusl-arm64@1.3.4",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-libvips-linuxmusl-x64@1.3.4",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-linux-arm@0.35.5",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-linux-arm64@0.35.5",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-linux-ppc64@0.35.5",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-linux-riscv64@0.35.5",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-linux-s390x@0.35.5",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-linux-x64@0.35.5",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-linuxmusl-arm64@0.35.5",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-linuxmusl-x64@0.35.5",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-wasm32@0.35.5",
+      "depends": [
+        "pkg:npm/@emnapi%2fruntime@1.11.3"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-webcontainers-wasm32@0.35.5",
+      "depends": [
+        "pkg:npm/@img%2fsharp-wasm32@0.35.5"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-win32-arm64@0.35.5",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-win32-ia32@0.35.5",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@img%2fsharp-win32-x64@0.35.5",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@jridgewell%2fresolve-uri@3.1.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@jridgewell%2fsourcemap-codec@1.6.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@jridgewell%2ftrace-mapping@0.3.9",
+      "depends": [
+        "pkg:npm/@jridgewell%2fresolve-uri@3.1.2",
+        "pkg:npm/@jridgewell%2fsourcemap-codec@1.6.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@jsep-plugin%2fassignment@1.4.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@jsep-plugin%2fregex@1.1.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@jsep-plugin%2fternary@1.2.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@max%2fmarketplace@0.0.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@nodelib%2ffs.scandir@2.1.5",
+      "depends": [
+        "pkg:npm/@nodelib%2ffs.stat@2.0.5",
+        "pkg:npm/run-parallel@1.2.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@nodelib%2ffs.stat@2.0.5",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@nodelib%2ffs.walk@1.2.8",
+      "depends": [
+        "pkg:npm/@nodelib%2ffs.scandir@2.1.5",
+        "pkg:npm/fastq@1.20.3"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@oxc-project%2ftypes@0.155.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@playwright%2ftest@1.65.2",
+      "depends": [
+        "pkg:npm/playwright@1.65.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@poppinss%2fcolors@4.1.6",
+      "depends": [
+        "pkg:npm/kleur@4.1.5"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@poppinss%2fdumper@0.6.5",
+      "depends": [
+        "pkg:npm/@poppinss%2fcolors@4.1.6",
+        "pkg:npm/@sindresorhus%2fis@7.2.0",
+        "pkg:npm/supports-color@10.2.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@poppinss%2fexception@1.2.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@portal%2fpages@0.0.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@portal%2fworker@0.0.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@redocly%2fcli@2.87.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@rolldown%2fbinding-android-arm-eabi@1.2.15",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@rolldown%2fbinding-android-arm64@1.2.15",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@rolldown%2fbinding-darwin-arm64@1.2.15",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@rolldown%2fbinding-darwin-x64@1.2.15",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@rolldown%2fbinding-freebsd-x64@1.2.15",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@rolldown%2fbinding-linux-arm-gnueabihf@1.2.15",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@rolldown%2fbinding-linux-arm64-gnu@1.2.15",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@rolldown%2fbinding-linux-arm64-musl@1.2.15",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@rolldown%2fbinding-linux-ppc64-gnu@1.2.15",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@rolldown%2fbinding-linux-s390x-gnu@1.2.15",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@rolldown%2fbinding-linux-x64-gnu@1.2.15",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@rolldown%2fbinding-linux-x64-musl@1.2.15",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@rolldown%2fbinding-openharmony-arm64@1.2.15",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@rolldown%2fbinding-win32-arm64-msvc@1.2.15",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@rolldown%2fbinding-win32-x64-msvc@1.2.15",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@rolldown%2fpluginutils@1.0.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@rollup%2fplugin-commonjs@29.1.0",
+      "depends": [
+        "pkg:npm/@rollup%2fpluginutils@5.6.0",
+        "pkg:npm/commondir@1.0.1",
+        "pkg:npm/estree-walker@2.0.2",
+        "pkg:npm/fdir@6.5.0",
+        "pkg:npm/is-reference@1.2.1",
+        "pkg:npm/magic-string@0.30.21",
+        "pkg:npm/picomatch@4.0.7"
+      ]
+    },
+    {
+      "ref": "pkg:npm/estree-walker@2.0.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/magic-string@0.30.21",
+      "depends": [
+        "pkg:npm/@jridgewell%2fsourcemap-codec@1.6.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@rollup%2fpluginutils@5.6.0",
+      "depends": [
+        "pkg:npm/@types%2festree@1.0.9",
+        "pkg:npm/estree-walker@2.0.2",
+        "pkg:npm/picomatch@4.0.7"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@scarf%2fscarf@1.4.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@sindresorhus%2fis@7.2.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@speed-highlight%2fcore@1.2.24",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2fbetter-ajv-errors@1.0.3",
+      "depends": [
+        "pkg:npm/jsonpointer@5.0.1",
+        "pkg:npm/leven@3.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2fjson@3.21.7",
+      "depends": [
+        "pkg:npm/@stoplight%2fordered-object-literal@1.0.5",
+        "pkg:npm/@stoplight%2fpath@1.3.2",
+        "pkg:npm/@stoplight%2ftypes@13.20.0",
+        "pkg:npm/jsonc-parser@2.2.1",
+        "pkg:npm/lodash@4.18.1",
+        "pkg:npm/safe-stable-stringify@1.1.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2fjson-ref-readers@1.2.2",
+      "depends": [
+        "pkg:npm/node-fetch@2.7.0",
+        "pkg:npm/tslib@1.14.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/tslib@1.14.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2fjson-ref-resolver@3.1.6",
+      "depends": [
+        "pkg:npm/@stoplight%2fjson@3.21.7",
+        "pkg:npm/@stoplight%2fpath@1.3.2",
+        "pkg:npm/@stoplight%2ftypes@13.20.0",
+        "pkg:npm/@types%2furijs@1.19.26",
+        "pkg:npm/dependency-graph@0.11.0",
+        "pkg:npm/fast-memoize@2.5.2",
+        "pkg:npm/immer@9.0.21",
+        "pkg:npm/lodash@4.18.1",
+        "pkg:npm/tslib@2.8.1",
+        "pkg:npm/urijs@1.19.11"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2fordered-object-literal@1.0.5",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2fpath@1.3.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2fspectral-cli@6.17.1",
+      "depends": [
+        "pkg:npm/@scarf%2fscarf@1.4.0",
+        "pkg:npm/@stoplight%2fjson@3.21.7",
+        "pkg:npm/@stoplight%2fpath@1.3.2",
+        "pkg:npm/@stoplight%2fspectral-core@1.24.1",
+        "pkg:npm/@stoplight%2fspectral-formatters@1.6.0",
+        "pkg:npm/@stoplight%2fspectral-parsers@1.0.5",
+        "pkg:npm/@stoplight%2fspectral-ref-resolver@1.0.5",
+        "pkg:npm/@stoplight%2fspectral-ruleset-bundler@1.8.0",
+        "pkg:npm/@stoplight%2fspectral-ruleset-migrator@1.13.0",
+        "pkg:npm/@stoplight%2fspectral-rulesets@1.23.1",
+        "pkg:npm/@stoplight%2fspectral-runtime@1.1.6",
+        "pkg:npm/@stoplight%2ftypes@13.20.0",
+        "pkg:npm/chalk@4.1.2",
+        "pkg:npm/fast-glob@3.2.12",
+        "pkg:npm/hpagent@1.2.0",
+        "pkg:npm/lodash@4.18.1",
+        "pkg:npm/pony-cause@1.1.1",
+        "pkg:npm/stacktracey@2.2.0",
+        "pkg:npm/tslib@2.8.1",
+        "pkg:npm/yargs@17.7.3"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2fspectral-core@1.24.1",
+      "depends": [
+        "pkg:npm/@scarf%2fscarf@1.4.0",
+        "pkg:npm/@stoplight%2fbetter-ajv-errors@1.0.3",
+        "pkg:npm/@stoplight%2fjson@3.21.7",
+        "pkg:npm/@stoplight%2fpath@1.3.2",
+        "pkg:npm/@stoplight%2fspectral-parsers@1.0.5",
+        "pkg:npm/@stoplight%2fspectral-ref-resolver@1.0.5",
+        "pkg:npm/@stoplight%2fspectral-runtime@1.1.6",
+        "pkg:npm/@stoplight%2ftypes@13.6.0",
+        "pkg:npm/@types%2fes-aggregate-error@1.0.6",
+        "pkg:npm/@types%2fjson-schema@7.0.15",
+        "pkg:npm/ajv-errors@3.0.0",
+        "pkg:npm/ajv-formats@2.1.1",
+        "pkg:npm/ajv@8.20.0",
+        "pkg:npm/es-aggregate-error@1.0.14",
+        "pkg:npm/expr-eval-fork@3.0.3",
+        "pkg:npm/jsonpath-plus@10.4.0",
+        "pkg:npm/lodash.topath@4.5.2",
+        "pkg:npm/lodash@4.18.1",
+        "pkg:npm/minimatch@3.1.5",
+        "pkg:npm/nimma@0.2.3",
+        "pkg:npm/pony-cause@1.1.1",
+        "pkg:npm/tslib@2.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2ftypes@13.6.0",
+      "depends": [
+        "pkg:npm/@types%2fjson-schema@7.0.15",
+        "pkg:npm/utility-types@3.11.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2fspectral-formats@1.9.0",
+      "depends": [
+        "pkg:npm/@scarf%2fscarf@1.4.0",
+        "pkg:npm/@stoplight%2fjson@3.21.7",
+        "pkg:npm/@stoplight%2fspectral-core@1.24.1",
+        "pkg:npm/@types%2fjson-schema@7.0.15",
+        "pkg:npm/tslib@2.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2fspectral-formatters@1.6.0",
+      "depends": [
+        "pkg:npm/@stoplight%2fpath@1.3.2",
+        "pkg:npm/@stoplight%2fspectral-core@1.24.1",
+        "pkg:npm/@stoplight%2fspectral-runtime@1.1.6",
+        "pkg:npm/@stoplight%2ftypes@13.20.0",
+        "pkg:npm/@types%2fmarkdown-escape@1.1.3",
+        "pkg:npm/chalk@4.1.2",
+        "pkg:npm/cliui@7.0.4",
+        "pkg:npm/lodash@4.18.1",
+        "pkg:npm/markdown-escape@2.0.0",
+        "pkg:npm/node-sarif-builder@2.0.3",
+        "pkg:npm/strip-ansi@6.0.1",
+        "pkg:npm/text-table@0.2.0",
+        "pkg:npm/tslib@2.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2fspectral-functions@1.11.1",
+      "depends": [
+        "pkg:npm/@scarf%2fscarf@1.4.0",
+        "pkg:npm/@stoplight%2fbetter-ajv-errors@1.0.3",
+        "pkg:npm/@stoplight%2fjson@3.21.7",
+        "pkg:npm/@stoplight%2fspectral-core@1.24.1",
+        "pkg:npm/@stoplight%2fspectral-formats@1.9.0",
+        "pkg:npm/@stoplight%2fspectral-runtime@1.1.6",
+        "pkg:npm/ajv-draft-04@1.0.0",
+        "pkg:npm/ajv-errors@3.0.0",
+        "pkg:npm/ajv-formats@2.1.1",
+        "pkg:npm/ajv@8.20.0",
+        "pkg:npm/lodash@4.18.1",
+        "pkg:npm/tslib@2.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2fspectral-parsers@1.0.5",
+      "depends": [
+        "pkg:npm/@stoplight%2fjson@3.21.7",
+        "pkg:npm/@stoplight%2ftypes@14.1.1",
+        "pkg:npm/@stoplight%2fyaml@4.3.0",
+        "pkg:npm/tslib@2.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2ftypes@14.1.1",
+      "depends": [
+        "pkg:npm/@types%2fjson-schema@7.0.15",
+        "pkg:npm/utility-types@3.11.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2fspectral-ref-resolver@1.0.5",
+      "depends": [
+        "pkg:npm/@stoplight%2fjson-ref-readers@1.2.2",
+        "pkg:npm/@stoplight%2fjson-ref-resolver@3.1.6",
+        "pkg:npm/@stoplight%2fspectral-runtime@1.1.6",
+        "pkg:npm/dependency-graph@0.11.0",
+        "pkg:npm/tslib@2.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2fspectral-ruleset-bundler@1.8.0",
+      "depends": [
+        "pkg:npm/@rollup%2fplugin-commonjs@29.1.0",
+        "pkg:npm/@stoplight%2fpath@1.3.2",
+        "pkg:npm/@stoplight%2fspectral-core@1.24.1",
+        "pkg:npm/@stoplight%2fspectral-formats@1.9.0",
+        "pkg:npm/@stoplight%2fspectral-functions@1.11.1",
+        "pkg:npm/@stoplight%2fspectral-parsers@1.0.5",
+        "pkg:npm/@stoplight%2fspectral-ref-resolver@1.0.5",
+        "pkg:npm/@stoplight%2fspectral-ruleset-migrator@1.13.0",
+        "pkg:npm/@stoplight%2fspectral-rulesets@1.23.1",
+        "pkg:npm/@stoplight%2fspectral-runtime@1.1.6",
+        "pkg:npm/@stoplight%2ftypes@13.20.0",
+        "pkg:npm/@types%2fnode@26.6.11",
+        "pkg:npm/pony-cause@1.1.1",
+        "pkg:npm/rollup@2.80.0",
+        "pkg:npm/tslib@2.8.1",
+        "pkg:npm/validate-npm-package-name@3.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2fspectral-ruleset-migrator@1.13.0",
+      "depends": [
+        "pkg:npm/@stoplight%2fjson@3.21.7",
+        "pkg:npm/@stoplight%2fordered-object-literal@1.0.5",
+        "pkg:npm/@stoplight%2fpath@1.3.2",
+        "pkg:npm/@stoplight%2fspectral-functions@1.11.1",
+        "pkg:npm/@stoplight%2fspectral-runtime@1.1.6",
+        "pkg:npm/@stoplight%2ftypes@13.20.0",
+        "pkg:npm/@stoplight%2fyaml@4.2.3",
+        "pkg:npm/@types%2fnode@26.6.11",
+        "pkg:npm/ajv@8.20.0",
+        "pkg:npm/ast-types@0.14.2",
+        "pkg:npm/astring@1.9.0",
+        "pkg:npm/reserved@0.1.2",
+        "pkg:npm/tslib@2.8.1",
+        "pkg:npm/validate-npm-package-name@3.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2fyaml@4.2.3",
+      "depends": [
+        "pkg:npm/@stoplight%2fordered-object-literal@1.0.5",
+        "pkg:npm/@stoplight%2ftypes@13.20.0",
+        "pkg:npm/@stoplight%2fyaml-ast-parser@0.0.48",
+        "pkg:npm/tslib@2.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2fyaml-ast-parser@0.0.48",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2fspectral-rulesets@1.23.1",
+      "depends": [
+        "pkg:npm/@asyncapi%2fspecs@6.11.1",
+        "pkg:npm/@scarf%2fscarf@1.4.0",
+        "pkg:npm/@stoplight%2fbetter-ajv-errors@1.0.3",
+        "pkg:npm/@stoplight%2fjson@3.21.7",
+        "pkg:npm/@stoplight%2fspectral-core@1.24.1",
+        "pkg:npm/@stoplight%2fspectral-formats@1.9.0",
+        "pkg:npm/@stoplight%2fspectral-functions@1.11.1",
+        "pkg:npm/@stoplight%2fspectral-runtime@1.1.6",
+        "pkg:npm/@stoplight%2ftypes@13.20.0",
+        "pkg:npm/@types%2fjson-schema@7.0.15",
+        "pkg:npm/ajv-formats@2.1.1",
+        "pkg:npm/ajv@8.20.0",
+        "pkg:npm/json-schema-traverse@1.0.0",
+        "pkg:npm/leven@3.1.0",
+        "pkg:npm/lodash@4.18.1",
+        "pkg:npm/tslib@2.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2fspectral-runtime@1.1.6",
+      "depends": [
+        "pkg:npm/@stoplight%2fjson@3.21.7",
+        "pkg:npm/@stoplight%2fpath@1.3.2",
+        "pkg:npm/@stoplight%2ftypes@13.20.0",
+        "pkg:npm/lodash@4.18.1",
+        "pkg:npm/node-fetch@2.7.0",
+        "pkg:npm/tslib@2.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2ftypes@13.20.0",
+      "depends": [
+        "pkg:npm/@types%2fjson-schema@7.0.15",
+        "pkg:npm/utility-types@3.11.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2fyaml@4.3.0",
+      "depends": [
+        "pkg:npm/@stoplight%2fordered-object-literal@1.0.5",
+        "pkg:npm/@stoplight%2ftypes@14.1.1",
+        "pkg:npm/@stoplight%2fyaml-ast-parser@0.0.50",
+        "pkg:npm/tslib@2.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@stoplight%2fyaml-ast-parser@0.0.50",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@tweenjs%2ftween.js@23.1.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@types%2fchai@5.2.3",
+      "depends": [
+        "pkg:npm/@types%2fdeep-eql@4.0.2",
+        "pkg:npm/assertion-error@2.0.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@types%2fdeep-eql@4.0.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@types%2fes-aggregate-error@1.0.6",
+      "depends": [
+        "pkg:npm/@types%2fnode@26.6.11"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@types%2festree@1.0.9",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@types%2fjson-schema@7.0.15",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@types%2fmarkdown-escape@1.1.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@types%2fnode@26.6.11",
+      "depends": [
+        "pkg:npm/undici-types@8.9.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@types%2freact@19.3.0",
+      "depends": [
+        "pkg:npm/csstype@3.2.3"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@types%2freact-dom@19.3.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@types%2fsarif@2.1.7",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@types%2fstats.js@0.17.4",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@types%2fthree@0.187.0",
+      "depends": [
+        "pkg:npm/@dimforge%2frapier3d-compat@0.12.0",
+        "pkg:npm/@tweenjs%2ftween.js@23.1.3",
+        "pkg:npm/@types%2fstats.js@0.17.4",
+        "pkg:npm/@types%2fwebxr@0.5.24",
+        "pkg:npm/fflate@0.8.3",
+        "pkg:npm/meshoptimizer@1.1.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@types%2furijs@1.19.26",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@types%2fwebxr@0.5.24",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/@vitejs%2fplugin-react@6.1.2",
+      "depends": [
+        "pkg:npm/@rolldown%2fpluginutils@1.0.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@vitest%2fmocker@5.0.5",
+      "depends": [
+        "pkg:npm/@jridgewell%2ftrace-mapping@0.3.31",
+        "pkg:npm/@vitest%2fspy@5.0.5",
+        "pkg:npm/estree-walker@3.0.3",
+        "pkg:npm/magic-string@1.4.3"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@jridgewell%2ftrace-mapping@0.3.31",
+      "depends": [
+        "pkg:npm/@jridgewell%2fresolve-uri@3.1.2",
+        "pkg:npm/@jridgewell%2fsourcemap-codec@1.6.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@vitest%2fspy@5.0.5",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/agent-base@7.1.4",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/ajv@8.20.0",
+      "depends": [
+        "pkg:npm/fast-deep-equal@3.1.3",
+        "pkg:npm/fast-uri@3.1.9",
+        "pkg:npm/json-schema-traverse@1.0.0",
+        "pkg:npm/require-from-string@2.0.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/ajv-draft-04@1.0.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/ajv-errors@3.0.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/ajv-formats@2.1.1",
+      "depends": [
+        "pkg:npm/ajv@8.20.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/ansi-regex@5.0.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/ansi-styles@4.3.0",
+      "depends": [
+        "pkg:npm/color-convert@2.0.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/array-buffer-byte-length@1.0.2",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/is-array-buffer@3.0.5"
+      ]
+    },
+    {
+      "ref": "pkg:npm/arraybuffer.prototype.slice@1.0.4",
+      "depends": [
+        "pkg:npm/array-buffer-byte-length@1.0.2",
+        "pkg:npm/call-bind@1.0.9",
+        "pkg:npm/define-properties@1.2.1",
+        "pkg:npm/es-abstract@1.24.2",
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/get-intrinsic@1.3.0",
+        "pkg:npm/is-array-buffer@3.0.5"
+      ]
+    },
+    {
+      "ref": "pkg:npm/as-table@1.0.55",
+      "depends": [
+        "pkg:npm/printable-characters@1.0.42"
+      ]
+    },
+    {
+      "ref": "pkg:npm/assertion-error@2.0.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/ast-types@0.14.2",
+      "depends": [
+        "pkg:npm/tslib@2.8.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/astring@1.9.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/async-function@1.0.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/available-typed-arrays@1.0.7",
+      "depends": [
+        "pkg:npm/possible-typed-array-names@1.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/axe-core@4.11.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/balanced-match@1.0.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/bidi-js@1.1.0",
+      "depends": [
+        "pkg:npm/require-from-string@2.0.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/blake3-wasm@2.1.5",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/brace-expansion@1.1.22",
+      "depends": [
+        "pkg:npm/balanced-match@1.0.2",
+        "pkg:npm/concat-map@0.0.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/braces@3.0.3",
+      "depends": [
+        "pkg:npm/fill-range@7.1.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/builtins@1.0.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/call-bind@1.0.9",
+      "depends": [
+        "pkg:npm/call-bind-apply-helpers@1.0.2",
+        "pkg:npm/es-define-property@1.0.1",
+        "pkg:npm/get-intrinsic@1.3.0",
+        "pkg:npm/set-function-length@1.2.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/call-bind-apply-helpers@1.0.2",
+      "depends": [
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/function-bind@1.1.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/call-bound@1.0.4",
+      "depends": [
+        "pkg:npm/call-bind-apply-helpers@1.0.2",
+        "pkg:npm/get-intrinsic@1.3.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/chai@6.3.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/chalk@4.1.2",
+      "depends": [
+        "pkg:npm/ansi-styles@4.3.0",
+        "pkg:npm/supports-color@7.2.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/supports-color@7.2.0",
+      "depends": [
+        "pkg:npm/has-flag@4.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/chess.js@1.4.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/cjs-module-lexer@1.2.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/cliui@7.0.4",
+      "depends": [
+        "pkg:npm/string-width@4.2.3",
+        "pkg:npm/strip-ansi@6.0.1",
+        "pkg:npm/wrap-ansi@7.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/color-convert@2.0.1",
+      "depends": [
+        "pkg:npm/color-name@1.1.4"
+      ]
+    },
+    {
+      "ref": "pkg:npm/color-name@1.1.4",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/commondir@1.0.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/concat-map@0.0.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/cookie@1.1.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/cross-fetch@4.1.0",
+      "depends": [
+        "pkg:npm/node-fetch@2.7.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/css-tree@3.2.1",
+      "depends": [
+        "pkg:npm/mdn-data@2.27.1",
+        "pkg:npm/source-map-js@1.2.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/cssstyle@5.3.7",
+      "depends": [
+        "pkg:npm/@asamuzakjp%2fcss-color@4.1.2",
+        "pkg:npm/@csstools%2fcss-syntax-patches-for-csstree@1.1.17",
+        "pkg:npm/css-tree@3.2.1",
+        "pkg:npm/lru-cache@11.6.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/csstype@3.2.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/data-uri-to-buffer@2.0.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/data-urls@6.0.1",
+      "depends": [
+        "pkg:npm/whatwg-mimetype@5.0.0",
+        "pkg:npm/whatwg-url@15.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/tr46@6.0.0",
+      "depends": [
+        "pkg:npm/punycode@2.3.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/webidl-conversions@8.0.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/whatwg-mimetype@5.0.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/whatwg-url@15.1.0",
+      "depends": [
+        "pkg:npm/tr46@6.0.0",
+        "pkg:npm/webidl-conversions@8.0.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/data-view-buffer@1.0.2",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/is-data-view@1.0.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/data-view-byte-length@1.0.2",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/is-data-view@1.0.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/data-view-byte-offset@1.0.1",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/is-data-view@1.0.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/debug@4.4.3",
+      "depends": [
+        "pkg:npm/ms@2.1.3"
+      ]
+    },
+    {
+      "ref": "pkg:npm/decimal.js@10.6.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/define-data-property@1.1.4",
+      "depends": [
+        "pkg:npm/es-define-property@1.0.1",
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/gopd@1.2.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/define-properties@1.2.1",
+      "depends": [
+        "pkg:npm/define-data-property@1.1.4",
+        "pkg:npm/has-property-descriptors@1.0.2",
+        "pkg:npm/object-keys@1.1.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/dependency-graph@0.11.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/detect-libc@2.1.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/dunder-proto@1.0.1",
+      "depends": [
+        "pkg:npm/call-bind-apply-helpers@1.0.2",
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/gopd@1.2.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/emoji-regex@8.0.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/entities@9.0.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/error-stack-parser-es@1.0.5",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/es-abstract@1.24.2",
+      "depends": [
+        "pkg:npm/array-buffer-byte-length@1.0.2",
+        "pkg:npm/arraybuffer.prototype.slice@1.0.4",
+        "pkg:npm/available-typed-arrays@1.0.7",
+        "pkg:npm/call-bind@1.0.9",
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/data-view-buffer@1.0.2",
+        "pkg:npm/data-view-byte-length@1.0.2",
+        "pkg:npm/data-view-byte-offset@1.0.1",
+        "pkg:npm/es-define-property@1.0.1",
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/es-object-atoms@1.1.2",
+        "pkg:npm/es-set-tostringtag@2.1.0",
+        "pkg:npm/es-to-primitive@1.3.4",
+        "pkg:npm/function.prototype.name@1.2.0",
+        "pkg:npm/get-intrinsic@1.3.0",
+        "pkg:npm/get-proto@1.0.1",
+        "pkg:npm/get-symbol-description@1.1.0",
+        "pkg:npm/globalthis@1.0.4",
+        "pkg:npm/gopd@1.2.0",
+        "pkg:npm/has-property-descriptors@1.0.2",
+        "pkg:npm/has-proto@1.2.0",
+        "pkg:npm/has-symbols@1.1.0",
+        "pkg:npm/hasown@2.0.4",
+        "pkg:npm/internal-slot@1.1.0",
+        "pkg:npm/is-array-buffer@3.0.5",
+        "pkg:npm/is-callable@1.2.7",
+        "pkg:npm/is-data-view@1.0.2",
+        "pkg:npm/is-negative-zero@2.0.3",
+        "pkg:npm/is-regex@1.2.1",
+        "pkg:npm/is-set@2.0.3",
+        "pkg:npm/is-shared-array-buffer@1.0.4",
+        "pkg:npm/is-string@1.1.1",
+        "pkg:npm/is-typed-array@1.1.15",
+        "pkg:npm/is-weakref@1.1.1",
+        "pkg:npm/math-intrinsics@1.1.0",
+        "pkg:npm/object-inspect@1.14.0",
+        "pkg:npm/object-keys@1.1.1",
+        "pkg:npm/object.assign@4.1.7",
+        "pkg:npm/own-keys@1.0.2",
+        "pkg:npm/regexp.prototype.flags@1.5.4",
+        "pkg:npm/safe-array-concat@1.1.4",
+        "pkg:npm/safe-push-apply@1.0.0",
+        "pkg:npm/safe-regex-test@1.1.0",
+        "pkg:npm/set-proto@1.0.0",
+        "pkg:npm/stop-iteration-iterator@1.1.0",
+        "pkg:npm/string.prototype.trim@1.2.11",
+        "pkg:npm/string.prototype.trimend@1.0.10",
+        "pkg:npm/string.prototype.trimstart@1.0.8",
+        "pkg:npm/typed-array-buffer@1.0.3",
+        "pkg:npm/typed-array-byte-length@1.0.3",
+        "pkg:npm/typed-array-byte-offset@1.0.5",
+        "pkg:npm/typed-array-length@1.0.8",
+        "pkg:npm/unbox-primitive@1.1.0",
+        "pkg:npm/which-typed-array@1.1.24"
+      ]
+    },
+    {
+      "ref": "pkg:npm/es-abstract-get@1.0.0",
+      "depends": [
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/es-object-atoms@1.1.2",
+        "pkg:npm/is-callable@1.2.7",
+        "pkg:npm/object-inspect@1.14.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/es-aggregate-error@1.0.14",
+      "depends": [
+        "pkg:npm/define-data-property@1.1.4",
+        "pkg:npm/define-properties@1.2.1",
+        "pkg:npm/es-abstract@1.24.2",
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/function-bind@1.1.2",
+        "pkg:npm/globalthis@1.0.4",
+        "pkg:npm/has-property-descriptors@1.0.2",
+        "pkg:npm/set-function-name@2.0.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/es-define-property@1.0.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/es-errors@1.3.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/es-module-lexer@2.3.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/es-object-atoms@1.1.2",
+      "depends": [
+        "pkg:npm/es-errors@1.3.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/es-set-tostringtag@2.1.0",
+      "depends": [
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/get-intrinsic@1.3.0",
+        "pkg:npm/has-tostringtag@1.0.2",
+        "pkg:npm/hasown@2.0.4"
+      ]
+    },
+    {
+      "ref": "pkg:npm/es-to-primitive@1.3.4",
+      "depends": [
+        "pkg:npm/es-abstract-get@1.0.0",
+        "pkg:npm/es-define-property@1.0.1",
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/is-callable@1.2.7",
+        "pkg:npm/is-date-object@1.1.0",
+        "pkg:npm/is-symbol@1.1.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/esbuild@0.28.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/escalade@3.2.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/estree-walker@3.0.3",
+      "depends": [
+        "pkg:npm/@types%2festree@1.0.9"
+      ]
+    },
+    {
+      "ref": "pkg:npm/exa-js@2.30.0",
+      "depends": [
+        "pkg:npm/cross-fetch@4.1.0",
+        "pkg:npm/zod-to-json-schema@3.25.2",
+        "pkg:npm/zod@4.6.7"
+      ]
+    },
+    {
+      "ref": "pkg:npm/expect-type@1.4.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/expr-eval-fork@3.0.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/fake-indexeddb@6.2.6",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/fast-deep-equal@3.1.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/fast-glob@3.2.12",
+      "depends": [
+        "pkg:npm/@nodelib%2ffs.stat@2.0.5",
+        "pkg:npm/@nodelib%2ffs.walk@1.2.8",
+        "pkg:npm/glob-parent@5.1.2",
+        "pkg:npm/merge2@1.4.1",
+        "pkg:npm/micromatch@4.0.8"
+      ]
+    },
+    {
+      "ref": "pkg:npm/fast-memoize@2.5.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/fast-uri@3.1.9",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/fastq@1.20.3",
+      "depends": [
+        "pkg:npm/reusify@1.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/fdir@6.5.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/fflate@0.8.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/fill-range@7.1.1",
+      "depends": [
+        "pkg:npm/to-regex-range@5.0.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/for-each@0.3.5",
+      "depends": [
+        "pkg:npm/is-callable@1.2.7"
+      ]
+    },
+    {
+      "ref": "pkg:npm/fs-extra@10.1.0",
+      "depends": [
+        "pkg:npm/graceful-fs@4.2.12",
+        "pkg:npm/jsonfile@6.2.1",
+        "pkg:npm/universalify@2.0.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/fsevents@2.3.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/function-bind@1.1.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/function.prototype.name@1.2.0",
+      "depends": [
+        "pkg:npm/call-bind@1.0.9",
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/es-define-property@1.0.1",
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/functions-have-names@1.2.3",
+        "pkg:npm/has-property-descriptors@1.0.2",
+        "pkg:npm/hasown@2.0.4",
+        "pkg:npm/is-callable@1.2.7",
+        "pkg:npm/is-document.all@1.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/functions-have-names@1.2.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/generator-function@2.0.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/get-caller-file@2.0.5",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/get-intrinsic@1.3.0",
+      "depends": [
+        "pkg:npm/call-bind-apply-helpers@1.0.2",
+        "pkg:npm/es-define-property@1.0.1",
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/es-object-atoms@1.1.2",
+        "pkg:npm/function-bind@1.1.2",
+        "pkg:npm/get-proto@1.0.1",
+        "pkg:npm/gopd@1.2.0",
+        "pkg:npm/has-symbols@1.1.0",
+        "pkg:npm/hasown@2.0.4",
+        "pkg:npm/math-intrinsics@1.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/get-proto@1.0.1",
+      "depends": [
+        "pkg:npm/dunder-proto@1.0.1",
+        "pkg:npm/es-object-atoms@1.1.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/get-source@2.0.12",
+      "depends": [
+        "pkg:npm/data-uri-to-buffer@2.0.2",
+        "pkg:npm/source-map@0.6.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/get-symbol-description@1.1.0",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/get-intrinsic@1.3.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/glob-parent@5.1.2",
+      "depends": [
+        "pkg:npm/is-glob@4.0.3"
+      ]
+    },
+    {
+      "ref": "pkg:npm/globalthis@1.0.4",
+      "depends": [
+        "pkg:npm/define-properties@1.2.1",
+        "pkg:npm/gopd@1.2.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/gopd@1.2.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/graceful-fs@4.2.12",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/has-bigints@1.1.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/has-flag@4.0.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/has-property-descriptors@1.0.2",
+      "depends": [
+        "pkg:npm/es-define-property@1.0.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/has-proto@1.2.0",
+      "depends": [
+        "pkg:npm/dunder-proto@1.0.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/has-symbols@1.1.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/has-tostringtag@1.0.2",
+      "depends": [
+        "pkg:npm/has-symbols@1.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/hasown@2.0.4",
+      "depends": [
+        "pkg:npm/function-bind@1.1.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/hono@4.13.23",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/hpagent@1.2.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/html-encoding-sniffer@6.0.0",
+      "depends": [
+        "pkg:npm/@exodus%2fbytes@1.16.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/http-proxy-agent@7.0.2",
+      "depends": [
+        "pkg:npm/agent-base@7.1.4",
+        "pkg:npm/debug@4.4.3"
+      ]
+    },
+    {
+      "ref": "pkg:npm/https-proxy-agent@7.0.6",
+      "depends": [
+        "pkg:npm/agent-base@7.1.4",
+        "pkg:npm/debug@4.4.3"
+      ]
+    },
+    {
+      "ref": "pkg:npm/immer@9.0.21",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/internal-slot@1.1.0",
+      "depends": [
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/hasown@2.0.4",
+        "pkg:npm/side-channel@1.1.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/is-array-buffer@3.0.5",
+      "depends": [
+        "pkg:npm/call-bind@1.0.9",
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/get-intrinsic@1.3.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/is-async-function@2.1.1",
+      "depends": [
+        "pkg:npm/async-function@1.0.0",
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/get-proto@1.0.1",
+        "pkg:npm/has-tostringtag@1.0.2",
+        "pkg:npm/safe-regex-test@1.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/is-bigint@1.1.0",
+      "depends": [
+        "pkg:npm/has-bigints@1.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/is-boolean-object@1.2.2",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/has-tostringtag@1.0.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/is-callable@1.2.7",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/is-data-view@1.0.2",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/get-intrinsic@1.3.0",
+        "pkg:npm/is-typed-array@1.1.15"
+      ]
+    },
+    {
+      "ref": "pkg:npm/is-date-object@1.1.0",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/has-tostringtag@1.0.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/is-document.all@1.0.0",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4"
+      ]
+    },
+    {
+      "ref": "pkg:npm/is-extglob@2.1.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/is-finalizationregistry@1.1.1",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4"
+      ]
+    },
+    {
+      "ref": "pkg:npm/is-fullwidth-code-point@3.0.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/is-generator-function@1.1.2",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/generator-function@2.0.1",
+        "pkg:npm/get-proto@1.0.1",
+        "pkg:npm/has-tostringtag@1.0.2",
+        "pkg:npm/safe-regex-test@1.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/is-glob@4.0.3",
+      "depends": [
+        "pkg:npm/is-extglob@2.1.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/is-map@2.0.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/is-negative-zero@2.0.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/is-number@7.0.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/is-number-object@1.1.1",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/has-tostringtag@1.0.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/is-potential-custom-element-name@1.0.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/is-reference@1.2.1",
+      "depends": [
+        "pkg:npm/@types%2festree@1.0.9"
+      ]
+    },
+    {
+      "ref": "pkg:npm/is-regex@1.2.1",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/gopd@1.2.0",
+        "pkg:npm/has-tostringtag@1.0.2",
+        "pkg:npm/hasown@2.0.4"
+      ]
+    },
+    {
+      "ref": "pkg:npm/is-set@2.0.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/is-shared-array-buffer@1.0.4",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4"
+      ]
+    },
+    {
+      "ref": "pkg:npm/is-string@1.1.1",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/has-tostringtag@1.0.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/is-symbol@1.1.1",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/has-symbols@1.1.0",
+        "pkg:npm/safe-regex-test@1.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/is-typed-array@1.1.15",
+      "depends": [
+        "pkg:npm/which-typed-array@1.1.24"
+      ]
+    },
+    {
+      "ref": "pkg:npm/is-weakmap@2.0.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/is-weakref@1.1.1",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4"
+      ]
+    },
+    {
+      "ref": "pkg:npm/is-weakset@2.0.4",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/get-intrinsic@1.3.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/isarray@2.0.5",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/jose@6.2.19",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/jsdom@27.4.0",
+      "depends": [
+        "pkg:npm/@acemir%2fcssom@0.9.33",
+        "pkg:npm/@asamuzakjp%2fdom-selector@6.8.1",
+        "pkg:npm/@exodus%2fbytes@1.16.0",
+        "pkg:npm/cssstyle@5.3.7",
+        "pkg:npm/data-urls@6.0.1",
+        "pkg:npm/decimal.js@10.6.0",
+        "pkg:npm/html-encoding-sniffer@6.0.0",
+        "pkg:npm/http-proxy-agent@7.0.2",
+        "pkg:npm/https-proxy-agent@7.0.6",
+        "pkg:npm/is-potential-custom-element-name@1.0.1",
+        "pkg:npm/parse5@8.1.1",
+        "pkg:npm/saxes@6.0.0",
+        "pkg:npm/symbol-tree@3.2.4",
+        "pkg:npm/tough-cookie@6.1.1",
+        "pkg:npm/w3c-xmlserializer@5.0.0",
+        "pkg:npm/webidl-conversions@8.0.1",
+        "pkg:npm/whatwg-mimetype@4.0.0",
+        "pkg:npm/whatwg-url@15.1.0",
+        "pkg:npm/ws@8.23.1",
+        "pkg:npm/xml-name-validator@5.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/jsep@1.6.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/json-schema-traverse@1.0.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/jsonc-parser@2.2.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/jsonfile@6.2.1",
+      "depends": [
+        "pkg:npm/universalify@2.0.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/jsonpath-plus@10.4.0",
+      "depends": [
+        "pkg:npm/@jsep-plugin%2fassignment@1.4.0",
+        "pkg:npm/@jsep-plugin%2fregex@1.1.0",
+        "pkg:npm/jsep@1.6.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/jsonpointer@5.0.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/kleur@4.1.5",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/leven@3.1.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/lightningcss@1.33.0",
+      "depends": [
+        "pkg:npm/detect-libc@2.1.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/lightningcss-android-arm64@1.33.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/lightningcss-darwin-arm64@1.33.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/lightningcss-darwin-x64@1.33.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/lightningcss-freebsd-x64@1.33.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/lightningcss-linux-arm-gnueabihf@1.33.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/lightningcss-linux-arm64-gnu@1.33.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/lightningcss-linux-arm64-musl@1.33.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/lightningcss-linux-x64-gnu@1.33.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/lightningcss-linux-x64-musl@1.33.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/lightningcss-win32-arm64-msvc@1.33.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/lightningcss-win32-x64-msvc@1.33.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/lodash@4.18.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/lodash.topath@4.5.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/lru-cache@11.6.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/magic-string@1.4.3",
+      "depends": [
+        "pkg:npm/@jridgewell%2fsourcemap-codec@1.6.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/markdown-escape@2.0.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/math-intrinsics@1.1.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/max-core@0.0.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/mdn-data@2.27.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/merge2@1.4.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/meshoptimizer@1.1.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/micromatch@4.0.8",
+      "depends": [
+        "pkg:npm/braces@3.0.3",
+        "pkg:npm/picomatch@2.3.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/picomatch@2.3.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/miniflare@5.20261019.2-beta",
+      "depends": [
+        "pkg:npm/@cspotcode%2fsource-map-support@0.8.1",
+        "pkg:npm/sharp@0.35.5",
+        "pkg:npm/undici@7.30.1",
+        "pkg:npm/workerd@1.20261019.1",
+        "pkg:npm/ws@8.23.1",
+        "pkg:npm/youch@4.1.0-beta.10"
+      ]
+    },
+    {
+      "ref": "pkg:npm/minimatch@3.1.5",
+      "depends": [
+        "pkg:npm/brace-expansion@1.1.22"
+      ]
+    },
+    {
+      "ref": "pkg:npm/ms@2.1.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/nanoid@3.3.20",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/nimma@0.2.3",
+      "depends": [
+        "pkg:npm/@jsep-plugin%2fregex@1.1.0",
+        "pkg:npm/@jsep-plugin%2fternary@1.2.0",
+        "pkg:npm/astring@1.9.0",
+        "pkg:npm/jsep@1.6.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/node-fetch@2.7.0",
+      "depends": [
+        "pkg:npm/whatwg-url@5.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/node-sarif-builder@2.0.3",
+      "depends": [
+        "pkg:npm/@types%2fsarif@2.1.7",
+        "pkg:npm/fs-extra@10.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/object-inspect@1.14.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/object-keys@1.1.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/object.assign@4.1.7",
+      "depends": [
+        "pkg:npm/call-bind@1.0.9",
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/define-properties@1.2.1",
+        "pkg:npm/es-object-atoms@1.1.2",
+        "pkg:npm/has-symbols@1.1.0",
+        "pkg:npm/object-keys@1.1.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/obug@3.0.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/own-keys@1.0.2",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/get-intrinsic@1.3.0",
+        "pkg:npm/object-keys@1.1.1",
+        "pkg:npm/safe-push-apply@1.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/parse5@8.1.1",
+      "depends": [
+        "pkg:npm/entities@9.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/path-to-regexp@6.3.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/pathe@2.0.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/picocolors@1.1.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/picomatch@4.0.7",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/playwright@1.65.2",
+      "depends": [
+        "pkg:npm/playwright-core@1.65.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/playwright-core@1.65.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/pony-cause@1.1.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/possible-typed-array-names@1.1.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/postcss@8.5.31",
+      "depends": [
+        "pkg:npm/nanoid@3.3.20",
+        "pkg:npm/picocolors@1.1.1",
+        "pkg:npm/source-map-js@1.2.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/prettier@3.9.10",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/printable-characters@1.0.42",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/punycode@2.3.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/queue-microtask@1.2.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/react@19.3.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/react-dom@19.3.1",
+      "depends": [
+        "pkg:npm/scheduler@0.28.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/react-router@7.18.7",
+      "depends": [
+        "pkg:npm/cookie@1.1.1",
+        "pkg:npm/set-cookie-parser@2.7.3"
+      ]
+    },
+    {
+      "ref": "pkg:npm/react-router-dom@7.18.7",
+      "depends": [
+        "pkg:npm/react-router@7.18.7"
+      ]
+    },
+    {
+      "ref": "pkg:npm/reflect.getprototypeof@1.0.10",
+      "depends": [
+        "pkg:npm/call-bind@1.0.9",
+        "pkg:npm/define-properties@1.2.1",
+        "pkg:npm/es-abstract@1.24.2",
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/es-object-atoms@1.1.2",
+        "pkg:npm/get-intrinsic@1.3.0",
+        "pkg:npm/get-proto@1.0.1",
+        "pkg:npm/which-builtin-type@1.2.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/regexp.prototype.flags@1.5.4",
+      "depends": [
+        "pkg:npm/call-bind@1.0.9",
+        "pkg:npm/define-properties@1.2.1",
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/get-proto@1.0.1",
+        "pkg:npm/gopd@1.2.0",
+        "pkg:npm/set-function-name@2.0.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/require-directory@2.1.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/require-from-string@2.0.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/reserved@0.1.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/reusify@1.1.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/robots-parser@3.0.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/rolldown@1.2.15",
+      "depends": [
+        "pkg:npm/@oxc-project%2ftypes@0.155.0",
+        "pkg:npm/@rolldown%2fpluginutils@1.0.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/rollup@2.80.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/run-parallel@1.2.0",
+      "depends": [
+        "pkg:npm/queue-microtask@1.2.3"
+      ]
+    },
+    {
+      "ref": "pkg:npm/safe-array-concat@1.1.4",
+      "depends": [
+        "pkg:npm/call-bind@1.0.9",
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/get-intrinsic@1.3.0",
+        "pkg:npm/has-symbols@1.1.0",
+        "pkg:npm/isarray@2.0.5"
+      ]
+    },
+    {
+      "ref": "pkg:npm/safe-push-apply@1.0.0",
+      "depends": [
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/isarray@2.0.5"
+      ]
+    },
+    {
+      "ref": "pkg:npm/safe-regex-test@1.1.0",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/is-regex@1.2.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/safe-stable-stringify@1.1.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/saxes@6.0.0",
+      "depends": [
+        "pkg:npm/xmlchars@2.2.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/scheduler@0.28.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/semver@7.8.5",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/set-cookie-parser@2.7.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/set-function-length@1.2.2",
+      "depends": [
+        "pkg:npm/define-data-property@1.1.4",
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/function-bind@1.1.2",
+        "pkg:npm/get-intrinsic@1.3.0",
+        "pkg:npm/gopd@1.2.0",
+        "pkg:npm/has-property-descriptors@1.0.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/set-function-name@2.0.2",
+      "depends": [
+        "pkg:npm/define-data-property@1.1.4",
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/functions-have-names@1.2.3",
+        "pkg:npm/has-property-descriptors@1.0.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/set-proto@1.0.0",
+      "depends": [
+        "pkg:npm/dunder-proto@1.0.1",
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/es-object-atoms@1.1.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/sharp@0.35.5",
+      "depends": [
+        "pkg:npm/@img%2fcolour@1.1.0",
+        "pkg:npm/detect-libc@2.1.2",
+        "pkg:npm/semver@7.8.5"
+      ]
+    },
+    {
+      "ref": "pkg:npm/side-channel@1.1.1",
+      "depends": [
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/object-inspect@1.14.0",
+        "pkg:npm/side-channel-list@1.0.1",
+        "pkg:npm/side-channel-map@1.0.1",
+        "pkg:npm/side-channel-weakmap@1.0.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/side-channel-list@1.0.1",
+      "depends": [
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/object-inspect@1.14.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/side-channel-map@1.0.1",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/get-intrinsic@1.3.0",
+        "pkg:npm/object-inspect@1.14.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/side-channel-weakmap@1.0.2",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/get-intrinsic@1.3.0",
+        "pkg:npm/object-inspect@1.14.0",
+        "pkg:npm/side-channel-map@1.0.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/source-map@0.6.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/source-map-js@1.2.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/stacktracey@2.2.0",
+      "depends": [
+        "pkg:npm/as-table@1.0.55",
+        "pkg:npm/get-source@2.0.12"
+      ]
+    },
+    {
+      "ref": "pkg:npm/std-env@4.3.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/stop-iteration-iterator@1.1.0",
+      "depends": [
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/internal-slot@1.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/string-width@4.2.3",
+      "depends": [
+        "pkg:npm/emoji-regex@8.0.0",
+        "pkg:npm/is-fullwidth-code-point@3.0.0",
+        "pkg:npm/strip-ansi@6.0.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/string.prototype.trim@1.2.11",
+      "depends": [
+        "pkg:npm/call-bind@1.0.9",
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/define-data-property@1.1.4",
+        "pkg:npm/define-properties@1.2.1",
+        "pkg:npm/es-abstract@1.24.2",
+        "pkg:npm/es-object-atoms@1.1.2",
+        "pkg:npm/has-property-descriptors@1.0.2",
+        "pkg:npm/safe-regex-test@1.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/string.prototype.trimend@1.0.10",
+      "depends": [
+        "pkg:npm/call-bind@1.0.9",
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/define-properties@1.2.1",
+        "pkg:npm/es-object-atoms@1.1.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/string.prototype.trimstart@1.0.8",
+      "depends": [
+        "pkg:npm/call-bind@1.0.9",
+        "pkg:npm/define-properties@1.2.1",
+        "pkg:npm/es-object-atoms@1.1.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/strip-ansi@6.0.1",
+      "depends": [
+        "pkg:npm/ansi-regex@5.0.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/supports-color@10.2.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/symbol-tree@3.2.4",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/text-table@0.2.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/three@0.187.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/tinybench@6.2.2",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/tinyexec@1.3.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/tinyglobby@0.2.17",
+      "depends": [
+        "pkg:npm/fdir@6.5.0",
+        "pkg:npm/picomatch@4.0.7"
+      ]
+    },
+    {
+      "ref": "pkg:npm/tldts@7.6.8",
+      "depends": [
+        "pkg:npm/tldts-core@7.6.8"
+      ]
+    },
+    {
+      "ref": "pkg:npm/tldts-core@7.6.8",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/to-regex-range@5.0.1",
+      "depends": [
+        "pkg:npm/is-number@7.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/tough-cookie@6.1.1",
+      "depends": [
+        "pkg:npm/tldts@7.6.8"
+      ]
+    },
+    {
+      "ref": "pkg:npm/tr46@0.0.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/tslib@2.8.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/typed-array-buffer@1.0.3",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/es-errors@1.3.0",
+        "pkg:npm/is-typed-array@1.1.15"
+      ]
+    },
+    {
+      "ref": "pkg:npm/typed-array-byte-length@1.0.3",
+      "depends": [
+        "pkg:npm/call-bind@1.0.9",
+        "pkg:npm/for-each@0.3.5",
+        "pkg:npm/gopd@1.2.0",
+        "pkg:npm/has-proto@1.2.0",
+        "pkg:npm/is-typed-array@1.1.15"
+      ]
+    },
+    {
+      "ref": "pkg:npm/typed-array-byte-offset@1.0.5",
+      "depends": [
+        "pkg:npm/available-typed-arrays@1.0.7",
+        "pkg:npm/call-bind@1.0.9",
+        "pkg:npm/for-each@0.3.5",
+        "pkg:npm/gopd@1.2.0",
+        "pkg:npm/is-typed-array@1.1.15",
+        "pkg:npm/reflect.getprototypeof@1.0.10"
+      ]
+    },
+    {
+      "ref": "pkg:npm/typed-array-length@1.0.8",
+      "depends": [
+        "pkg:npm/call-bind@1.0.9",
+        "pkg:npm/for-each@0.3.5",
+        "pkg:npm/gopd@1.2.0",
+        "pkg:npm/is-typed-array@1.1.15",
+        "pkg:npm/possible-typed-array-names@1.1.0",
+        "pkg:npm/reflect.getprototypeof@1.0.10"
+      ]
+    },
+    {
+      "ref": "pkg:npm/typescript@5.9.3",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/unbox-primitive@1.1.0",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/has-bigints@1.1.0",
+        "pkg:npm/has-symbols@1.1.0",
+        "pkg:npm/which-boxed-primitive@1.1.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/undici@7.30.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/undici-types@8.9.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/unenv@2.0.0-rc.24",
+      "depends": [
+        "pkg:npm/pathe@2.0.3"
+      ]
+    },
+    {
+      "ref": "pkg:npm/universalify@2.0.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/urijs@1.19.11",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/utility-types@3.11.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/validate-npm-package-name@3.0.0",
+      "depends": [
+        "pkg:npm/builtins@1.0.3"
+      ]
+    },
+    {
+      "ref": "pkg:npm/vite@8.3.5",
+      "depends": [
+        "pkg:npm/lightningcss@1.33.0",
+        "pkg:npm/picomatch@4.0.7",
+        "pkg:npm/postcss@8.5.31",
+        "pkg:npm/rolldown@1.2.15",
+        "pkg:npm/tinyglobby@0.2.17"
+      ]
+    },
+    {
+      "ref": "pkg:npm/vitest@5.0.5",
+      "depends": [
+        "pkg:npm/@types%2fchai@5.2.3",
+        "pkg:npm/@vitest%2fmocker@5.0.5",
+        "pkg:npm/chai@6.3.0",
+        "pkg:npm/es-module-lexer@2.3.2",
+        "pkg:npm/expect-type@1.4.0",
+        "pkg:npm/magic-string@1.4.3",
+        "pkg:npm/obug@3.0.0",
+        "pkg:npm/picomatch@4.0.7",
+        "pkg:npm/std-env@4.3.0",
+        "pkg:npm/tinybench@6.2.2",
+        "pkg:npm/tinyexec@1.3.1",
+        "pkg:npm/tinyglobby@0.2.17",
+        "pkg:npm/why-is-node-running@3.2.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/w3c-xmlserializer@5.0.0",
+      "depends": [
+        "pkg:npm/xml-name-validator@5.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/webidl-conversions@3.0.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/whatwg-mimetype@4.0.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/whatwg-url@5.0.0",
+      "depends": [
+        "pkg:npm/tr46@0.0.3",
+        "pkg:npm/webidl-conversions@3.0.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/which-boxed-primitive@1.1.1",
+      "depends": [
+        "pkg:npm/is-bigint@1.1.0",
+        "pkg:npm/is-boolean-object@1.2.2",
+        "pkg:npm/is-number-object@1.1.1",
+        "pkg:npm/is-string@1.1.1",
+        "pkg:npm/is-symbol@1.1.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/which-builtin-type@1.2.1",
+      "depends": [
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/function.prototype.name@1.2.0",
+        "pkg:npm/has-tostringtag@1.0.2",
+        "pkg:npm/is-async-function@2.1.1",
+        "pkg:npm/is-date-object@1.1.0",
+        "pkg:npm/is-finalizationregistry@1.1.1",
+        "pkg:npm/is-generator-function@1.1.2",
+        "pkg:npm/is-regex@1.2.1",
+        "pkg:npm/is-weakref@1.1.1",
+        "pkg:npm/isarray@2.0.5",
+        "pkg:npm/which-boxed-primitive@1.1.1",
+        "pkg:npm/which-collection@1.0.2",
+        "pkg:npm/which-typed-array@1.1.24"
+      ]
+    },
+    {
+      "ref": "pkg:npm/which-collection@1.0.2",
+      "depends": [
+        "pkg:npm/is-map@2.0.3",
+        "pkg:npm/is-set@2.0.3",
+        "pkg:npm/is-weakmap@2.0.2",
+        "pkg:npm/is-weakset@2.0.4"
+      ]
+    },
+    {
+      "ref": "pkg:npm/which-typed-array@1.1.24",
+      "depends": [
+        "pkg:npm/available-typed-arrays@1.0.7",
+        "pkg:npm/call-bind@1.0.9",
+        "pkg:npm/call-bound@1.0.4",
+        "pkg:npm/for-each@0.3.5",
+        "pkg:npm/get-proto@1.0.1",
+        "pkg:npm/gopd@1.2.0",
+        "pkg:npm/has-tostringtag@1.0.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/why-is-node-running@3.2.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/workerd@1.20261019.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/wrangler@4.152.0",
+      "depends": [
+        "pkg:npm/@cloudflare%2fkv-asset-handler@0.5.0",
+        "pkg:npm/@cloudflare%2funenv-preset@2.16.2",
+        "pkg:npm/blake3-wasm@2.1.5",
+        "pkg:npm/esbuild@0.28.2",
+        "pkg:npm/miniflare@5.20261019.2-beta",
+        "pkg:npm/path-to-regexp@6.3.0",
+        "pkg:npm/unenv@2.0.0-rc.24",
+        "pkg:npm/workerd@1.20261019.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/wrap-ansi@7.0.0",
+      "depends": [
+        "pkg:npm/ansi-styles@4.3.0",
+        "pkg:npm/string-width@4.2.3",
+        "pkg:npm/strip-ansi@6.0.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/ws@8.23.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/xml-name-validator@5.0.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/xmlchars@2.2.0",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/y18n@5.0.8",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/yargs@17.7.3",
+      "depends": [
+        "pkg:npm/cliui@8.0.1",
+        "pkg:npm/escalade@3.2.0",
+        "pkg:npm/get-caller-file@2.0.5",
+        "pkg:npm/require-directory@2.1.1",
+        "pkg:npm/string-width@4.2.3",
+        "pkg:npm/y18n@5.0.8",
+        "pkg:npm/yargs-parser@21.1.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/yargs-parser@21.1.1",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/cliui@8.0.1",
+      "depends": [
+        "pkg:npm/string-width@4.2.3",
+        "pkg:npm/strip-ansi@6.0.1",
+        "pkg:npm/wrap-ansi@7.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/youch@4.1.0-beta.10",
+      "depends": [
+        "pkg:npm/@poppinss%2fcolors@4.1.6",
+        "pkg:npm/@poppinss%2fdumper@0.6.5",
+        "pkg:npm/@speed-highlight%2fcore@1.2.24",
+        "pkg:npm/cookie@1.1.1",
+        "pkg:npm/youch-core@0.3.3"
+      ]
+    },
+    {
+      "ref": "pkg:npm/youch-core@0.3.3",
+      "depends": [
+        "pkg:npm/@poppinss%2fexception@1.2.3",
+        "pkg:npm/error-stack-parser-es@1.0.5"
+      ]
+    },
+    {
+      "ref": "pkg:npm/zod@4.6.7",
+      "depends": []
+    },
+    {
+      "ref": "pkg:npm/zod-to-json-schema@3.25.2",
+      "depends": []
     }
   ]
 }
