@@ -77,7 +77,7 @@ jobs:
           exit 0
 
       - name: Generate CycloneDX 1.6 from the installed dependency tree
-        run: npx --yes @cyclonedx/cyclonedx-npm@7.0.1 --spec-version 1.6 --no-validate --output-format JSON --output-file max-chess-r1.cdx.json
+        run: npx --yes @cyclonedx/cyclonedx-npm@7.0.1 --spec-version 1.6 --output-reproducible --no-validate --output-format JSON --output-file max-chess-r1.cdx.json
 
       - name: Independently validate CycloneDX schema and document
         run: |
