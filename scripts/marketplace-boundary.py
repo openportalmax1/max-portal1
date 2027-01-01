@@ -86,7 +86,7 @@ def inspect():
             portal_dbs = portal_staging.get("d1_databases", [])
             portal_migration = Path("apps/portal/d1/migrations")
             portal_files = sorted(portal_migration.glob("*.sql")) if portal_migration.exists() else []
-            portal_sql = "\\n".join(file.read_text(encoding="utf8") for file in portal_files)
+            portal_sql = "\n".join(file.read_text(encoding="utf8") for file in portal_files)
             portal_forbidden = ("customer_accounts", "customer_sessions", "login_challenges", "sovereign_customer_sessions",
                                 "marketplace_orders", "customer_library", "marketplace_reviews", "marketplace_downloads",
                                 "marketplace_seller_submissions", "marketplace_owner_submissions", "chess_reviews",
@@ -111,7 +111,7 @@ def inspect():
             migration = Path("apps/marketplace/d1/migrations")
             migration_files = sorted(migration.glob("*.sql")) if migration.exists() else []
             forbidden = ("products", "staff_sessions", "factory_runs", "security_audit", "access_audit")
-            sql = "\\n".join(file.read_text(encoding="utf8") for file in migration_files)
+            sql = "\n".join(file.read_text(encoding="utf8") for file in migration_files)
             safe = (
                 app.get("account_id") == "3967f13e9c6ce899f4e177c113734a1e"
                 and app.get("workers_dev") is True
