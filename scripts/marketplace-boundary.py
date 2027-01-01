@@ -108,7 +108,7 @@ def inspect():
             edge("Portal isolated staging schema", "storage", "verified" if portal_safe else "mismatch",
                  "Portal authority and customer Marketplace data must use distinct staging D1 schemas.",
                  "Keep Portal's Factory and orchestration tables while excluding all customer-owned Marketplace tables.", "Portal-OS1")
-            origin = "https://marketplace-staging.openportalmax1.workers.dev"
+            origin = "https://marketplace-staging.invalid"
             worker_source = Path("apps/worker/src/marketplace-worker.ts").read_text(encoding="utf8")
             migration = Path("apps/marketplace/d1/migrations")
             migration_files = sorted(migration.glob("*.sql")) if migration.exists() else []
@@ -116,7 +116,7 @@ def inspect():
             sql = "\n".join(file.read_text(encoding="utf8") for file in migration_files)
             safe = (
                 app.get("account_id") == "3967f13e9c6ce899f4e177c113734a1e"
-                and app.get("workers_dev") is True
+                and app.get("workers_dev") is False
                 and app.get("preview_urls") is False
                 and len(dbs) == 1
                 and dbs[0].get("database_id") == "6ccc577c-aece-449f-b4b2-825c1dc616fe"
