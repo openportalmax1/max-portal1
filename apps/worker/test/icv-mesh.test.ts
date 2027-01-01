@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { FiveIcvMesh } from "../src/icvs/mesh/orchestrator";
 import { calculateBeq } from "../src/icvs/mesh/beq";
 import { CiebMeshMemory } from "../src/icvs/mesh/memory";
-import { registerFiveIcvIdentities } from "../src/icvs/mesh/runtime-adapter";
+import { createRuntimeBackedFiveIcvHandlers, registerFiveIcvIdentities } from "../src/icvs/mesh/runtime-adapter";
+import { ICVLifecycle } from "../src/icvs/runtime/lifecycle";
+import { ICVExecutionService } from "../src/icvs/runtime/execution";
 import { ICVRegistry } from "../src/icvs/runtime/registry";
 import type { CiebContribution, CiebMission, FiveIcvHandlers } from "../src/icvs/mesh/types";
 
@@ -78,6 +80,7 @@ describe("CIEB five-ICV coordinator", () => {
     memory.append({ runId: "r", taskId: "t", lane: "risk", visibility: "synthesiser_only", content: "restricted", sourceRefs: [], createdAt: new Date().toISOString() });
     expect(memory.readForLane("researcher", "r")).toHaveLength(0);
     expect(memory.readForLane("synthesiser", "r")).toHaveLength(1);
+    expect(() => memory.append({ runId: "r", taskId: "t", lane: "risk", visibility: "synthesiser_only", content: "forged", sourceRefs: [], createdAt: new Date().toISOString() })).toThrow();
     const registry = new ICVRegistry();
     const registered = registerFiveIcvIdentities(registry);
     expect(registered).toHaveLength(5);
@@ -86,6 +89,29 @@ describe("CIEB five-ICV coordinator", () => {
       "max-chess-cieb-risk", "max-chess-cieb-synthesiser",
     ]);
     expect(registered.every((item) => item.state === "registered")).toBe(true);
+  });
+
+  it("bridges identities through the existing lifecycle and trusted execution service", async () => {
+    const registry = new ICVRegistry();
+    const registered = registerFiveIcvIdentities(registry);
+    const lifecycle = new ICVLifecycle(registry);
+    const execution = new ICVExecutionService(registry, lifecycle);
+    const runtimeHandlers = createRuntimeBackedFiveIcvHandlers(execution);
+    await expect(runtimeHandlers.architect.execute({ mission, budget: { computeUnits: 20, timeMs: 1000 }, memory: [] })).rejects.toThrow();
+    for (const icv of registered) {
+      lifecycle.transition(icv.id, "training");
+      lifecycle.transition(icv.id, "validated");
+      lifecycle.transition(icv.id, "certified");
+      lifecycle.transition(icv.id, "deployed");
+      execution.bind(icv.id, async () => ({
+        output: icv.id.endsWith("synthesiser")
+          ? { lane: "synthesiser", summary: "Runtime synthesis", integratedFindings: [], acceptedEvidence: [], conflicts: [], unresolved: [], usage }
+          : { lane: icv.id.endsWith("architect") ? "architect" : icv.id.endsWith("researcher") ? "researcher" : icv.id.endsWith("market") ? "market" : "risk", summary: "Runtime contribution", evidence: [], assumptions: [], unresolved: [], usage },
+        confidence: 0.9,
+      }));
+    }
+    const result = await runtimeHandlers.architect.execute({ mission, budget: { computeUnits: 20, timeMs: 1000 }, memory: [] });
+    expect(result.lane).toBe("architect");
   });
 
   it("calculates normalised BEQ and rejects out-of-range scores", () => {
