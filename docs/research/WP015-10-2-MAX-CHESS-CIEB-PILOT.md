@@ -95,3 +95,16 @@ The implementation must not write to production MAX-CHESS data, alter chess rule
 - Equal-budget generic and specialist baseline arms exist before any comparative claim.
 - Test suite passes and reviewer findings are resolved.
 - Human MAX-STANDARDS and release-owner acceptance remains separate.
+
+
+## Build and preview evidence
+
+Cloudflare Workers Builds observed build `2b3a118f-2653-4e66-8d71-da7019fb159b` for this PR head `55aae0160f1f8b59caa14c96057c7fc1018551ff`:
+
+- Dependency installation completed.
+- The configured `npm run build` command completed successfully. Both Portal Pages and Marketplace build steps ran; the output included the Three.js/WebGL chess scene assets.
+- The subsequent `npx wrangler preview` command failed before producing a preview because the root `wrangler.toml` account ID `99960cd7f2ea8da54f2a37fa3d8beda3` does not match the authenticated Cloudflare account `3967f13e9c6ce899f4e177c113734a1e`. Wrangler returned authentication error 10000.
+- Build outcome: **FAIL** at preview/deploy stage; **build command PASS**. No preview URL or deployment was produced.
+- This build does not run `npm test` or the Worker TypeScript typecheck; therefore the new ICV coordinator tests and Worker strict typecheck remain UNVERIFIED.
+
+This is the same class of target-account reconciliation blocker recorded in WP015.10. It must be corrected only through an explicitly scoped staging target/configuration; do not replace production or legacy account IDs blindly.
