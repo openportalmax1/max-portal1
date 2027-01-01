@@ -132,3 +132,17 @@ No scale-up follows from one successful conceptual run. No claim of BEMAX superi
 The current connected GitHub/Cloudflare tools do not themselves provide a verified five-lane ICV runtime with complete message, memory and token accounting. The next engineering task is to implement or connect the minimal traceable prototype, then verify the instrumentation before collecting comparative results.
 
 No production deployment, migration, live payment, merge or MAX-CHESS release is authorized by this protocol.
+
+
+## 12. Updated source evidence and implementation boundary
+
+Repository: `openportalmax1/max-portal1`  
+Inspected source baseline: `84cfe903daf8fc238dc077580c93f3f229bd2aa9`
+
+- ICV runtime: `apps/worker/src/icvs/runtime/types.ts`, `registry.ts`, `lifecycle.ts`, `execution.ts`, `metrics.ts`; administrative route `apps/worker/src/routes/icv-registry.ts`; tests `apps/worker/test/icv-foundation.test.ts`.
+- The execution service requires a deployed lifecycle state and a trusted handler bound to an ICV. The runtime classes are source implementation, not proof that named five-ICV experiment lanes are registered, deployed, permissioned and wired.
+- The current execution result schema records task ID, success, output, duration and confidence; the metrics window retains bounded execution samples. This is not full CIEB telemetry: token accounting, message traces, memory provenance, tool costs, per-lane compute and independent scoring still need instrumentation.
+- MAX SIM includes a deterministic engine and process-local API service. The BEMAX adapter currently retrieves the latest completed scenario; it does not author or execute a new scenario itself. The seeded Scenario Lab is a bounded toy model and must not be mistaken for MAX-CHESS simulation qualification.
+- ICV identity and permission semantics must be distinguished from specialist ICVs as assigned execution capabilities. Those specialist ICVs are not synonymous with the ten MAX// domain units; they are execution lanes that may invoke domain capabilities through governed contracts.
+
+**Updated disposition:** IMPLEMENTATION COMPONENTS RECOVERED / FIVE-LANE INTEGRATION AND EXPERIMENTAL INSTRUMENTATION NOT VERIFIED / EMPIRICAL RUN NOT STARTED.
