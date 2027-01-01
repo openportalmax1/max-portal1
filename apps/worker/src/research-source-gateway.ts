@@ -1,8 +1,9 @@
 import { approvedWebUrl } from "./bemax/web/domain-reader.js";
 import { boundedJson, retryAfterSeconds, sanitizeExternalText } from "./bemax/web/search.js";
 export { WebDomainReader } from "./bemax/web/domain-reader.js";
+export { ResearchReaderQuota } from "./research-reader-quota.js";
 
-type Env = { WEB_DOMAIN_READER?: DurableObjectNamespace; WEB_ALLOWED_DOMAINS?: string; RESEARCH_SOURCE_CATALOG?: string };
+type Env = { WEB_DOMAIN_READER?: DurableObjectNamespace; RESEARCH_READER_QUOTA?: DurableObjectNamespace; WEB_ALLOWED_DOMAINS?: string; RESEARCH_SOURCE_CATALOG?: string };
 type CatalogEntry = { url:string; title:string; source:string; publishedAt:string; keywords:string[] };
 const stopwords = new Set(["research","about","the","and","for","with","from","into","this","that","what","when","where","does","are"]);
 const words = (value:string) => [...new Set((value.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? []).filter((item)=>!stopwords.has(item)))].slice(0,30);
@@ -42,7 +43,7 @@ export async function searchCuratedResearch(request:Request, env:Env, quota?:Dur
     const query=(body as {query:string}).query.trim(), terms=words(query);
     if (!query || query.length>400 || terms.length===0) return Response.json({error:"Invalid query"},{status:400});
     const entries=catalog(env);
-    if (!entries || !env.WEB_DOMAIN_READER) return Response.json({error:"Research source service is not configured"},{status:503});
+    if (!entries || !env.WEB_DOMAIN_READER || !quota) return Response.json({error:"Research source service is not configured"},{status:503});
     const ranked=entries.map((item,index)=>({item,index,score:terms.filter((term)=>words([item.title,item.source,...item.keywords].join(" ")).includes(term)).length}))
       .filter((entry)=>entry.score>0).sort((a,b)=>b.score-a.score || a.index-b.index);
     const hosts=new Set<string>();
@@ -81,4 +82,4 @@ export async function searchCuratedResearch(request:Request, env:Env, quota?:Dur
     return Response.json({results},{headers:{"Cache-Control":"no-store"}});
 }
 
-export default { fetch(request:Request, env:Env):Promise<Response> { return searchCuratedResearch(request, env); } } satisfies ExportedHandler<Env>;
+export default { fetch(request:Request, env:Env):Promise<Response> { return searchCuratedResearch(request, env, env.RESEARCH_READER_QUOTA); } } satisfies ExportedHandler<Env>;
