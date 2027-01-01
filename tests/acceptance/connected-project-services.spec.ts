@@ -7,9 +7,8 @@ import { handleProjectICV } from "../../apps/worker/src/project-icv-gateway";
 import type { Env } from "../../apps/worker/src/types";
 
 it("coordinates research and three model ICVs through private service contracts and reviews",async()=>{
-  const bindings=env as unknown as Env & {TEST_MIGRATIONS:D1Migration[];TEST_RUNTIME_SEED:string};
+  const bindings=env as unknown as Env & {TEST_MIGRATIONS:D1Migration[]};
   await applyD1Migrations(bindings.DB,bindings.TEST_MIGRATIONS);
-  await bindings.DB.exec(bindings.TEST_RUNTIME_SEED);
   const now=new Date().toISOString();
   for (const [id,role] of [["research-icv","research"],["analysis-icv","analysis"],["writer-icv","writing"],["review-icv","review"]]) {
     await bindings.DB.prepare("INSERT INTO icv_registry(id,name,role,domain,status,supervisor,updated_by,created_at,updated_at) VALUES(?,?,?,'global','inactive','governor','governor',?,?)").bind(id,id,role,now,now).run();
