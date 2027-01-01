@@ -1,4 +1,3 @@
-export * from "./types";
-export * from "./memory";
-export * from "./beq";
-export * from "./orchestrator";
+export * from "./types.js";
+export * from "./orchestrator.js";
+export * from "./beq.js";
