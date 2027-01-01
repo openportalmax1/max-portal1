@@ -107,3 +107,15 @@ The CodeRabbit check run for the candidate completed with conclusion `neutral`, 
 - Public R1 release: **NO-GO**.
 
 No account configuration was changed, no workflow was dispatched, no PR was merged, and no production deployment, migration or live-money operation was performed.
+
+
+## 8. Read-only Cloudflare resource inventory addendum
+
+A read-only inventory was run against connected account `3967f13e9c6ce899f4e177c113734a1e` after the preview failure:
+
+- Worker scripts returned: 1 total; matching Worker `max-portal1` exists in this account.
+- D1 databases returned: 0 total; no Portal/Marketplace/Chess D1 database is present in this account inventory.
+
+This confirms that the connected account contains the `max-portal1` Worker but does not contain the D1 database referenced by the repository's `wrangler.toml` and `wrangler.marketplace.toml` (`portal-os1-production4-db`, ID `0d802639-b961-46b1-980a-e08e726a3c81`). It reinforces that changing only the account ID would be unsafe and could break resource bindings. The legacy account's resource inventory is not accessible through the current connection, so ownership/location of the referenced D1 database remains unverified.
+
+**Action:** keep the account and resource IDs unchanged until the owner confirms the authoritative Cloudflare account and a complete mapping of Worker, D1, Durable Object namespaces, services, routes, environments and secrets. No resource was created, migrated, rebound or modified during this inventory.
