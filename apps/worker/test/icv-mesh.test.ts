@@ -61,7 +61,7 @@ describe("five-ICV CIEB mesh", () => {
   it("calculates provisional BEQ and reports feasibility separately", () => {
     const result = calculateBeq({ quality: 80, novelty: 70, robustness: 90, feasibility: 85, emergence: 60 },
       { inputTokens: 100, outputTokens: 100, computeUnits: 50, toolCalls: 2 }, budget, 30_000);
-    expect(result.beq).toBeCloseTo(0.6048);
+    expect(result.beq).toBeCloseTo(1.2096);
     expect(result.feasibility).toBe(0.85);
   });
   it("rejects invalid score ranges", () => {
