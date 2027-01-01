@@ -9,9 +9,10 @@ test("Marketplace staging migration is independently executable and contains onl
   db.exec("PRAGMA foreign_keys = ON");
   const directory = "apps/marketplace/d1/migrations";
   const migrations = readdirSync(directory).filter((name) => name.endsWith(".sql")).sort();
-  assert.equal(migrations.length, 9, "expected the reviewed Marketplace migration set");
+  assert.equal(migrations.length, 10, "expected the reviewed Marketplace migration set plus its owned commerce-control migration");
   assert.ok(migrations.includes("0006_ecosystem.sql"));
   assert.ok(migrations.includes("0059_marketplace_publications.sql"));
+  assert.ok(migrations.includes("0061_marketplace_commerce_control.sql"));
   for (const migration of migrations) {
     const sql = readFileSync(directory + "/" + migration, "utf8");
     db.exec("BEGIN;\n" + sql + "\nCOMMIT;");
@@ -40,6 +41,8 @@ test("Marketplace staging migration is independently executable and contains onl
     "marketplace_opportunities",
     "marketplace_opportunity_activity",
     "commerce_events",
+    "marketplace_commerce_control",
+    "marketplace_commerce_control_events",
   ]) assert.ok(tables.has(name), "missing Marketplace-owned table: " + name);
 
   for (const forbidden of [
@@ -51,6 +54,13 @@ test("Marketplace staging migration is independently executable and contains onl
   ]) assert.equal(tables.has(forbidden), false, "Portal-owned table leaked into Marketplace: " + forbidden);
 
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
+  assert.deepEqual(db.prepare("SELECT state,source,proof_digest,verified_at,valid_until FROM marketplace_commerce_control WHERE id=1").get(), {
+    state: "hold", source: "bootstrap", proof_digest: null, verified_at: null, valid_until: null,
+  });
+  assert.equal(db.prepare("SELECT EXISTS(SELECT 1 FROM marketplace_commerce_control WHERE id=1 AND state='clear' AND source='portal-governor' AND proof_digest IS NOT NULL AND verified_at IS NOT NULL AND valid_until>CURRENT_TIMESTAMP) AS clear").get().clear, 0);
+  assert.throws(() => db.prepare("UPDATE marketplace_commerce_control SET state='clear',source='bootstrap' WHERE id=1").run(), /verified Portal Governor clearance required/);
+  assert.throws(() => db.prepare("DELETE FROM marketplace_commerce_control WHERE id=1").run(), /commerce control state is immutable/);
+
   assert.deepEqual(db.prepare("SELECT environment,mode FROM marketplace_domain WHERE id=1").get(), {
     environment: "staging",
     mode: "disposable",
