@@ -31,7 +31,7 @@ it("reads dedicated catalog and v2 telemetry through Marketplace without using M
     catalog: { teams: before }, v2Telemetry: { leaderboard: [] },
   });
   const response = await marketplace.fetch(new Request(origin + path, { headers: { Origin: origin } }), {
-    DB, MARKETPLACE_DB: PAYMENT_TEST_DB, MARKETPLACE_DOMAIN: "staging", ENVIRONMENT: "staging", MARKETPLACE_ORIGIN: origin, ALLOWED_ORIGINS: origin, SPORTS_TELEMETRY_TOKEN: grant,
+    MARKETPLACE_DB: PAYMENT_TEST_DB, MARKETPLACE_DOMAIN: "staging", ENVIRONMENT: "staging", MARKETPLACE_ORIGIN: origin, ALLOWED_ORIGINS: origin, SPORTS_TELEMETRY_TOKEN: grant,
     SPORTS_API: { fetch: (req: Request) => stagingRead(req, bindings) } as unknown as Fetcher,
   });
   expect(response.status).toBe(200);
