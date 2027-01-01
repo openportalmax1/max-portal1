@@ -70,6 +70,27 @@ describe("CIEB five-ICV coordinator", () => {
     expect(visibleRecords).toBe(4);
   });
 
+  it("accumulates shared memory and handoff trace across sequential tasks in one experiment run", async () => {
+    const mesh = new FiveIcvMesh();
+    let researcherMemory = 0;
+    let synthesisMemory = 0;
+    const configured = handlers();
+    configured.researcher = { execute: async ({ memory }) => { researcherMemory = memory.length; return contribution("researcher"); } };
+    configured.synthesiser = { execute: async ({ memory, contributions }) => {
+      synthesisMemory = memory.length;
+      return { lane: "synthesiser", summary: "Integrated assessment", integratedFindings: contributions.map((item) => item.summary), acceptedEvidence: contributions.flatMap((item) => item.evidence), conflicts: [], unresolved: [], usage };
+    } };
+    await mesh.run("arm-icv-rep-1", mission, { computeUnits: 100, timeMs: 5000 }, configured);
+    const secondMission = { ...mission, taskId: "CH-R1-3D-QUALIFICATION" };
+    const second = await mesh.run("arm-icv-rep-1", secondMission, { computeUnits: 100, timeMs: 5000 }, configured);
+    expect(researcherMemory).toBe(4);
+    expect(synthesisMemory).toBe(8);
+    expect(second.memory).toHaveLength(10);
+    expect(second.handoffTrace).toHaveLength(20);
+    expect(second.handoffTrace.some((event) => event.taskId === mission.taskId)).toBe(true);
+    expect(second.handoffTrace.some((event) => event.taskId === secondMission.taskId)).toBe(true);
+  });
+
   it("preserves lane failure without fabricating evidence", async () => {
     const configured = handlers();
     configured.market = { execute: async () => { throw new Error("adapter unavailable"); } };

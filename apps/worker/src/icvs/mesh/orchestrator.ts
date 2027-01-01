@@ -46,6 +46,9 @@ function validateSynthesis(value: CiebSynthesis): void {
 
 /** Injected handlers keep provider choice outside this deterministic coordinator. */
 export class FiveIcvMesh {
+  private readonly handoffLedger: CiebHandoffRecord[] = [];
+  private handoffSequence = 0;
+
   constructor(private readonly memory = new CiebMeshMemory()) {}
 
   async run(runId: string, mission: CiebMission, budget: CiebBudget, handlers: FiveIcvHandlers): Promise<CiebRunResult> {
@@ -57,7 +60,9 @@ export class FiveIcvMesh {
     const usage = zeroUsage();
     const handoffTrace: CiebHandoffRecord[] = [];
     const recordHandoff = (from: CiebHandoffRecord["from"], to: CiebHandoffRecord["to"], phase: CiebHandoffRecord["phase"], outcome: CiebHandoffRecord["outcome"]) => {
-      handoffTrace.push(Object.freeze({ sequence: handoffTrace.length + 1, runId, taskId: mission.taskId, from, to, phase, outcome, createdAt: new Date().toISOString() }));
+      const record = Object.freeze({ sequence: ++this.handoffSequence, runId, taskId: mission.taskId, from, to, phase, outcome, createdAt: new Date().toISOString() });
+      this.handoffLedger.push(record);
+      handoffTrace.push(record);
       usage.messages++;
     };
 
@@ -130,7 +135,7 @@ export class FiveIcvMesh {
 
     return {
       runId, missionId: mission.id, taskId: mission.taskId, status, contributions, synthesis,
-      memory: this.memory.snapshot(runId), handoffTrace: Object.freeze([...handoffTrace]),
+      memory: this.memory.snapshot(runId), handoffTrace: Object.freeze(this.handoffLedger.filter((event) => event.runId === runId)),
       usage, elapsedMs, handoffs: successfulLanes + (synthesis ? 1 : 0), budget,
     };
   }
