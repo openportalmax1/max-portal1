@@ -19,8 +19,8 @@ if (!sql.includes("CREATE TABLE marketplace_domain") || !sql.includes("'disposab
   throw new Error("Marketplace schema boundary or commerce event journal is incomplete");
 
 const directory = join("apps", "marketplace", "d1", "migrations");
+await rm(directory, { recursive: true, force: true });
 await mkdir(directory, { recursive: true });
-await rm(join(directory, "0001_marketplace_staging.sql"), { force: true });
 for (const migration of isolated) {
   const fileName = migration.name.endsWith(".sql") ? migration.name : migration.name + ".sql";
   const migrationSql = migration.queries.map((query) => query.trim()).filter(Boolean).join("\n") + "\n";
