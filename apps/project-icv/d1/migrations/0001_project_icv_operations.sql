@@ -1,4 +1,3 @@
--- Project ICV owns its idempotency journal. No Portal-owned table is referenced.
 CREATE TABLE project_icv_operations (
   step_id TEXT PRIMARY KEY,
   project_id TEXT NOT NULL,
