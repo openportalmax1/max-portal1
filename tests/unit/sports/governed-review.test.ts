@@ -140,7 +140,8 @@ async function fixture() {
       facts: [],
       exposures: [],
       panels: [],
-    }) as Awaited<ReturnType<NonNullable<Parameters<typeof sportsReview>[4]>>>);
+    }) as Awaited<ReturnType<NonNullable<Parameters<typeof sportsReview>[4]>>>,
+    (() => ({ frames: [1, 2] })) as unknown as Parameters<typeof sportsReview>[5]);
   };
   function transition(by: string, next: "reviewed" | "granted" | "revoked") {
     if (
