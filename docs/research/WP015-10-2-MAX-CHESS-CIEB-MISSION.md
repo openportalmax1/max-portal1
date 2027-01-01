@@ -52,18 +52,28 @@ Deliver:
 
 The first experiment compares:
 
-- **Arm A — Generic swarm:** 25 generic workers, no shared persistent memory beyond task packet.
-- **Arm B — Specialist swarm:** 5 role-specialist workers, shared task brief and explicit handoffs, no identity-bound lane memory.
-- **Arm C — ICV mesh:** the five governed ICV lanes above, identity-bound lane memory, provenance, permissions, parallel analysis and controlled synthesis.
+- **Arm A — Generic-25:** 25 general-purpose agents; no identity-bound lane memory.
+- **Arm B — Generic-100:** 100 general-purpose agents; scaling/coordination control, no identity-bound lane memory.
+- **Arm C — Specialist-5:** five role-specialist agents with the same five remits, shared task brief and explicit handoffs, but no identity-bound ICV governance/memory.
+- **Arm D — ICV-5:** the five governed ICV lanes above, identity-bound memory, provenance, permissions, parallel analysis and controlled synthesis.
 
-All arms receive the exact same task, source snapshot, external-tool permissions and maximum total budget. A fourth single-agent baseline may be added as a diagnostic, not substituted for the three primary arms.
+All four arms receive the same task, frozen source snapshot, provider/model version, external-tool permissions, maximum token allowance and aggregate compute budget (proposed starting cap: 100 compute units per task-run). Agent count does not increase the budget. Randomize arm order and preserve raw traces.
 
-## 6. Initial controlled run design
+## 6. Controlled run design
 
-- 10 frozen MAX-CHESS tasks, including architecture recovery, 3D acceptance, engine/QGA boundary, identity/security, deployment, revenue readiness, tournament economics, MAX SIM scenario design, failure analysis and integrated release planning.
-- 3 repetitions per task per arm: 90 planned task-runs.
-- Randomize run order and blind output labels before scoring.
-- Equal aggregate compute/token/tool budget per task-run; report both budget and actual consumption.
+### Stage A — harness and scoring smoke test
+
+- 10 matched MAX-CHESS tasks (one from each initial domain/category), one repetition per task per arm.
+- Four arms produce 40 task-runs (10 × 1 × 4).
+- Purpose: verify adapter correctness, trace completeness, budget accounting, scoring rubric and reproducibility. This stage is not sufficient for an architecture superiority claim.
+
+### Stage B — confirmatory 100-task benchmark
+
+- 100 frozen MAX-CHESS tasks: 10 task categories × 10 pre-registered variants.
+- 3 repetitions per task per arm across four arms: 1,200 task-runs (100 × 3 × 4).
+- Every arm receives the identical task instances and frozen source snapshot.
+- Randomize arm order and blind output labels before independent scoring.
+- Hold provider/model version, external-tool permissions, maximum token allowance and aggregate compute budget equal; proposed starting cap is 100 compute units per task-run. Report budget and actual consumption.
 - No arm may access another arm's private output or run memory.
 - Independent reviewers score quality, novelty, robustness, feasibility and emergence against predeclared rubrics.
 - Record completion time, tokens, compute units, tool calls, messages/handoffs, duplicate work, unresolved conflicts, evidence coverage and recovery events.

@@ -122,7 +122,7 @@ The objective is to identify a controlled route to revenue without making full M
 - **Comparative experiment:** NOT STARTED. Generic and specialist baseline adapters, equal-budget run harness, independent scoring and raw telemetry still required.
 - **Historical Run 001/002:** illustrative only; do not use their scores as evidence.
 
-The first empirical batch remains 10 frozen tasks × 3 repetitions × 3 arms = 90 task-runs. Before collection, freeze the task corpus, prompts, budgets, provider/model versions, tool permissions, scoring rubric, duplicate-work protocol and BEQ formula. Report raw metrics and confidence intervals; do not declare an architecture winner from a single task or one run.
+The experiment is staged: Stage A uses 10 matched tasks × 1 repetition × 4 arms = 40 smoke-test runs; Stage B uses 100 matched tasks × 3 repetitions × 4 arms = 1,200 confirmatory task-runs. The four arms are Generic-25, Generic-100, Specialist-5 and ICV-5. The proposed starting cap is 100 compute units per task-run, held constant across arms. Before collection, freeze the task corpus, prompts, budgets, provider/model versions, tool permissions, scoring rubric, duplicate-work protocol and BEQ formula. Report raw metrics and confidence intervals; do not declare an architecture winner from a single task or one run.
 
 ## 8. Immediate decisions requested from the MAX// governance path
 

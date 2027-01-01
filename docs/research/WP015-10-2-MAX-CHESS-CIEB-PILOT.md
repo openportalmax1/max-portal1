@@ -23,20 +23,27 @@ The first four lanes execute concurrently. The Synthesiser receives their struct
 
 ## Experiment design
 
-### Three comparison arms
+### Four comparison arms
 
-1. **Generic swarm:** 25 general-purpose agents.
-2. **Specialist swarm:** 5 specialist agents with separate role prompts and no shared ICV governance layer.
-3. **ICV mesh:** the five identities above, with governed task boundaries, provenance, shared-memory policy and synthesis.
+1. **Generic-25:** 25 general-purpose agents.
+2. **Generic-100:** 100 general-purpose agents as a scaling/coordination control.
+3. **Specialist-5:** five role-specialist agents with the same five remits, but without identity-bound ICV governance and memory.
+4. **ICV-5:** the five identities above, with governed task boundaries, provenance, permissioned memory, parallel analysis and synthesis.
 
-The initial software implementation in this branch is only the ICV mesh orchestration contract. Baseline adapters must be implemented separately; do not manufacture comparative results from the mesh alone.
+The current branch implements only the ICV mesh coordinator and adapter to the existing ICV runtime. Generic and specialist baseline adapters must be implemented separately; do not manufacture comparative results from the ICV mesh alone.
 
-### Planned sample
+### Stage A — harness and scoring smoke test
 
-- 10 frozen MAX-CHESS tasks.
-- 3 repetitions per task and per arm.
-- 90 planned task-runs (10 × 3 × 3).
-- Same source revision, task specification, maximum token allowance, compute-unit budget and timeout for all arms.
+- 10 matched MAX-CHESS tasks, one repetition per task per arm.
+- 40 planned task-runs (10 × 1 × 4).
+- Purpose: validate instrumentation, adapter correctness, scoring rubrics and reproducibility; not to claim superiority.
+
+### Stage B — confirmatory 100-task benchmark
+
+- 100 frozen MAX-CHESS task instances, built from 10 categories × 10 pre-registered variants.
+- 3 repetitions per task per arm across four arms.
+- 1,200 planned task-runs (100 × 3 × 4).
+- Same source revision, task specification, provider/model version, tool permissions, maximum token allowance and aggregate compute budget for all arms. Proposed starting cap: 100 compute units per task-run; agent count does not increase the cap.
 - Randomised arm order within each task/repetition.
 - Independent blinded scoring; report inter-rater agreement and adjudication.
 - Preserve raw prompts, responses, tool traces, timestamps, token counts, compute accounting, memory events and scoring sheets.
@@ -80,7 +87,7 @@ Implementation normalises Q, N, R and ES from 0–100 to 0–1. Compute and time
 
 ## Implementation boundary
 
-The code in `apps/worker/src/icvs/mesh/` provides injected five-lane handler contracts, four-lane concurrent execution, synthesis, immutable run-scoped append-only memory (analytical lanes read shared records; Synthesiser reads all lane records), handler-reported provider usage, orchestrator-counted request/response messages and memory reads/writes, run-scoped task IDs, and a BEQ calculator. `runtime-adapter.ts` registers five distinct identities in the existing `ICVRegistry` and bridges handler execution through `ICVExecutionService`; execution still requires lifecycle state `deployed` and a trusted handler binding. This branch's tests exercise that lifecycle gate synthetically, but no tests have yet been executed in this session. The adapter does not call an LLM provider or connect to deployed D1 registrations. Hard execution timeout/cancellation is not implemented; budget/time overruns are detected after handler completion. Synthetic tests are not performance evidence.
+The code in `apps/worker/src/icvs/mesh/` provides injected five-lane handler contracts, four-lane concurrent execution, synthesis, immutable run-scoped append-only memory (analytical lanes read shared records; Synthesiser reads all lane records), handler-reported provider usage, orchestrator-counted request/response messages and memory reads/writes, run-scoped task IDs, and a BEQ calculator. `runtime-adapter.ts` registers five distinct identities in the existing `ICVRegistry` and bridges handler execution through `ICVExecutionService`; execution still requires lifecycle state `deployed` and a trusted handler binding. The test suite now includes a synthetic full five-lane run through that lifecycle and trusted-handler path, but automated tests and Worker strict typecheck have not yet been executed. The adapter does not call an LLM provider or connect to deployed D1 registrations. Hard execution timeout/cancellation is not implemented; budget/time overruns are detected after handler completion. Synthetic tests are not performance evidence.
 
 The implementation must not write to production MAX-CHESS data, alter chess rules or claim MAX-QGA validation. It is isolated on a feature branch pending tests and review. No production deployment, migration or merge is authorised by this package.
 
