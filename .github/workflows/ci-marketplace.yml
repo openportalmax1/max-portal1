@@ -51,10 +51,16 @@ jobs:
       - name: Build Marketplace bundle
         run: npm run build:marketplace
 
-      - name: Export isolated staging schema
+      - name: Export isolated Portal staging schema
+        run: node scripts/export-portal-staging-migration.mjs staging
+
+      - name: Validate isolated Portal staging schema
+        run: node --test tests/migrations/portal-isolated-schema.spec.mjs
+
+      - name: Export isolated Marketplace staging schema
         run: node scripts/export-marketplace-staging-migration.mjs staging
 
-      - name: Validate isolated staging schema
+      - name: Validate isolated Marketplace staging schema
         run: node --test tests/migrations/marketplace-isolated-schema.spec.mjs
 
       - name: Enforce staging route and infrastructure boundary
