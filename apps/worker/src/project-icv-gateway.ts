@@ -17,7 +17,7 @@ type ProjectIcvBody = {
   icvId:string; capability:string; stepKey:string; task:string; leaseExpiresAt:string;
   maxLayer:MaxLayerInput; reviewedInputs:Array<{stepKey:string;summary:string;payload:Record<string,unknown>}>;
 };
-type Operation = { request_hash:string;status:"running"|"completed"|"uncertain";response:string|null;lease_until:string };
+type Operation = { request_hash:string;model:string;status:"running"|"completed"|"uncertain";response:string|null;lease_until:string };
 const validId=(value:unknown):value is string=>typeof value==="string" && /^[A-Za-z0-9_-]{1,120}$/.test(value);
 const validActor=(value:unknown):value is string=>typeof value==="string" && value.trim().length>0 && value.length<=120 && !/[\u0000-\u001f]/.test(value);
 export const gatewayTargets = Object.freeze({analysis:"analysis-icv",writing:"writer-icv",review:"review-icv"});
@@ -81,7 +81,7 @@ export async function handleProjectICV(request:Request, env:Env, ctx:ExecutionCo
   const providerId=env.PROJECT_ICV_PROVIDER_ID ?? "workers-ai";
   const model=env.PROJECT_ICV_MODEL ?? env.BEEMAX_REASONING_MODEL ?? FREE_TIER_BUDGET.defaultModel;
   const isDiscovery=maxLayer?.template===MAX_LAYER && stepKey==="discovery";
-  if (stepKey==="discovery" && !isDiscovery) return json({error:"MAX-LAYER input is missing"},409);
+  if ((stepKey==="discovery" && !isDiscovery) || (maxLayer!==null && stepKey!=="discovery")) return json({error:"MAX-LAYER input is missing or misplaced"},409);
 
   // Lease renewal changes only the authority window, not the operation identity.
   const {leaseExpiresAt:_leaseExpiresAt,...stableBody}=body;
