@@ -139,10 +139,10 @@ export class ExternalSourceRepository {
         }
         return this.db.prepare(
           "INSERT OR IGNORE INTO bemax_external_messages (id,owner_id,batch_id,provider,source_conversation_id,source_message_id,source_parent_id,conversation_title,role,author_name,source_created_at,imported_at,content,part_kinds_json,recipient,content_digest,parser_version,source_filename,status,created_at) SELECT ?,?,?,'openai_chatgpt',?,?,?,?,?,?,?,?,?,?,?,?,?,?,'staged',? WHERE EXISTS (SELECT 1 FROM bemax_external_sources WHERE id=? AND owner_id=? AND status='staged')",
-        ).bind(crypto.randomUUID(), input.ownerId, batchId, message.sourceConversationId, message.sourceMessageId,
+        ).bind(crypto.randomUUID(), input.ownerId, activeBatchId, message.sourceConversationId, message.sourceMessageId,
           message.branchParentId, message.conversationTitle, message.role, message.authorName, message.createdAt,
           importedAt, message.text, JSON.stringify(message.partKinds), message.recipient, message.contentDigest,
-          input.parserVersion, filename, now, batchId, input.ownerId);
+          input.parserVersion, filename, now, activeBatchId, input.ownerId);
       });
       await this.db.batch(statements);
     }
