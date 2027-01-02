@@ -88,6 +88,15 @@ describe("D1MaxLibraryRepository", () => {
     expect(await repo.get("library-owner-c", created.record.id)).toBeNull();
   });
 
+  it("fails closed when current source permission revalidation denies access", async () => {
+    const writer = new D1MaxLibraryRepository(bindings.DB, policy);
+    const created = await writer.create(input("library-owner-permission"));
+    await writer.approveForIndex("library-owner-permission", created.record.id, "scope:owner", "consent:owner");
+    const denied = new D1MaxLibraryRepository(bindings.DB, { authorizeRead: async () => false });
+    expect(await denied.search("library-owner-permission", "source decision")).toEqual([]);
+    expect(await denied.get("library-owner-permission", created.record.id)).toBeNull();
+  });
+
   it("is idempotent for an identical source version and preserves a changed version", async () => {
     const repo = new D1MaxLibraryRepository(bindings.DB, policy);
     const first = await repo.create(input("library-owner-e"));
