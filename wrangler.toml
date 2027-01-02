@@ -1,7 +1,7 @@
 name = "max-portal"
 main = "apps/worker/src/index.ts"
 compatibility_date = "2026-10-26"
-account_id = "99960cd7f2ea8da54f2a37fa3d8beda3"
+account_id = "3967f13e9c6ce899f4e177c113734a1e"
 
 [ai]
 binding = "AI"
@@ -26,7 +26,7 @@ BEEMAX_HIDE_COST_ESTIMATES_IN_UI = "true"
 ALLOWED_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173,https://portal-os1.pages.dev,https://portal-os1-969.pages.dev,https://max-games.pages.dev,https://beemax.maxjurrreau1350.workers.dev,https://max-portal.maxjurrreau1350.workers.dev"
 EXA_SEARCH_ENABLED = "true"
 ICVS_ENABLED = "true"
-CLOUDFLARE_ACCOUNT_ID = "99960cd7f2ea8da54f2a37fa3d8beda3"
+CLOUDFLARE_ACCOUNT_ID = "3967f13e9c6ce899f4e177c113734a1e"
 PROJECT_ICV_EMBEDDED_ENABLED = "true"
 PROJECT_ICV_EXECUTOR_ENABLED = "true"
 PROJECT_ORCHESTRATION_ENABLED = "true"
