@@ -100,18 +100,8 @@ describe("ExternalSourceRepository", () => {
   it("keeps identical export digests isolated across provider lanes", async () => {
     const repo = repository();
     const chatgpt = await repo.stageBatch({ ...input("owner-provider"), contentDigest: digest("4") });
-    const copilot = await repo.stageBatch({
-      ...input("owner-provider"),
-      provider: "microsoft_copilot",
-      contentDigest: digest("4"),
-      sourceFilename: "copilot-export.json",
-    });
-    const gemini = await repo.stageBatch({
-      ...input("owner-provider"),
-      provider: "google_gemini",
-      contentDigest: digest("4"),
-      sourceFilename: "gemini-takeout.json",
-    });
+    const copilot = await repo.stageBatch({ ...input("owner-provider"), provider: "microsoft_copilot", contentDigest: digest("4"), sourceFilename: "copilot-export.json" });
+    const gemini = await repo.stageBatch({ ...input("owner-provider"), provider: "google_gemini", contentDigest: digest("4"), sourceFilename: "gemini-takeout.json" });
     expect(new Set([chatgpt.batch.id, copilot.batch.id, gemini.batch.id]).size).toBe(3);
     expect(chatgpt.batch.provider).toBe("openai_chatgpt");
     expect(copilot.batch.provider).toBe("microsoft_copilot");
