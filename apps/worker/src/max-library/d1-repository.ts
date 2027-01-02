@@ -179,8 +179,8 @@ export class D1MaxLibraryRepository {
       `UPDATE max_library_contributions SET permission_scope_ref=?,consent_ref=?,verification_state=?,
        index_state='indexed',updated_at=? WHERE id=? AND owner_id=? AND revocation_state='active'
        AND rights_basis IN ('user-authored','licensed','authorized-access')
-       AND index_state IN ('quarantined','pending')`,
-    ).bind(permissionScopeRef, consentRef, verificationState, new Date().toISOString(), id, ownerId).run();
+       AND index_state IN ('quarantined','pending') AND (expires_at IS NULL OR expires_at>?)`,
+    ).bind(permissionScopeRef, consentRef, verificationState, new Date().toISOString(), id, ownerId, new Date().toISOString()).run();
     return result.meta.changes === 1;
   }
 
@@ -201,6 +201,8 @@ export class D1MaxLibraryRepository {
 
   async get(ownerId: string, id: string): Promise<MaxLibraryRecord | null> {
     if (!this.readPolicy) return null;
+    bounded(ownerId, 200, "owner");
+    bounded(id, 200, "record ID");
     await this.expireDue(ownerId);
     const row = await this.db.prepare(
       `SELECT * FROM max_library_contributions WHERE id=? AND owner_id=?
@@ -216,6 +218,7 @@ export class D1MaxLibraryRepository {
     await this.expireDue(ownerId);
     bounded(ownerId, 200, "owner");
     bounded(query, 500, "query");
+    if (!Number.isFinite(limit)) throw new Error("Invalid MAX Library result limit");
     const boundedLimit = Math.max(1, Math.min(Math.floor(limit), 50));
     const rows = await this.db.prepare(
       `SELECT * FROM max_library_contributions WHERE owner_id=? AND index_state='indexed'
