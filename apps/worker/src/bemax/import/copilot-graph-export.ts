@@ -105,10 +105,10 @@ export async function parseCopilotGraphInteractionsJson(json: string, options: C
     const body = graphObj(item.body);
     const bodyContent = typeof body?.content === "string" ? body.content : "";
     const contentType = typeof body?.contentType === "string" ? body.contentType.toLowerCase() : "text";
-    const parsedBody = contentType === "html" ? graphHtmlText(bodyContent) : { text: bodyContent.replace(/&lt;attachment\\b[^&]*&gt;.*?&lt;\\/attachment&gt;/gi, " ").trim(), kinds: ["text"] };
+    const parsedBody = contentType === "html" ? graphHtmlText(bodyContent) : { text: bodyContent.replace(/&lt;attachment[^&]*&gt;.*?&lt;\\/attachment&gt;/gi, " ").trim(), kinds: ["text"] };
     const extra: string[] = [];
     const kinds = [...parsedBody.kinds];
-    const attachments = Array.isArray(item.attachments) ? item.attachments : [];
+    const attachments = Array.isArray(item.attachments) ? item.attachments.slice(0, 100) : [];
     for (const rawAttachment of attachments) {
       const attachment = graphObj(rawAttachment);
       if (!attachment) continue;
@@ -120,7 +120,7 @@ export async function parseCopilotGraphInteractionsJson(json: string, options: C
       }
       if (typeof attachment.name === "string" && attachment.name.trim()) extra.push("[Attachment: " + attachment.name.trim().slice(0, 200) + "]");
     }
-    const contexts = Array.isArray(item.contexts) ? item.contexts : [];
+    const contexts = Array.isArray(item.contexts) ? item.contexts.slice(0, 100) : [];
     for (const rawContext of contexts) {
       const context = graphObj(rawContext);
       if (typeof context?.displayName === "string" && context.displayName.trim()) {
@@ -128,7 +128,7 @@ export async function parseCopilotGraphInteractionsJson(json: string, options: C
         kinds.push("context_reference");
       }
     }
-    const links = Array.isArray(item.links) ? item.links : [];
+    const links = Array.isArray(item.links) ? item.links.slice(0, 100) : [];
     for (const rawLink of links) {
       const link = graphObj(rawLink);
       if (typeof link?.displayName === "string" && link.displayName.trim()) {
