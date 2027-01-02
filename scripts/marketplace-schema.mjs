@@ -9,6 +9,7 @@ const customer = new Set([
   "0051",
   "0058",
   "0059",
+  "0061",
 ]);
 export function partition(migrations, environment) {
   if (!["development", "isolated-test", "staging"].includes(environment))
