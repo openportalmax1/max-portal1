@@ -19,7 +19,7 @@ Allow BEEMAX to retrieve owner-authorized historical conversations from ChatGPT,
 
 ### Microsoft Copilot acquisition constraints
 
-Microsoft documents conversation history in Copilot and activity-history export for personal Microsoft accounts. The updated Copilot app documentation says only some users may be eligible to download older interactions. Therefore the bridge must not assume a universal bulk-export endpoint or scrape the signed-in Copilot UI.
+Microsoft's privacy dashboard documents CSV export for personal Copilot apps and separate CSV export choices for Copilot in Microsoft 365 apps / Copilot Chat. The official help page does not publish a stable CSV column schema, so the parser recognizes prompt/response header aliases and rejects unknown schemas. The consumer parser is limited to owner-supplied personal-account exports; work/school exports require the relevant administrator-authorized process. The bridge does not assume a universal bulk-export API or scrape the signed-in Copilot UI.
 
 - Accept only an archive or transcript that the owner explicitly supplies.
 - Record whether the input is an official account activity export or a user-created per-conversation transcript.
@@ -33,7 +33,7 @@ Official references:
 
 ### Google Gemini acquisition constraints
 
-Google documents Gemini Apps data export through Google Takeout. The export workflow must include My Activity and select Gemini Apps activity to obtain chat activity; the standalone Gemini product selection is not assumed to contain all chat transcripts.
+Google documents Gemini Apps data export through Google Takeout. To include chats and prompts, the export must include My Activity and select Gemini Apps activity; the standalone Gemini product selection is for other Gemini data and is not treated as the chat-history source. Google Takeout supports ZIP/TGZ archives and JSON/HTML activity formats. The activity log may not preserve a stable conversation grouping, so the parser groups only when a stable Gemini conversation ID is present.
 
 - Accept only the owner-supplied Takeout archive or extracted Gemini Apps activity file.
 - Preserve source activity identifiers, event timestamps, conversation grouping when present, and export metadata.
