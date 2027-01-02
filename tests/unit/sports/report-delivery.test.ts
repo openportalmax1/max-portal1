@@ -74,7 +74,8 @@ async function shop() {
       withSession(mode: string) {
         expect(mode).toBe("first-primary");
         return { prepare(sql: string) {
-          expect(sql).toContain("commerce.exception.review:PERMANENT_HOLD");
+          expect(sql).toContain("marketplace_commerce_control");
+          expect(sql).toContain("state='clear'");
           return { first: async () => ({ clear: held ? 0 : 1 }) };
         } };
       },
@@ -122,7 +123,7 @@ async function shop() {
               return {
                 all: async () => {
                   expect(sql).toContain("RETURNING id");
-                  expect(sql).toContain("commerce.exception.review:PERMANENT_HOLD");
+                  expect(sql).toContain("marketplace_commerce_control");
                   if (!held) audit.push("download:" + params.slice(1).join(":"));
                   return { results: held ? [] : [{ id: params[0] }] };
                 },

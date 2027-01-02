@@ -54,7 +54,9 @@ describe("MAX-CHESS Doctrine module (chess.js 1.x)", () => {
     const fenBefore = game.fen();
 
     const san = selectDoctrineMove(fenBefore, 2);
+    const repeatedSan = selectDoctrineMove(fenBefore, 2);
     expect(san).not.toBeNull();
+    expect(repeatedSan).toBe(san);
     expect(() => game.move(san!)).not.toThrow();
     expect(game.fen()).not.toBe(fenBefore);
     expect(() => selectDoctrineMove(fenBefore, 2)).not.toThrow();

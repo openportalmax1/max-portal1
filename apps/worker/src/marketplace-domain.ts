@@ -20,7 +20,7 @@ export async function customerStore(env: Env) {
   const marker = await db
     .prepare(
       `SELECT environment FROM marketplace_domain WHERE id=1 AND mode='disposable'
-    AND NOT EXISTS(SELECT 1 FROM sqlite_schema WHERE name IN ('staff_sessions','products','factory_runs','security_audit'))`,
+    AND NOT EXISTS(SELECT 1 FROM sqlite_schema WHERE name IN ('staff_sessions','products','factory_runs','security_audit','access_audit'))`,
     )
     .first<string>("environment");
   return marker === domain ? db : null;

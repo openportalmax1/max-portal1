@@ -1,10 +1,11 @@
 name = "customer-payments-test"
 main = "apps/customer-payments/src/index.ts"
 compatibility_date = "2026-10-26"
+account_id = "3967f13e9c6ce899f4e177c113734a1e"
 workers_dev = false
 
 [vars]
-MARKETPLACE_ORIGIN = "https://marketplace-worker-staging2.maxjurrreau1350.workers.dev"
+MARKETPLACE_ORIGIN = "https://marketplace-staging.openportalmax1.workers.dev"
 # Set STRIPE_SECRET_KEY as a Wrangler secret. Only sk_test_ keys are accepted.
 
 [[d1_databases]]

@@ -1,0 +1,114 @@
+name: Dependency Security and SBOM
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "**/package.json"
+      - ".github/workflows/dependency-security.yml"
+  push:
+    branches:
+      - "wp015-13/max-chess-intelligence-recovery"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit-and-sbom:
+    name: Exact lockfile audit and CycloneDX validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact revision
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Record toolchain and lockfile identity
+        shell: bash
+        run: |
+          node --version
+          npm --version
+          sha256sum package-lock.json
+          node -e "const l=require('./package-lock.json'); console.log(JSON.stringify({lockfileVersion:l.lockfileVersion,packages:Object.keys(l.packages||{}).length},null,2))"
+
+      - name: Install exact lockfile
+        run: npm ci
+
+      - name: Full dependency advisory audit
+        id: audit_full
+        shell: bash
+        run: |
+          set +e
+          npm audit --json > audit-full.json 2> audit-full.stderr
+          code=$?
+          echo "$code" > audit-full.exit-code
+          echo "npm audit exit code: $code"
+          exit 0
+
+      - name: Production dependency advisory audit
+        id: audit_prod
+        shell: bash
+        run: |
+          set +e
+          npm audit --omit=dev --json > audit-production.json 2> audit-production.stderr
+          code=$?
+          echo "$code" > audit-production.exit-code
+          echo "npm audit --omit=dev exit code: $code"
+          exit 0
+
+      - name: Generate CycloneDX 1.6 from the installed dependency tree
+        run: npx --yes @cyclonedx/cyclonedx-npm@7.0.1 --spec-version 1.6 --output-reproducible --no-validate --output-format JSON --output-file max-chess-r1.cdx.json
+
+      - name: Independently validate CycloneDX schema and document
+        run: |
+          test -s max-chess-r1.cdx.json
+          docker run --rm -v "$PWD:/work" cyclonedx/cyclonedx-cli:0.27.2 validate --input-file /work/max-chess-r1.cdx.json --input-format json --input-version v1_6 --fail-on-errors
+
+      - name: Enforce critical/high vulnerability gate
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          let failed = false;
+          for (const [label, file] of [['full', 'audit-full.json'], ['production', 'audit-production.json']]) {
+            let data;
+            try { data = JSON.parse(fs.readFileSync(file, 'utf8')); }
+            catch (e) { console.error(label + ' audit JSON unavailable or invalid:', e.message); failed = true; continue; }
+            if (data.error || !data.metadata?.vulnerabilities) { console.error(label + ' audit returned an error or incomplete JSON'); failed = true; continue; }
+            const v = data.metadata.vulnerabilities;
+            console.log(label + ' vulnerabilities:', JSON.stringify(v));
+            if ((v.critical || 0) > 0 || (v.high || 0) > 0) failed = true;
+          }
+          if (failed) process.exit(1);
+          NODE
+
+      - name: Upload audit and SBOM evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: max-chess-dependency-security-${{ github.sha }}
+          path: |
+            audit-full.json
+            audit-full.stderr
+            audit-full.exit-code
+            audit-production.json
+            audit-production.stderr
+            audit-production.exit-code
+            max-chess-r1.cdx.json
+          if-no-files-found: warn
+          retention-days: 30

@@ -33,7 +33,7 @@ beforeAll(async () => {
 it("serves the customer catalogue without any Portal bindings and refuses incorrect or unavailable storage", async () => {
   expect((await request()).status).toBe(200);
   expect((await request({}, "/api/mii")).status).toBe(404);
-  expect((await request({}, "/api/sports/mission-control")).status).toBe(502);
+  expect((await request({}, "/api/sports/mission-control")).status).toBe(404);
   for (const change of [
     { MARKETPLACE_DB: undefined },
     { MARKETPLACE_DB: {} as D1Database },
@@ -47,11 +47,14 @@ it("serves the customer catalogue without any Portal bindings and refuses incorr
   await expect(
     store.prepare("SELECT * FROM staff_sessions").all(),
   ).rejects.toThrow();
+  await expect(
+    store.prepare("SELECT * FROM access_audit").all(),
+  ).rejects.toThrow();
   const signIn = new Request("https://market.test/api/auth/start", {
     method: "POST",
     headers: { Origin: "https://market.test" },
   });
-  expect((await market.fetch(signIn, isolated)).status).toBe(503);
+  expect((await market.fetch(signIn, isolated)).status).toBe(404);
 });
 
 it("requires exact Factory artifact and release; cannot import genuine authority into disposable storage", async () => {
@@ -157,7 +160,7 @@ it("authenticates private aggregate reads and denies replay, credential coupling
         isolated,
       )
     ).status,
-  ).toBe(401);
+  ).toBe(404); // Staging is catalogue-only; customer identity routes are deliberately absent.
 });
 
 import { createExecutionContext,waitOnExecutionContext } from "cloudflare:test";
@@ -177,6 +180,8 @@ it("checks principal, project, department, verb, resource, expiry and revocation
   const sender = {
     ...env,
     ...key,
+    ENV: "staging",
+    ENVIRONMENT: "staging",
     MARKETPLACE_CONTROL: {
       fetch: (url: string, init: RequestInit) =>
         control.fetch(new Request(url, init), { ...isolated, ...key } as Env),
@@ -191,8 +196,9 @@ it("checks principal, project, department, verb, resource, expiry and revocation
       },
     ]),
   } as unknown as Env;
-  const b = env as unknown as { TEST_MIGRATIONS: D1Migration[] };
+  const b = env as unknown as { TEST_MIGRATIONS: D1Migration[]; TEST_RUNTIME_SEED: string };
   await applyD1Migrations(sender.DB, b.TEST_MIGRATIONS);
+  await sender.DB.exec(b.TEST_RUNTIME_SEED);
   const grant = {
     principal: "Automation:BEEMAX",
     environment: "staging",

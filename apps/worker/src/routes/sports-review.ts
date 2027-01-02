@@ -7,6 +7,8 @@ export async function sportsReview(
   db: D1Database,
   actor: { id: string; role: string } | null,
   library?: Pick<Fetcher, "fetch">,
+  investigate: typeof investigation = investigation,
+  simulate: typeof simulateSequence = simulateSequence,
 ) {
   const url = new URL(request.url),
     action = url.pathname.split("/").pop()!,
@@ -53,7 +55,7 @@ export async function sportsReview(
     return reply({ error: "Stale snapshot" }, 409);
   if (["monitor", "film"].includes(action) && !g.monitor)
     return reply({ error: "Monitor unavailable" }, 403);
-  const game = await investigation(db, g.snapshot);
+  const game = await investigate(db, g.snapshot);
   if (action === "monitor" && request.method === "GET")
     return reply({
       filmAvailable: !!library,
@@ -80,7 +82,7 @@ export async function sportsReview(
       (branch !== "baseline" && branch !== "opponent")
     )
       return reply({ error: "Stale edition" }, 409);
-    const sequence = simulateSequence(game, 123, branch);
+    const sequence = simulate(game, 123, branch);
     if (!sequence) return reply({ error: "Insufficient evidence" }, 409);
     const identity = await sha256(JSON.stringify(sequence));
     const film = await library.fetch(

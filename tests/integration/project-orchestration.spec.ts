@@ -23,10 +23,12 @@ const executor = { fetch: async (_url: string, init: RequestInit) => {
   executionCount++;
   const body = JSON.parse(init.body as string) as Record<string, unknown>;
   expect((init.headers as Record<string,string>)["Idempotency-Key"]).toBe(body.stepId);
+  expect((init.headers as Record<string,string>)["X-MAX-ICV-Timestamp"]).toMatch(/^\d{13}$/);
+  expect((init.headers as Record<string,string>)["X-MAX-ICV-Signature"]).toMatch(/^[A-Za-z0-9_-]{43}$/);
   expect(body.reviewedInputs).toEqual(expect.arrayContaining([expect.objectContaining({ stepKey:"research" })]));
   return Response.json({ projectId:body.projectId,stepId:body.stepId,assignmentId:body.assignmentId,icvId:body.icvId,summary:"Synthetic analysis",payload:{ text:"Analysis for testing" } });
 } } as unknown as Fetcher;
-const runtime = { ...bindings, ENV:"test", ENVIRONMENT:"test",RESEARCH_SOURCE:source,PROJECT_ICV_EXECUTOR:executor };
+const runtime = { ...bindings, ENV:"test", ENVIRONMENT:"test",PROJECT_ICV_EMBEDDED_ENABLED:"false",PROJECT_ICV_EXECUTOR_ENABLED:"true",RESEARCH_SOURCE:source,PROJECT_ICV_EXECUTOR:executor,PROJECT_ICV_EXECUTOR_SECRET:"synthetic-project-icv-signing-secret-32-bytes" };
 async function seed() {
   await applyD1Migrations(bindings.DB,bindings.TEST_MIGRATIONS);
   const now = new Date().toISOString();
@@ -286,7 +288,7 @@ describe("project recovery and fencing", () => {
     const entered=new Promise<void>((resolve)=>{started=resolve;});
     let calls=0;
     const adapter={fetch:async (_url:string,init:RequestInit)=>{
-      const body=JSON.parse(init.body as string), attempt=++calls;
+      const body=JSON.parse(init.body as string);if(body.recoveryOnly)return new Response("reconciliation required",{status:409});const attempt=++calls;
       if (attempt===1) {started();await wait;}
       return Response.json({projectId:body.projectId,stepId:body.stepId,assignmentId:body.assignmentId,icvId:body.icvId,summary:`Attempt ${attempt}`,payload:{attempt}});
     }} as unknown as Fetcher;
@@ -336,7 +338,8 @@ it("waits for the actual reader's crawl delay before retrying a research project
   const browser=vi.fn(async()=>Response.json({success:true,result:"Synthetic regulator excerpt for review."}));
   const reader=new WebDomainReader(state,{WEB_ALLOWED_DOMAINS:"agency.gov",BROWSER:{quickAction:browser} as unknown as Pick<BrowserRun,"quickAction">});
   const namespace={idFromName:(name:string)=>name,get:()=>({fetch:(url:string,init:RequestInit)=>reader.fetch(new Request(url,init))})} as unknown as DurableObjectNamespace;
-  const sourceEnv={WEB_DOMAIN_READER:namespace,WEB_ALLOWED_DOMAINS:"agency.gov",RESEARCH_SOURCE_CATALOG:JSON.stringify([{url:"https://agency.gov/rules",title:"Synthetic regulations",source:"Synthetic agency",publishedAt:new Date(now-1000).toISOString(),keywords:["synthetic","regulations"]}])};
+  const quota={idFromName:(name:string)=>name,get:()=>({fetch:async()=>new Response(null,{status:204})})} as unknown as DurableObjectNamespace;
+  const sourceEnv={WEB_DOMAIN_READER:namespace,RESEARCH_READER_QUOTA:quota,WEB_ALLOWED_DOMAINS:"agency.gov",RESEARCH_SOURCE_CATALOG:JSON.stringify([{url:"https://agency.gov/rules",title:"Synthetic regulations",source:"Synthetic agency",publishedAt:new Date(now-1000).toISOString(),keywords:["synthetic","regulations"]}])};
   const source={fetch:(url:string,init:RequestInit)=>sourceGateway.fetch(new Request(url,init),sourceEnv)} as unknown as Fetcher;
   const configured={...runtime,RESEARCH_SOURCE:source};
   vi.stubGlobal("fetch",vi.fn(async(url:string)=>{
@@ -402,11 +405,11 @@ describe("project authorization changes during execution",()=>{
     await bindings.DB.prepare("UPDATE orchestration_projects SET status='running',session_id=? WHERE id=?").bind(firstSession,project.id).run();
     let unblock!:()=>void, entered!:()=>void, calls=0;
     const waiting=new Promise<void>((resolve)=>{unblock=resolve;}), started=new Promise<void>((resolve)=>{entered=resolve;});
-    const adapter={fetch:async (_url:string,init:RequestInit)=>{const body=JSON.parse(init.body as string),attempt=++calls;
+    const adapter={fetch:async (_url:string,init:RequestInit)=>{const body=JSON.parse(init.body as string);if(body.recoveryOnly)return new Response("reconciliation required",{status:409});const attempt = ++calls;
       if (attempt===1) {entered();await waiting;}
       return Response.json({projectId:body.projectId,stepId:body.stepId,assignmentId:body.assignmentId,icvId:body.icvId,summary:`Session ${attempt}`,payload:{attempt}});
     }} as unknown as Fetcher;
-    const production={...runtime,ENV:"production",ENVIRONMENT:"production",PROJECT_ORCHESTRATION_ENABLED:"true",STAFF_JWT_SECRET:"synthetic-only-signing-key-at-least-32-characters",PROJECT_ICV_EXECUTOR:adapter};
+    const production={...runtime,ENV:"production",ENVIRONMENT:"production",PROJECT_ORCHESTRATION_ENABLED:"true",GOVERNOR_API_TOKEN:"synthetic-governor-api-token",STAFF_JWT_SECRET:"synthetic-only-signing-key-at-least-32-characters",PROJECT_ICV_EXECUTOR:adapter};
     const stale=processProject(production,project.id);await started;
     await bindings.DB.prepare("UPDATE staff_sessions SET revoked_at=? WHERE id=?").bind(Date.now(),firstSession).run();
     await processProject(production,project.id);

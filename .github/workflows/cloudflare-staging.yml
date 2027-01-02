@@ -1,0 +1,409 @@
+name: MAX// Unified Cloudflare Staging Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: max-staging-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify all staging targets and local schemas
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - run: node --check scripts/provision-staging-access.mjs
+      - run: node scripts/export-portal-staging-migration.mjs staging
+      - run: node --test tests/migrations/portal-isolated-schema.spec.mjs
+      - run: node --test tests/migrations/project-icv-isolation.spec.mjs
+      - run: npx vitest run tests/migrations/rollback.spec.ts tests/migrations/runtime-seed.spec.ts
+      - run: node scripts/export-marketplace-staging-migration.mjs staging
+      - run: node --test tests/migrations/marketplace-isolated-schema.spec.mjs
+      - run: python3 scripts/marketplace-boundary.py staging
+      - run: npm run openapi:lint
+      - run: npm run openapi:test-rules
+      - run: npm run openapi:runtime
+      - run: npx wrangler deploy --dry-run --config wrangler.portal.staging.toml
+      - run: npx wrangler deploy --dry-run --config wrangler.marketplace.staging.toml
+      - run: npx wrangler deploy --dry-run --config wrangler.project-icv.staging.toml
+      - run: npx wrangler deploy --dry-run --config wrangler.research-source.staging.toml
+      - run: npx wrangler deploy --dry-run --config wrangler.exa-search.staging.toml
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+  security:
+    name: Require exact-lockfile security and SBOM gate
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Full and production dependency audits
+        shell: bash
+        run: |
+          set +e
+          npm audit --json > audit-full.json 2> audit-full.stderr
+          full_code=$?
+          npm audit --omit=dev --json > audit-production.json 2> audit-production.stderr
+          production_code=$?
+          echo "full audit exit: $full_code"
+          echo "production audit exit: $production_code"
+          exit 0
+      - name: Generate CycloneDX 1.6
+        run: npx --yes @cyclonedx/cyclonedx-npm@7.0.1 --spec-version 1.6 --output-reproducible --no-validate --output-format JSON --output-file max-chess-r1.cdx.json
+      - name: Independently validate CycloneDX 1.6
+        run: docker run --rm -v "$PWD:/work" cyclonedx/cyclonedx-cli:0.27.2 validate --input-file /work/max-chess-r1.cdx.json --input-format json --input-version v1_6 --fail-on-errors
+      - name: Enforce zero critical and high vulnerabilities
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          let failed = false;
+          for (const [label, file] of [['full', 'audit-full.json'], ['production', 'audit-production.json']]) {
+            let data;
+            try { data = JSON.parse(fs.readFileSync(file, 'utf8')); }
+            catch (error) { console.error(label + ' audit JSON invalid:', error.message); failed = true; continue; }
+            const v = data.metadata?.vulnerabilities;
+            if (!v || data.error) { console.error(label + ' audit incomplete'); failed = true; continue; }
+            console.log(label + ' vulnerabilities:', JSON.stringify(v));
+            if ((v.critical || 0) > 0 || (v.high || 0) > 0) failed = true;
+          }
+          if (failed) process.exit(1);
+          NODE
+      - name: Upload security evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: max-staging-security-${{ github.sha }}
+          path: |
+            audit-full.json
+            audit-full.stderr
+            audit-production.json
+            audit-production.stderr
+            max-chess-r1.cdx.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  portal-access-preflight:
+    name: Require default-deny Cloudflare Access organization and owner identity
+    if: github.ref == 'refs/heads/main'
+    needs: [verify, security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging
+    steps:
+      - name: Verify Zero Trust organization and owner-only identity provider
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ACCESS_IDP_ID: ccbc18c6-151c-4616-908f-dd95daf777d2
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$CLOUDFLARE_ACCOUNT_ID" = "3967f13e9c6ce899f4e177c113734a1e"
+          : "${CLOUDFLARE_API_TOKEN:?Cloudflare API token with Access read permission is required}"
+          : "${ACCESS_IDP_ID:?Verified one-time PIN identity provider ID is required}"
+          base="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/access"
+          curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$base/organizations" > access-org.json
+          curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$base/identity_providers" > access-idps.json
+          ACCESS_IDP_ID="$ACCESS_IDP_ID" node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const org = JSON.parse(fs.readFileSync("access-org.json", "utf8"));
+          const idps = JSON.parse(fs.readFileSync("access-idps.json", "utf8"));
+          if (org.success !== true || idps.success !== true) throw new Error("Cloudflare Access preflight API request failed");
+          if (org.result?.deny_unmatched_requests !== true ||
+              org.result?.strict_service_token_auth !== true ||
+              org.result?.disable_end_user_app_creation !== true ||
+              org.result?.session_duration !== "12h")
+            throw new Error("Zero Trust organization must retain default-deny, strict service-token authentication and 12-hour sessions");
+          if (!Array.isArray(idps.result) || !idps.result.some((idp) => idp.id === process.env.ACCESS_IDP_ID && idp.type === "onetimepin"))
+            throw new Error("The configured one-time PIN identity provider is missing");
+          console.log("Zero Trust organization and owner identity provider verified.");
+          NODE
+
+  migrate-staging:
+    name: Apply isolated staging D1 migrations
+    if: github.ref == 'refs/heads/main'
+    needs: [verify, security, portal-access-preflight]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: staging-migrations
+    concurrency:
+      group: max-staging-d1-migrations
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node scripts/export-portal-staging-migration.mjs staging
+      - run: node scripts/export-marketplace-staging-migration.mjs staging
+      - run: node --test tests/migrations/portal-isolated-schema.spec.mjs
+      - run: node --test tests/migrations/marketplace-isolated-schema.spec.mjs
+      - run: node --test tests/migrations/project-icv-isolation.spec.mjs
+      - run: python3 scripts/marketplace-boundary.py staging
+      - name: Verify new-account target and apply only isolated staging migrations
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${CLOUDFLARE_API_TOKEN:?Set the staging CLOUDFLARE_API_TOKEN secret}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Set the staging CLOUDFLARE_ACCOUNT_ID secret}"
+          test "$CLOUDFLARE_ACCOUNT_ID" = "3967f13e9c6ce899f4e177c113734a1e"
+          python3 - <<'PY'
+          import tomllib
+          expected = "3967f13e9c6ce899f4e177c113734a1e"
+          databases = {
+              "wrangler.portal.staging.toml": ("max-portal-staging-db", "6d4cfe66-6dd0-4fbc-a4ae-ae2338602598", "DB"),
+              "wrangler.marketplace.staging.toml": ("max-marketplace-staging-db", "6ccc577c-aece-449f-b4b2-825c1dc616fe", "MARKETPLACE_DB"),
+              "wrangler.project-icv.staging.toml": ("max-project-icv-staging-db", "6b3450ee-9fd3-431e-b4c3-df1a52a6d600", "DB"),
+          }
+          for path, (name, uuid, binding) in databases.items():
+              with open(path, "rb") as stream:
+                  config = tomllib.load(stream)
+              if config.get("account_id") != expected:
+                  raise SystemExit(f"Refusing non-canonical Cloudflare account in {path}")
+              rows = config.get("d1_databases", [])
+              if len(rows) != 1 or rows[0].get("database_name") != name or rows[0].get("database_id") != uuid or rows[0].get("binding") != binding:
+                  raise SystemExit(f"Refusing unexpected D1 target in {path}")
+          PY
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database?per_page=100" \
+            > staging-d1-inventory.json
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const data = JSON.parse(fs.readFileSync("staging-d1-inventory.json", "utf8"));
+          const expected = new Map([
+            ["max-portal-staging-db", "6d4cfe66-6dd0-4fbc-a4ae-ae2338602598"],
+            ["max-marketplace-staging-db", "6ccc577c-aece-449f-b4b2-825c1dc616fe"],
+            ["max-project-icv-staging-db", "6b3450ee-9fd3-431e-b4c3-df1a52a6d600"],
+          ]);
+          if (data.success !== true || !Array.isArray(data.result)) throw new Error("Could not verify staging D1 inventory");
+          for (const [name, uuid] of expected) {
+            if (!data.result.some((db) => db.name === name && db.uuid === uuid)) throw new Error("Staging D1 target missing or mismatched: " + name);
+          }
+          NODE
+          npx wrangler d1 migrations apply max-portal-staging-db --remote --force --config wrangler.portal.staging.toml
+          npx wrangler d1 migrations apply max-marketplace-staging-db --remote --force --config wrangler.marketplace.staging.toml
+          npx wrangler d1 migrations apply max-project-icv-staging-db --remote --force --config wrangler.project-icv.staging.toml
+
+  deploy-specialists:
+    name: Deploy private specialist Workers
+    if: github.ref == 'refs/heads/main'
+    needs: migrate-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: staging
+    strategy:
+      fail-fast: true
+      matrix:
+        config:
+          - wrangler.research-source.staging.toml
+          - wrangler.exa-search.staging.toml
+          - wrangler.project-icv.staging.toml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Deploy private specialist
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CONFIG: ${{ matrix.config }}
+        run: |
+          set -euo pipefail
+          test "$CLOUDFLARE_ACCOUNT_ID" = "3967f13e9c6ce899f4e177c113734a1e"
+          npx wrangler deploy --config "$CONFIG"
+
+  deploy-apps:
+    name: Deploy Portal and Marketplace applications
+    if: github.ref == 'refs/heads/main'
+    needs: deploy-specialists
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: staging
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - app: portal
+            config: wrangler.portal.staging.toml
+          - app: marketplace
+            config: wrangler.marketplace.staging.toml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node scripts/export-portal-staging-migration.mjs staging
+      - run: node scripts/export-marketplace-staging-migration.mjs staging
+      - name: Build Portal assets
+        if: matrix.app == 'portal'
+        run: npm run build -w @portal/pages
+      - name: Build Marketplace assets
+        if: matrix.app == 'marketplace'
+        run: npm run build:marketplace
+      - name: Deploy application Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CONFIG: ${{ matrix.config }}
+        run: |
+          set -euo pipefail
+          test "$CLOUDFLARE_ACCOUNT_ID" = "3967f13e9c6ce899f4e177c113734a1e"
+          grep -qx 'workers_dev = false' "$CONFIG"
+          grep -qx 'preview_urls = false' "$CONFIG"
+          npx wrangler deploy --config "$CONFIG"
+      - name: Provision isolated Portal-to-Project-ICV HMAC secret
+        if: matrix.app == 'portal'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$CLOUDFLARE_ACCOUNT_ID" = "3967f13e9c6ce899f4e177c113734a1e"
+          secret="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("base64url"))')"
+          echo "::add-mask::$secret"
+          printf '%s' "$secret" | npx wrangler secret put PROJECT_ICV_EXECUTOR_SECRET --config wrangler.project-icv.staging.toml
+          printf '%s' "$secret" | npx wrangler secret put PROJECT_ICV_EXECUTOR_SECRET --config wrangler.portal.staging.toml
+          unset secret
+
+  bind-staging-access:
+    name: Bind deployed staging hostnames to owner-only Access
+    if: github.ref == 'refs/heads/main'
+    needs: deploy-apps
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Attach hostname-based Access applications and verify owner policies
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PORTAL_STAGING_ACCESS_APP_ID: b18ac285-72df-458a-bd8a-bbf5e01f20ec
+          PORTAL_STAGING_ACCESS_IDP_ID: ccbc18c6-151c-4616-908f-dd95daf777d2
+        run: node scripts/provision-staging-access.mjs
+
+  expose-staging:
+    name: Enable workers.dev only after hostname-based Access is attached
+    if: github.ref == 'refs/heads/main'
+    needs: bind-staging-access
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: staging
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - config: wrangler.portal.staging.toml
+            temporary: wrangler.portal.staging.access.toml
+            app: portal
+          - config: wrangler.marketplace.staging.toml
+            temporary: wrangler.marketplace.staging.access.toml
+            app: marketplace
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Enable the Access-protected workers.dev hostname
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CONFIG: ${{ matrix.config }}
+          TEMP_CONFIG: ${{ matrix.temporary }}
+          APP: ${{ matrix.app }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$CLOUDFLARE_ACCOUNT_ID" = "3967f13e9c6ce899f4e177c113734a1e"
+          grep -qx 'workers_dev = false' "$CONFIG"
+          grep -qx 'preview_urls = false' "$CONFIG"
+          cp "$CONFIG" "$TEMP_CONFIG"
+          python3 - "$TEMP_CONFIG" "$APP" <<'PY'
+          import sys
+          from pathlib import Path
+          path, app = sys.argv[1:]
+          text = Path(path).read_text(encoding="utf8")
+          text = text.replace("workers_dev = false", "workers_dev = true", 1)
+          if app == "portal":
+              text = text.replace(
+                  'ALLOWED_ORIGINS = "https://portal-staging.invalid,https://marketplace-staging.invalid"',
+                  'ALLOWED_ORIGINS = "https://max-portal-staging.openportalmax1.workers.dev,https://marketplace-staging.openportalmax1.workers.dev"',
+              )
+          else:
+              text = text.replace(
+                  "https://marketplace-staging.invalid",
+                  "https://marketplace-staging.openportalmax1.workers.dev",
+              )
+          if "workers_dev = true" not in text or ".invalid" in text:
+              raise SystemExit("Refusing incomplete or placeholder staging exposure configuration")
+          Path(path).write_text(text, encoding="utf8")
+          PY
+          grep -qx 'workers_dev = true' "$TEMP_CONFIG"
+          npx wrangler deploy --config "$TEMP_CONFIG"
+
+  acceptance:
+    name: Verify protected staging Access boundaries
+    if: github.ref == 'refs/heads/main'
+    needs: expose-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify unauthenticated Portal request is denied by Access
+        run: |
+          node --input-type=module <<'NODE'
+          for (const url of [
+            "https://max-portal-staging.openportalmax1.workers.dev/healthz",
+            "https://marketplace-staging.openportalmax1.workers.dev/api/marketplace/catalog",
+          ]) {
+            const response = await fetch(url, { redirect: "manual", headers: { "User-Agent": "max-staging-access-acceptance/1.0" }, signal: AbortSignal.timeout(15000) });
+            if (![302, 401, 403].includes(response.status)) {
+              throw new Error("Unauthenticated staging request was not denied by Access: " + url + " returned " + response.status);
+            }
+            console.log("Access deny verified:", new URL(url).hostname, response.status);
+          }
+          NODE

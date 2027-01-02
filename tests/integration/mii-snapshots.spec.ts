@@ -10,7 +10,7 @@ import type { Requirement, SnapshotRunView } from "../../icvs/mii-snapshots";
 import { academyFactoryRegistration } from "../../icvs/mii-readiness";
 
 const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[] };
-const localBindings = { ...bindings, ENV: "test", ENVIRONMENT: "test" };
+const localBindings = { ...bindings, ENV: "test", ENVIRONMENT: "test", PROJECT_ICV_EXECUTOR_SECRET: "synthetic-project-icv-signing-secret-32-bytes" };
 const now = new Date().toISOString();
 const governor = "synthetic-test-token";
 const scope = { environment: "portal-os1-local", project: "MAX-VIRTUAL" };

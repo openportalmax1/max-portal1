@@ -18,7 +18,8 @@ function setup(status=200, retryAfter?: string) {
     if(status!==200) return Response.json({error:"retry"},{status,headers:retryAfter ? {"Retry-After":retryAfter} : undefined});
     return Response.json({pageStatus:"read",pageText:`Synthetic verified excerpt from ${host}.`,contentSha256:"a".repeat(64),fetchedAt:new Date().toISOString()});
   }})} as unknown as DurableObjectNamespace;
-  const env={WEB_DOMAIN_READER:reader,WEB_ALLOWED_DOMAINS:"agency.gov,records.gov",RESEARCH_SOURCE_CATALOG:JSON.stringify(entries)};
+  const quota={idFromName:(name:string)=>name,get:()=>({fetch:async()=>new Response(null,{status:204})})} as unknown as DurableObjectNamespace;
+  const env={WEB_DOMAIN_READER:reader,RESEARCH_READER_QUOTA:quota,WEB_ALLOWED_DOMAINS:"agency.gov,records.gov",RESEARCH_SOURCE_CATALOG:JSON.stringify(entries)};
   const binding={fetch:(url:string,init:RequestInit)=>gateway.fetch(new Request(url,init),env)} as unknown as Fetcher;
   return {env,binding,calls};
 }
@@ -69,6 +70,11 @@ describe("curated non-Brave research source",()=>{
     const response=await gateway.fetch(request("sportsbook"),env);
     expect(response.status).toBe(503);
     expect(response.headers.get("Retry-After")).toBe("120");
+  });
+  it("fails closed when the standalone reader quota is not bound",async()=>{
+    const {env}=setup();
+    const {RESEARCH_READER_QUOTA: _quota,...unbound}=env;
+    expect((await gateway.fetch(request("sportsbook"),unbound)).status).toBe(503);
   });
   it("does not fetch catalog entries unrelated to the query",async()=>{
     const {env,calls}=setup();

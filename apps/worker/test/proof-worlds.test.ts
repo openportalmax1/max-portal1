@@ -75,7 +75,7 @@ describe("persistent world proof", () => {
   });
   it("uses stored interaction memory for an explicitly enabled AI guide and fails closed", async () => {
     const model = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
-    const configured = { ...bindings, BEEMAX_REASONING_PROVIDER: "workers-ai", BEEMAX_REASONING_MODEL: model,
+    const configured = { ...bindings, AI: undefined, BEEMAX_REASONING_PROVIDER: "workers-ai", BEEMAX_REASONING_MODEL: model,
       BEEMAX_MAX_BILLED_USD: "0.00", BEEMAX_DAILY_FREE_NEURON_LIMIT: "9000", CLOUDFLARE_ACCOUNT_ID: "a".repeat(32), CLOUDFLARE_API_TOKEN: "synthetic-ai-token" } as Env;
     const send = vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) => {
       const prompt = JSON.parse(String(init?.body)).messages[0].content as string;

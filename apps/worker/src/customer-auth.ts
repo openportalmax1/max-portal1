@@ -25,17 +25,19 @@ export function sessionCookie(
   return `${name}=${value}; Path=/; HttpOnly; SameSite=None; Max-Age=${seconds}; Secure`;
 }
 
-// Independent staging only. Private operator binding; never take grants from
-// request claims. The issuer is fixed by the dedicated staging identity Worker.
+// Staging and isolated-test grants are supplied only by the private operator binding;
+// never accept grant claims from a customer request. The identity issuer is fixed by
+// the dedicated identity Worker. The public staging route gate remains catalogue-only.
 function customerDeadline(env: Env, id: string): number {
-  if (env.MARKETPLACE_DOMAIN !== "staging") return Number.MAX_SAFE_INTEGER;
+  const domain = env.MARKETPLACE_DOMAIN;
+  if (domain !== "staging" && domain !== "isolated-test") return Number.MAX_SAFE_INTEGER;
   try {
     const grants: unknown = JSON.parse(env.MARKETPLACE_STAGING_TESTERS ?? "[]");
     if (!Array.isArray(grants)) return 0;
     const matches = grants.filter(g => g?.customer === id);
     const [grant] = matches;
     if (matches.length !== 1 || grant.revoked !== false ||
-        grant.environment !== "staging" || grant.project !== "MAX-MARKETPLACE" ||
+        grant.environment !== domain || grant.project !== "MAX-MARKETPLACE" ||
         !Number.isSafeInteger(grant.until)) return 0;
     return grant.until;
   } catch {

@@ -11,7 +11,7 @@ const staging = {
   ...(env as unknown as Env),
   ENVIRONMENT: "staging",
   ALLOWED_ORIGINS: origin,
-  SPORTS_API: undefined,
+  PORTAL_MISSION_CONTROL: undefined,
   SPORTS_TELEMETRY_TOKEN: undefined,
 } as Env;
 
@@ -19,7 +19,7 @@ it("keeps staging Sports unavailable without a service or telemetry grant", asyn
   const fetch = vi.fn();
   const missing = await marketplace.fetch(request(), { ...staging, SPORTS_TELEMETRY_TOKEN: "fixture" });
   expect(missing.status).toBe(502);
-  const denied = await marketplace.fetch(request(), { ...staging, SPORTS_API: { fetch } as unknown as Fetcher });
+  const denied = await marketplace.fetch(request(), { ...staging, PORTAL_MISSION_CONTROL: { fetch } as unknown as Fetcher });
   expect(denied.status).toBe(502);
   expect(fetch).not.toHaveBeenCalled();
 });
@@ -29,7 +29,7 @@ it("uses the supplied isolated Sports binding for staging reads only", async () 
     systemHealth: "healthy",
     catalog: { teams: 1 },
   }));
-  const bindings = { ...staging, SPORTS_API: { fetch } as unknown as Fetcher, SPORTS_TELEMETRY_TOKEN: "fixture" };
+  const bindings = { ...staging, PORTAL_MISSION_CONTROL: { fetch } as unknown as Fetcher, SPORTS_TELEMETRY_TOKEN: "fixture" };
   const denied = await marketplace.fetch(new Request(request(), { method: "POST" }), bindings);
   expect(denied.status).toBe(405);
   expect(fetch).not.toHaveBeenCalled();

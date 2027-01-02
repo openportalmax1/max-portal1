@@ -12,14 +12,6 @@ import {
   grantFromRequest,
   resolveMarketplaceDownloadGrant,
 } from "./marketplace-downloads";
-export { InstantSpaceDurableObject } from "./InstantSpaceDurableObject";
-export { MicrokernelProcessActor } from "./kernel";
-export { ProductFactoryActor } from "./factory";
-// Staging may already own these namespaces from a Portal Worker deployment.
-// Keep the original classes available so a storefront deploy preserves their data.
-export { ExaSearchQuota } from "./exa-web-gateway.js";
-export { WebDomainReader } from "./bemax/web/domain-reader.js";
-export { ResearchReaderQuota } from "./research-reader-quota.js";
 
 function allowedOrigins(env: Env): string[] {
   return (env.ALLOWED_ORIGINS ?? env.MARKETPLACE_ORIGIN ?? "")
@@ -28,11 +20,21 @@ function allowedOrigins(env: Env): string[] {
     .filter(Boolean);
 }
 
+/** Initial staging surface: public catalogue reads only; no identity, commerce or fulfilment. */
+export function isStagingCatalogueRequest(request: Request): boolean {
+  if (request.method !== "GET") return false;
+  const path = new URL(request.url).pathname;
+  return path === "/api/products" ||
+    ["/api/games", "/api/apps", "/api/art", "/api/media", "/api/sports", "/api/institute"].includes(path) ||
+    /^\/api\/products\/[a-z0-9-]+$/.test(path) ||
+    /^\/api\/creators\/[a-z0-9-]+$/.test(path);
+}
+
 async function proxyMissionControl(request: Request, env: Env): Promise<Response> {
   if (request.method !== "GET") {
     return Response.json({ error: "Method not allowed" }, { status: 405 });
   }
-  if (!env.SPORTS_API) {
+  if (!env.PORTAL_MISSION_CONTROL) {
     return Response.json(
       { error: "Sports mission control service binding is not configured" },
       { status: 502 },
@@ -54,7 +56,7 @@ async function proxyMissionControl(request: Request, env: Env): Promise<Response
     Accept: "application/json",
     Authorization: `Bearer ${env.SPORTS_TELEMETRY_TOKEN}`,
   });
-  const upstream = await env.SPORTS_API.fetch(
+  const upstream = await env.PORTAL_MISSION_CONTROL.fetch(
     new Request(targetUrl.toString(), { method: "GET", headers, redirect: "manual" }),
   );
   // Portal also returns staff activity, model diagnostics and internal headers.
@@ -115,6 +117,9 @@ export default {
       );
     }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+    if (env.MARKETPLACE_DOMAIN === "staging" && !isStagingCatalogueRequest(request)) {
+      return Response.json({ error: "Not found" }, { status: 404, headers });
+    }
     if (!url.pathname.startsWith("/api/"))
       return Response.json({ error: "Not found" }, { status: 404, headers });
     try {

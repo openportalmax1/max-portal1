@@ -6,10 +6,11 @@ import { sha256 } from "../src/access";
 import worker from "../src/index";
 import type { Env } from "../src/types";
 
-const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[] };
+const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[]; TEST_RUNTIME_SEED: string };
 const origin = "http://localhost:5173";
 beforeAll(async () => {
   await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS);
+  await bindings.DB.exec(bindings.TEST_RUNTIME_SEED);
 });
 
 async function request(path: string, options: RequestInit = {}, overrides: Partial<Env> = {}) {
@@ -160,7 +161,7 @@ describe("host-bound kernel services", () => {
     const { Kernel } = await import("../../../max-core/runtime/index");
     const { captureRuntimeSnapshot, restoreRuntimeSnapshot } = await import("../../../max-core/runtime/recovery/RecoveryPolicy");
     const { ProvenanceRecorder } = await import("../../../max-core/provenance/ProvenanceRecorder");
-    const local = { ...bindings, STAFF_JWT_SECRET: "synthetic-only-signing-key-at-least-32-characters" };
+    const local = { ...bindings, STAFF_JWT_SECRET: "synthetic-only-signing-key-at-least-32-characters", PROJECT_ICV_EXECUTOR_SECRET: "synthetic-project-icv-signing-secret-32-bytes" };
     const ownerId = "governor", sessionId = crypto.randomUUID(), icvId = "analysis-icv";
     const now = Date.now(), stamp = new Date(now).toISOString();
     await local.DB.batch([

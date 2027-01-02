@@ -1,7 +1,7 @@
 name = "max-portal"
 main = "apps/worker/src/index.ts"
 compatibility_date = "2026-10-26"
-account_id = "99960cd7f2ea8da54f2a37fa3d8beda3"
+account_id = "3967f13e9c6ce899f4e177c113734a1e"
 
 [ai]
 binding = "AI"
@@ -24,9 +24,9 @@ BEEMAX_DAILY_FREE_NEURON_LIMIT = "9000"
 BEEMAX_MAX_BILLED_USD = "0.00"
 BEEMAX_HIDE_COST_ESTIMATES_IN_UI = "true"
 ALLOWED_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173,https://portal-os1.pages.dev,https://portal-os1-969.pages.dev,https://max-games.pages.dev,https://beemax.maxjurrreau1350.workers.dev,https://max-portal.maxjurrreau1350.workers.dev"
-EXA_SEARCH_ENABLED = "true"
+EXA_SEARCH_ENABLED = "false" # Disabled until the standalone Exa service binding is provisioned
 ICVS_ENABLED = "true"
-CLOUDFLARE_ACCOUNT_ID = "99960cd7f2ea8da54f2a37fa3d8beda3"
+CLOUDFLARE_ACCOUNT_ID = "3967f13e9c6ce899f4e177c113734a1e"
 PROJECT_ICV_EMBEDDED_ENABLED = "true"
 PROJECT_ICV_EXECUTOR_ENABLED = "true"
 PROJECT_ORCHESTRATION_ENABLED = "true"
@@ -46,10 +46,7 @@ migrations_dir = "apps/worker/d1/migrations"
 bindings = [
   { name = "MICROKERNEL_ACTOR", class_name = "MicrokernelProcessActor" },
   { name = "FACTORY_ACTOR", class_name = "ProductFactoryActor" },
-  { name = "INSTANT_SPACE", class_name = "InstantSpaceDurableObject" },
-  { name = "EXA_SEARCH_QUOTA", class_name = "ExaSearchQuota" },
-  { name = "WEB_DOMAIN_READER", class_name = "WebDomainReader" },
-  { name = "RESEARCH_READER_QUOTA", class_name = "ResearchReaderQuota" }
+  { name = "INSTANT_SPACE", class_name = "InstantSpaceDurableObject" }
 ]
 
 [exports.MicrokernelProcessActor]
@@ -61,18 +58,6 @@ type = "durable-object"
 storage = "sqlite"
 
 [exports.InstantSpaceDurableObject]
-type = "durable-object"
-storage = "sqlite"
-
-[exports.ExaSearchQuota]
-type = "durable-object"
-storage = "sqlite"
-
-[exports.WebDomainReader]
-type = "durable-object"
-storage = "sqlite"
-
-[exports.ResearchReaderQuota]
 type = "durable-object"
 storage = "sqlite"
 

@@ -25,6 +25,7 @@ export function partition(migrations, environment) {
       if (split !== 6 || !queries[4].includes("REFERENCES products(id)"))
         throw Error("Review ecosystem schema partition");
       // Staff keep historic Factory release references, never customer tables.
+      // Portal keeps its staff-side Factory release references, never customer tables.
       portal.push({ name, queries: queries.slice(0, split) });
       market.push({
         name,
@@ -37,7 +38,7 @@ export function partition(migrations, environment) {
           UNIQUE(id,release_id,digest))`,
           "CREATE TRIGGER immutable_factory_ref BEFORE UPDATE ON marketplace_factory_refs BEGIN SELECT RAISE(ABORT,'Immutable origin reference'); END",
           ...queries
-            .slice(1)
+            .slice(3)
             .map((q) =>
               q
                 .replace(
@@ -51,6 +52,11 @@ export function partition(migrations, environment) {
             ),
         ],
       });
+    } else if (number === "0061") {
+      market.push(migration);
+    } else if (number === "0035") {
+      // The isolated Project ICV Worker owns this journal in its own D1 database.
+      // Portal retains workflow/lease authority and calls the executor over a signed service binding.
     } else if (number === "0013") {
       const staff = queries.filter(
         (q) => !q.includes("sovereign_customer_sessions"),
@@ -61,8 +67,10 @@ export function partition(migrations, environment) {
       // Legacy sovereign tokens have no grant in the new domain. Do not migrate them.
     } else (customer.has(number) ? market : portal).push(migration);
   }
-  if (market.length !== customer.size + 1)
+  if (market.length !== customer.size + 2)
     throw Error("Incomplete Marketplace migration plan");
-  market[market.length-1] = { ...market.at(-1), queries: [...market.at(-1).queries, ...commerceEvents(environment)] };
+  const publicationIndex = market.findIndex((migration) => migration.name.startsWith("0059"));
+  if (publicationIndex < 0) throw Error("Marketplace publication migration is missing");
+  market[publicationIndex] = { ...market[publicationIndex], queries: [...market[publicationIndex].queries, ...commerceEvents(environment)] };
   return { portal, market };
 }

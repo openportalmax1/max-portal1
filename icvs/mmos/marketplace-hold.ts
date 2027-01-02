@@ -2,7 +2,7 @@
 // authoritatively scoped to orders, a held receipt denies clearance for this
 // store. This neither assigns the receipt to an order nor changes its history.
 export const commercialClearance =
-  "NOT EXISTS(SELECT 1 FROM access_audit WHERE action='commerce.exception.review:PERMANENT_HOLD')";
+  "EXISTS(SELECT 1 FROM marketplace_commerce_control WHERE id=1 AND state='clear' AND source='portal-governor' AND proof_digest IS NOT NULL AND verified_at IS NOT NULL AND valid_until>CURRENT_TIMESTAMP)";
 
 export async function hasCommercialClearance(
   db: D1DatabaseSession,

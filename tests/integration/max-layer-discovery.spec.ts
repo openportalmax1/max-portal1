@@ -10,7 +10,7 @@ import { discoverySections, maxLayerSteps, MAX_LAYER } from "../../icvs/max-laye
 import { discoveryPrompt, parseDiscovery } from "../../apps/worker/src/max-layer-discovery";
 
 const bindings = env as unknown as Env & { TEST_MIGRATIONS: D1Migration[] };
-const runtime = { ...bindings, ENV:"test", ENVIRONMENT:"test", PROJECT_ICV_EXECUTOR_ENABLED:"true" };
+const runtime = { ...bindings, ENV:"test", ENVIRONMENT:"test", PROJECT_ICV_EXECUTOR_ENABLED:"true", PROJECT_ICV_EXECUTOR_SECRET:"synthetic-project-icv-signing-secret-32-bytes" };
 const idea = "People return to familiar radio programs after moving away. Why?";
 const question = "How do radio rituals sustain belonging after relocation?";
 const packageDraft = {

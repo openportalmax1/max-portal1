@@ -19,7 +19,7 @@ export async function inferWorkersAI(
   const limit = Number(env.BEEMAX_DAILY_FREE_NEURON_LIMIT ?? FREE_TIER_BUDGET.dailyFreeNeuronLimit);
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > FREE_TIER_BUDGET.dailyFreeNeuronLimit ||
       !env.BEEMAX_MAX_BILLED_USD || Number(env.BEEMAX_MAX_BILLED_USD) !== 0 ||
-      !env.CLOUDFLARE_ACCOUNT_ID || !env.CLOUDFLARE_API_TOKEN || model !== (env.BEEMAX_REASONING_MODEL ?? FREE_TIER_BUDGET.defaultModel))
+      (!(env.AI?.run) && (!env.CLOUDFLARE_ACCOUNT_ID || !env.CLOUDFLARE_API_TOKEN)) || model !== (env.BEEMAX_REASONING_MODEL ?? FREE_TIER_BUDGET.defaultModel))
     throw new Error("Workers AI configuration is incomplete");
   if (!input || typeof input !== "object" || !Array.isArray((input as { messages?: unknown }).messages))
     throw new Error("Invalid inference request");
@@ -48,9 +48,25 @@ export async function inferWorkersAI(
   const start = Date.now();
   let stage: WorkersAIInferenceError["stage"] = "initialization";
   try {
-    const provider = new WorkersAIProvider(env.CLOUDFLARE_ACCOUNT_ID, env.CLOUDFLARE_API_TOKEN);
     stage = "inference";
-    const result = await provider.generate({ model, messages: messages as ProviderMessage[], maxTokens });
+    const result = env.AI?.run
+      ? await (async () => {
+          const output = await env.AI!.run(model, { messages: messages as ProviderMessage[], max_tokens: maxTokens });
+          if (!output || typeof output !== "object" || typeof (output as Record<string, unknown>).response !== "string")
+            throw new Error("Workers AI returned an invalid binding response");
+          const usage = (output as Record<string, unknown>).usage;
+          const usageRecord = usage && typeof usage === "object" ? usage as Record<string, unknown> : {};
+          return {
+            provider: "workers-ai" as const,
+            model,
+            text: (output as Record<string, unknown>).response as string,
+            usage: {
+              inputTokens: typeof usageRecord.prompt_tokens === "number" ? usageRecord.prompt_tokens : 0,
+              outputTokens: typeof usageRecord.completion_tokens === "number" ? usageRecord.completion_tokens : 0,
+            },
+          };
+        })()
+      : await new WorkersAIProvider(env.CLOUDFLARE_ACCOUNT_ID!, env.CLOUDFLARE_API_TOKEN!).generate({ model, messages: messages as ProviderMessage[], maxTokens });
     stage = "validation";
     if (result.model !== model) throw new Error("Workers AI returned a different model");
     const promptTokens = result.usage?.inputTokens;

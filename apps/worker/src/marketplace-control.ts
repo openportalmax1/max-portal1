@@ -43,7 +43,7 @@ export default {
       // Atomic, single-use audit receipt. Duplicate requests never execute.
       const saved = await db
         .prepare(
-          "INSERT OR IGNORE INTO access_audit(id,actor,action,resource,status) VALUES(?,'Portal-OS1',?,'aggregate',202)",
+          "INSERT OR IGNORE INTO marketplace_control_receipts(id,actor,action,resource,status) VALUES(?,'Portal-OS1',?,'aggregate',202)",
         )
         .bind("control:" + nonce, action)
         .run();

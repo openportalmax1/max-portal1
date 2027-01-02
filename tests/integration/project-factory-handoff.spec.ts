@@ -10,7 +10,7 @@ const executor = { fetch: async (_url: string, init: RequestInit) => {
   const b = JSON.parse(init.body as string) as Record<string, unknown>;
   return Response.json({ projectId: b.projectId, stepId: b.stepId, assignmentId: b.assignmentId, icvId: b.icvId, summary: "Synthetic design for review", payload: { text: "Draft" } });
 } } as unknown as Fetcher;
-const runtime = { ...bindings, ENV: "test", ENVIRONMENT: "test", PROJECT_ICV_EXECUTOR: executor };
+const runtime = { ...bindings, ENV: "test", ENVIRONMENT: "test", PROJECT_ICV_EXECUTOR_ENABLED: "true", PROJECT_ICV_EXECUTOR: executor, PROJECT_ICV_EXECUTOR_SECRET: "synthetic-project-icv-signing-secret-32-bytes", PROJECT_ICV_EMBEDDED_ENABLED: "false" };
 let otherRuntime: Env;
 const plan = { name: "Selene prototype", module: "max-games", steps: [{ key: "analysis", name: "Analyse the proposed concept", capability: "analysis", dependsOn: [] }] };
 const brief = { name: "Selene prototype", description: "A fictional interactive narrative for supervised development." };

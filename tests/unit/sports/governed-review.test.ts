@@ -5,15 +5,7 @@ import { staffIdentity } from "../../../apps/worker/src/access";
 import { signStaffJwt } from "../../../apps/worker/src/staff-jwt";
 import type { Env } from "../../../apps/worker/src/types";
 
-// Isolate the grant, identity and film delivery code from D1 and the renderer.
-vi.mock("../../../apps/worker/src/sports-investigation.js", () => ({
-  investigation: async () => ({
-    synthetic: true,
-    league: "NFL",
-    digest: "fixture",
-    privateNote: "internal",
-  }),
-}));
+// Inject a deterministic investigation fixture; keep the production module boundary intact.
 vi.mock("../../../services/sports-data/twin.js", () => ({
   simulateSequence: () => ({ frames: [1, 2] }),
 }));
@@ -78,6 +70,11 @@ async function fixture() {
               }),
             };
           }
+          if (sql.includes("FROM sports_matchup_observations") && sql.includes("quality='confirmed'") && sql.includes("player IS NOT NULL"))
+            return {
+              all: async () => ({ results: [] }),
+              first: async () => null,
+            };
           if (sql.includes("FROM sports_investigations WHERE grant_id=?"))
             return {
               all: async () => ({
@@ -136,7 +133,15 @@ async function fixture() {
         "?tenant=t&grant=g&snapshot=s&branch=baseline&digest=fixture",
       { headers: { Authorization: "Bearer " + jwt, ...headers } },
     );
-    return sportsReview(req, env.DB, await staffIdentity(req, env), lib);
+    return sportsReview(req, env.DB, await staffIdentity(req, env), lib, async () => ({
+      synthetic: true,
+      league: "NFL",
+      digest: "fixture",
+      facts: [],
+      exposures: [],
+      panels: [],
+    }) as Awaited<ReturnType<NonNullable<Parameters<typeof sportsReview>[4]>>>,
+    (() => ({ frames: [1, 2] })) as unknown as Parameters<typeof sportsReview>[5]);
   };
   function transition(by: string, next: "reviewed" | "granted" | "revoked") {
     if (

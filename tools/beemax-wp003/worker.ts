@@ -7,7 +7,7 @@ import { projectsApi } from "../../apps/worker/src/routes/projects";
 import { ConversationRepository } from "../../apps/worker/src/bemax/conversation/repository";
 import { ChatTurn, chatTurnId } from "../../apps/worker/src/bemax/conversation/turn";
 import { liveWriter } from "../../apps/worker/src/session-write";
-import { operationHash } from "../../apps/worker/src/project-evidence";
+import { projectIcvOperationHash as operationHash } from "../../apps/worker/src/project-icv-contract";
 import { barrier, configured, currentGovernor, resolveHost, type LocalEnv, type Plan } from "./host";
 import { areaModel, dimensions, inputsFor, model, replay, reportRequested, transferKey, unitFor, stepFor, type Evidence } from "./replay";
 
@@ -87,7 +87,8 @@ async function packet(env: LocalEnv, plan: Plan, projectId: string, parent?:Evid
   if (!project) throw new Error("No complete durable result, receipt and event were available");
   const p = project;
   const exactDispatch = { projectId, stepId: p.stepId, workflowId: p.workflowId, assignmentId: p.assignmentId,
-    icvId: p.icvId, capability: step.capability, task: step.name, reviewedInputs: inputsFor(parent) };
+    actorId: p.actor, icvId: p.icvId, capability: step.capability, stepKey: step.key, task: step.name,
+    maxLayer: null, reviewedInputs: inputsFor(parent) };
   if (p.requestHash !== await operationHash({ ...env, PROJECT_ICV_PROVIDER_ID:"workers-ai", PROJECT_ICV_MODEL:expectedModel }, exactDispatch, null))
     throw new Error("The executor request identity does not match the approved inputs");
   const transfer = parent && await env.DB.prepare(`SELECT v.id,v.actor,v.decision,v.reviewed_at AS at,
@@ -190,7 +191,26 @@ async function execute(request: Request, env: LocalEnv, plan: Plan, ctx: Executi
       return;
     }
     if (!await publish(env,plan,evidence,plan.session_id,false)) throw new Error("Final evidence was not published");
-  } catch {
+  } catch (error) {
+    // Log only a bounded stage and error class; never expose request, provider or evidence data.
+    const errorName = error && typeof error === "object" && "name" in error ? String(error.name) : typeof error;
+    const errorText = String(error);
+    // Cross-isolate errors may not expose message as an own/inherited property.
+    // Derive only a bounded code from the engine's string representation.
+    const safeTypeError = errorName === "TypeError"
+      ? /Cannot (?:read|set) properties of (?:undefined|null)/.test(errorText)
+        ? "NULLISH_PROPERTY_ACCESS"
+        : /Cannot convert (?:undefined|null) to object/.test(errorText)
+          ? "NULLISH_OBJECT_CONVERSION"
+          : / is not (?:a function|iterable)/.test(errorText)
+            ? "INVALID_VALUE_OPERATION"
+            : "UNCLASSIFIED_TYPE_ERROR"
+      : undefined;
+    console.error("BEEMAX WP003 execution failed", {
+      stage,
+      errorType: errorName,
+      ...(safeTypeError ? { errorCode: safeTypeError } : {}),
+    });
     // Preserve receipts after an uncertain outcome. This path never retries.
     await env.DB.prepare("UPDATE wp003_plans SET state='failed',message=? WHERE id=? AND state='executing'")
       .bind(`${stage} did not complete. Inspect the local records before another attempt.`, plan.id).run();

@@ -94,6 +94,21 @@ async function setup(local = false) {
         "utf8",
       ).match(/CREATE TABLE access_audit \([\s\S]+?\);/)![0],
   );
+  pilot.sql.exec(
+    readFileSync(
+      "apps/worker/d1/migrations/0061_marketplace_commerce_control.sql",
+      "utf8",
+    ),
+  );
+  // Synthetic test-only Governor clearance. Production/staging migration defaults to hold.
+  pilot.sql.exec(`UPDATE marketplace_commerce_control
+    SET state='clear', source='portal-governor',
+      reason='Synthetic test fixture only',
+      proof_digest='${"a".repeat(64)}',
+      verified_at=datetime('now'),
+      valid_until=datetime('now','+1 hour'),
+      updated_at=CURRENT_TIMESTAMP
+    WHERE id=1`);
   if (local)
     pilot.sql.exec(`
     CREATE TABLE staff_sessions(id TEXT,user_id TEXT,revoked_at INTEGER,expires_at INTEGER);

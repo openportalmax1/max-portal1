@@ -1,9 +1,9 @@
-import { registeredDependency, approvedEvidence, claimCount, completedReceipt, readyDependencies, storedEvidence } from "../project-evidence.js";
+import { registeredDependency, approvedEvidence, readyDependencies, storedEvidence } from "../project-evidence.js";
 import { factoryGrant } from "../factory-authority.js";
 import { sha256, staffIdentity } from "../access.js";
 import { readObject } from "../customer-auth.js";
 import { capabilityTargets, parseProjectPlan, validProjectRef as idValid } from "../project-plan.js";
-import { processProject } from "../project-orchestration.js";
+import { processProject, reconcileProjectDispatches } from "../project-orchestration.js";
 import { ConversationRepository } from "../bemax/conversation/repository.js";
 import { maxLayerSteps } from "../../../../icvs/max-layer.js";
 import type { Env } from "../types.js";
@@ -257,11 +257,16 @@ export async function projectsApi(request: Request, env: Env, ctx: ExecutionCont
       const previous=await replay(); if(previous) return previous;
       const production=env.ENV?.toLowerCase()==="production" || env.ENVIRONMENT?.toLowerCase()==="production";
       if(production && (env.PROJECT_ORCHESTRATION_ENABLED!=="true" || !identity.sessionId)) return json({error:"Project execution is not enabled for this session"},503);
+      // Before resuming a failed parallel project, fence any sibling whose dispatch
+      // crossed the service boundary. The isolated executor's private journal remains
+      // private; uncertain siblings require explicit reconciliation, not a blind retry.
+      await reconcileProjectDispatches(env, projectId);
       try {
+        // Portal does not inspect the isolated executor's private operation journal.
+        // The step ID is the executor idempotency key: completed work replays its receipt,
+        // while running/uncertain work is fenced by the executor itself.
         const retry = await env.DB.prepare(`INSERT INTO orchestration_retries(id,project_id,step_id,actor,session_id,request_key,reason,created_at)
-          SELECT ?,s.project_id,s.id,?,?,?,?,? FROM orchestration_steps s WHERE s.project_id=? AND s.id=? AND ${liveGovernor}
-          AND (s.capability='research' OR ${completedReceipt} OR (${claimCount}=0 AND s.attempts=0
-            AND NOT EXISTS (SELECT 1 FROM project_icv_operations WHERE step_id=s.id)))`)
+          SELECT ?,s.project_id,s.id,?,?,?,?,? FROM orchestration_steps s WHERE s.project_id=? AND s.id=? AND COALESCE(s.failure_code,'')!='RECONCILIATION_REQUIRED' AND ${liveGovernor}`)
           .bind(crypto.randomUUID(),identity.id,identity.sessionId ?? null,key,reason,new Date().toISOString(),projectId,stepId,
             identity.sessionId ?? null,identity.sessionId ?? null,identity.id).run();
         if (!retry.meta.changes) return json({error:"Retry requires live authority and reconciled operation evidence"},409);

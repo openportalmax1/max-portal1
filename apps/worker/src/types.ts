@@ -1,4 +1,5 @@
 export interface Env {
+  AI?: { run(model: string, input: unknown): Promise<unknown> };
   MARKETPLACE_SELLER_UPLOADS_ENABLED?: string;
   INTELLIGENCE_GATEWAY?: Fetcher;
   BEEMAX_MODEL?: Fetcher;
@@ -42,6 +43,7 @@ export interface Env {
   DOWNLOADS_SECRET?: string;
   SPORTS_TWIN_LIBRARY?: Fetcher;
   SPORTS_API?: Fetcher;
+  PORTAL_MISSION_CONTROL?: Fetcher;
   SPORTS_TELEMETRY_TOKEN?: string;
   MARKETPLACE_ORIGIN?: string;
   STAFF_CREDENTIALS?: string;
@@ -60,6 +62,7 @@ export interface Env {
   WEB_DOMAIN_READER?: DurableObjectNamespace;
   BROWSER?: Pick<BrowserRun, "quickAction">;
   PROJECT_ICV_EXECUTOR?: Fetcher;
+  PROJECT_ICV_EXECUTOR_SECRET?: string;
   PROJECT_ICV_EXECUTOR_ENABLED?: string;
   PROJECT_ICV_EMBEDDED_ENABLED?: string;
   PROJECT_ICV_PROVIDER_ID?: string;

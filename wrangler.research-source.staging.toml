@@ -1,0 +1,29 @@
+name = "beemax-research-source-staging"
+main = "apps/worker/src/research-source-gateway.ts"
+compatibility_date = "2026-10-26"
+account_id = "3967f13e9c6ce899f4e177c113734a1e"
+workers_dev = false
+preview_urls = false
+
+[browser]
+binding = "BROWSER"
+
+[[durable_objects.bindings]]
+name = "WEB_DOMAIN_READER"
+class_name = "WebDomainReader"
+
+[[durable_objects.bindings]]
+name = "RESEARCH_READER_QUOTA"
+class_name = "ResearchReaderQuota"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["WebDomainReader"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["ResearchReaderQuota"]
+
+[vars]
+# Fail closed until an approved source catalog and domain allowlist are configured.
+RESEARCH_READER_DAILY_LIMIT = "0"
