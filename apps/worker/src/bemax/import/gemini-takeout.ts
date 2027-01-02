@@ -29,7 +29,9 @@ function htmlText(html: string): { text: string; kinds: string[] } {
   return { text, kinds };
 }
 function promptText(title: string): string {
-  return title.replace(/^\s*(?:Prompted|Asked Gemini|Asked)\s*[:\-]?\s*/i, "").trim();
+  const match = title.match(/^\\s*(?:Prompted|Asked Gemini|Asked)\\s*[:\\-]?\\s*(.*)$/i);
+  if (!match?.[1]) return "";
+  return match[1].trim().replace(/^["']|["']$/g, "");
 }
 function parseTime(value: unknown): string | null {
   if (typeof value !== "string" && typeof value !== "number") return null;
