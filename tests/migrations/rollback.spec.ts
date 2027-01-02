@@ -268,3 +268,15 @@ it("rolls back and reapplies the empty external-source migration 0062", async ()
   expect(await exists("bemax_external_sources")).toBe(true);
   expect(await exists("bemax_external_messages")).toBe(true);
 });
+
+it("rolls back and reapplies the provider-support migration 0063", async () => {
+  expect(await exists("bemax_external_sources")).toBe(true);
+  await bindings.DB.exec(bindings.TEST_ROLLBACKS["0063_bemax_external_provider_support"]!);
+  const sql = await bindings.DB.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='bemax_external_sources'").first<{ sql: string }>();
+  expect(sql?.sql).toContain("'openai_chatgpt'");
+  expect(sql?.sql).not.toContain("'google_gemini'");
+  await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS);
+  const widened = await bindings.DB.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='bemax_external_sources'").first<{ sql: string }>();
+  expect(widened?.sql).toContain("'google_gemini'");
+  expect(widened?.sql).toContain("'microsoft_copilot'");
+});
