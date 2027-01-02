@@ -282,7 +282,7 @@ it("rolls back and reapplies the provider-support migration 0063", async () => {
 });
 
 it("refuses to roll back persisted MAX Library contributions", async () => {
-  const repo = new (await import("../../apps/worker/src/max-library/d1-repository")).D1MaxLibraryRepository(bindings.DB);
+  const now = new Date().toISOString();
   const content = "MAX Library rollback fixture";
   const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(content))), b => b.toString(16).padStart(2, "0")).join("");
   await bindings.DB.prepare(`INSERT INTO max_library_contributions
