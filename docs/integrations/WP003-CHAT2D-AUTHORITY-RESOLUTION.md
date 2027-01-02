@@ -48,6 +48,70 @@ The authorized MAX root/owner authority must provide or approve, through an inde
 
 Until these are supplied and verified, implementation of a live resolver is blocked. A placeholder mapping or hard-coded owner ID would create false assurance and is not acceptable.
 
+## Recovered historical root-identity declaration (not operational proof)
+
+The project owner supplied the following historical governance identification for reconciliation:
+
+| Field | Recovered declaration | Verification status |
+|---|---|---|
+| Ecosystem | MAX/ | Historical declaration supplied; operational authority unverified |
+| Root identity | MAX JURREAU | Historically identified; cryptographic control not verified |
+| Designation | Founder / Originating Architect | Historical declaration supplied |
+| Root framework | MAX Sovereign Paradigm | Historical declaration supplied |
+| Governing authority | MAX/ | Historical declaration supplied; controlling revision unverified |
+| Identity framework | MAX Identity Physics | Historical declaration supplied |
+| Governance implementation | MAX-GOVERNOR | Implementation/authority binding unverified |
+| Identity naming standard | MAX PTNC | Standard/version and enforcement unverified |
+
+**Historical primary reference supplied:** “MAX Sovereign Paradigm,” dated 2026-12-27, described as containing a Root Identity Signature declaration. The supplied Microsoft 365 conversation reference is:
+https://m365.cloud.microsoft/chat/conversation/19:wad8ZEb-KoKrXLzmxkzC8zVVGVyHgDZjJ8rgaWNk7Vo1@thread.v2
+
+**Supporting governance reference supplied:** `MAX-GLOBAL-OPERATIONAL-ACTIVATION-001`, issuing authority stated as MAX/, identity standard MAX PTNC, status “Implementation required.” Supplied reference:
+https://m365.cloud.microsoft/chat/conversation/19:TsHoOCdjgdeAMvfgPDAWVEpYc2bfgIM22GBtZL_4i381@thread.v2
+
+These are recorded as owner-supplied historical references, not as independently retrieved or verified artifacts. The conversation URLs are not themselves a cryptographic proof, a canonical repository revision, or an operational authorization grant.
+
+### Explicit authority disposition
+
+```yaml
+MAX_ROOT_AUTHORITY:
+  ecosystem: "MAX/"
+  root_identity: "MAX JURREAU"
+  designation: "Founder / Originating Architect"
+  historical_authority:
+    framework: "MAX Sovereign Paradigm"
+    governance: "MAX/"
+    identity_framework: "MAX Identity Physics"
+    governance_implementation: "MAX-GOVERNOR"
+    identity_standard: "MAX PTNC"
+  historical_source:
+    record: "MAX Sovereign Paradigm"
+    date: "2026-12-27"
+    evidence_status: "owner-supplied historical reference; artifact not independently verified"
+  operational_authority:
+    approved_source_of_truth: "UNVERIFIED"
+    canonical_record_location: "UNVERIFIED"
+    approved_repository_revision: "UNVERIFIED"
+    founder_authorization_evidence: "PENDING"
+    governor_identity_binding: "PENDING"
+    authorization_binding: "PENDING"
+    cryptographic_verification: "PENDING"
+    revocation_controls: "PENDING"
+  identity_status: "PARTIAL"
+  authority_enforcement: "BLOCKED"
+```
+
+### What this resolves—and what it does not
+
+- Resolves the historical identity label to use in the authority-resolution work: **MAX JURREAU**, Founder / Originating Architect, within MAX/.
+- Does not establish which repository record or governance revision is controlling.
+- Does not prove possession/control of any signing authority or validate a signature.
+- Does not identify the immutable authenticated principal that should be bound to the root owner.
+- Does not authorize staff, customer, provider, or automation identities to act as the root owner.
+- Does not authorize imported ChatGPT data access or external disclosure.
+
+The next verification step is to retrieve the cited source artifacts through an authorized source, record their stable document identifiers/revisions and signature-validation result, and reconcile them against the approved MAX-GOVERNOR source-of-truth record. No secrets are requested or needed.
+
 ## Resolver contract after approval
 
 The eventual server-side resolver must:
