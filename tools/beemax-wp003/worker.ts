@@ -192,12 +192,22 @@ async function execute(request: Request, env: LocalEnv, plan: Plan, ctx: Executi
     if (!await publish(env,plan,evidence,plan.session_id,false)) throw new Error("Final evidence was not published");
   } catch (error) {
     // Log only a bounded stage and error class; never expose request, provider or evidence data.
-    const safeTypeError = error instanceof TypeError &&
-      /^Cannot (?:read|set) properties of (?:undefined|null) \((?:reading|setting) '[A-Za-z0-9_]+'\)$/.test(error.message)
-      ? error.message : undefined;
+    const errorName = error && typeof error === "object" && "name" in error ? String(error.name) : typeof error;
+    const errorMessage = error && typeof error === "object" && "message" in error ? String(error.message) : "";
+    // Worker test errors can cross isolate realms; classify by stable name/message,
+    // never by instanceof, and emit only bounded non-sensitive diagnostic codes.
+    const safeTypeError = errorName === "TypeError"
+      ? (/^Cannot (?:read|set) properties of (?:undefined|null) \\((?:reading|setting) '[A-Za-z0-9_]+'\\)$/.test(errorMessage)
+        ? "NULLISH_PROPERTY_ACCESS"
+        : /^Cannot convert (?:undefined|null) to object$/.test(errorMessage)
+          ? "NULLISH_OBJECT_CONVERSION"
+          : /^([A-Za-z_$][A-Za-z0-9_$]*) is not (?:a function|iterable)$/.test(errorMessage)
+            ? "INVALID_VALUE_OPERATION"
+            : undefined)
+      : undefined;
     console.error("BEEMAX WP003 execution failed", {
       stage,
-      errorType: error instanceof Error ? error.name : typeof error,
+      errorType: errorName,
       ...(safeTypeError ? { errorCode: safeTypeError } : {}),
     });
     // Preserve receipts after an uncertain outcome. This path never retries.
