@@ -108,7 +108,7 @@ export async function mcpBridgeApi(request: Request, env: Env): Promise<Response
         id: item.id, label: item.label, content: item.content, type: item.type,
         confidence: typeof item.metadata?.confidence === "number" ? item.metadata.confidence : 0.5,
       }));
-      return json({ jsonrpc: "2.0", id: rpc.id, result: { content: [{ type: "text", text: JSON.stringify(payload) }], structuredContent: { items: payload }, isError: false } });
+      return json({ jsonrpc: "2.0", id: rpc.id, result: { content: [{ type: "text", text: JSON.stringify(payload) }], isError: false } });
     }
     if (params.name === "max.knowledge.get") {
       if (typeof args.id !== "string" || !/^[A-Za-z0-9_-]{1,200}$/.test(args.id))
@@ -117,7 +117,7 @@ export async function mcpBridgeApi(request: Request, env: Env): Promise<Response
       if (!record) return json({ jsonrpc: "2.0", id: rpc.id, result: { content: [{ type: "text", text: "Knowledge record not found" }], isError: true } });
       const payload = { id: record.id, label: record.label, content: record.content, type: record.type,
         confidence: typeof record.metadata?.confidence === "number" ? record.metadata.confidence : 0.5 };
-      return json({ jsonrpc: "2.0", id: rpc.id, result: { content: [{ type: "text", text: JSON.stringify(payload) }], structuredContent: payload, isError: false } });
+      return json({ jsonrpc: "2.0", id: rpc.id, result: { content: [{ type: "text", text: JSON.stringify(payload) }], isError: false } });
     }
     return rpcError(rpc.id, -32602, "Tool not found");
   } catch {
