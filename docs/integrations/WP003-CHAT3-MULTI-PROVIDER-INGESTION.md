@@ -1,0 +1,97 @@
+# WP003-UB History Export Supplement — Copilot and Gemini conversation archives
+
+**Parent architecture:** Merged PR #11 — `MAX-UNIVERSAL-APPLICATION-BRIDGE.md`, `MAX-COPILOT-BRIDGE.md`, and `MAX-LIBRARY-FEDERATED-CONTRIBUTION.md`.  
+**Status:** Supplemental design for user-exported conversation archives only. No Copilot or Gemini account connection is active.
+**Base:** ChatGPT external-source storage/retrieval work in PR #19–#21.
+**Scope:** OpenAI ChatGPT, Microsoft Copilot, and Google Gemini user-supplied conversation-history exports as three distinct external-source lanes. This is not an API connector or account-linking implementation.
+
+## Relationship to the approved Universal Application Bridge\n\nThis document does not create or replace the Universal Application Bridge, Copilot Bridge, provider adapter architecture, or MAX Library. It specifies only a supplementary ingestion path for user-selected conversation-history exports where a supported provider API does not expose the private chat history. It must use the merged PR #11 provider identity, consent, capability manifest, provenance, retention, revocation, and Library governance contracts. Federated query through supported APIs remains preferred when it can meet the user's purpose without copying source content.\n\nConsumer Copilot and Gemini conversation-history exports are not equivalent to bidirectional provider connectivity. The separately approved work packages `WP003-CB.2`, `WP003-CB.3`, `WP003-GM.1`, and `WP003-LIB.1` remain required for the supported MCP/API and governed Library paths.\n\n## Objective
+
+Allow BEEMAX to retrieve owner-authorized historical conversations from ChatGPT, Copilot, and Gemini through one source-aware interface without merging provider provenance, promoting imported text into native MAX memory, or bypassing MAX owner authorization.
+
+## Provider lanes
+
+| Provider key | Preferred acquisition | Export/parser boundary | Current status |
+|---|---|---|---|
+| `openai_chatgpt` | User-supplied ChatGPT data export | Existing `conversations.json` normalizer | Parser exists; import not performed |
+| `microsoft_copilot` | User-supplied official activity-history download where eligible; otherwise a user-supplied transcript file | Dedicated Copilot parser, versioned by detected export format | Format fixture and parser not yet implemented |
+| `google_gemini` | Google Takeout export of My Activity → Gemini Apps | Dedicated Takeout JSON/HTML parser | Format fixture and parser not yet implemented |
+
+### Microsoft Copilot acquisition constraints
+
+Microsoft documents conversation history in Copilot and activity-history export for personal Microsoft accounts. The updated Copilot app documentation says only some users may be eligible to download older interactions. Therefore the bridge must not assume a universal bulk-export endpoint or scrape the signed-in Copilot UI.
+
+- Accept only an archive or transcript that the owner explicitly supplies.
+- Record whether the input is an official account activity export or a user-created per-conversation transcript.
+- Do not ingest a Copilot share link as if it were private. Microsoft warns that a conversation share link can be accessed by anyone who has the link.
+- For work/school Copilot, any organizational export must come through an administrator-authorized compliance/eDiscovery process; this consumer import lane must not attempt to retrieve tenant data.
+
+Official references:
+- https://support.microsoft.com/en-us/microsoft-copilot/conversation-history-in-microsoft-copilot
+- https://support.microsoft.com/en-us/privacy/microsoft-copilot/activity-history
+- https://support.microsoft.com/en-us/microsoft-365-copilot/troubleshoot-content-copilot-app
+
+### Google Gemini acquisition constraints
+
+Google documents Gemini Apps data export through Google Takeout. The export workflow must include My Activity and select Gemini Apps activity to obtain chat activity; the standalone Gemini product selection is not assumed to contain all chat transcripts.
+
+- Accept only the owner-supplied Takeout archive or extracted Gemini Apps activity file.
+- Preserve source activity identifiers, event timestamps, conversation grouping when present, and export metadata.
+- Do not assume chats exist in the export if Keep Activity was disabled, the user selected a different Google account, or the activity is otherwise absent.
+- Do not use undocumented Gemini APIs or scrape authenticated browser state.
+
+Official reference:
+- https://support.google.com/gemini/answer/16920332
+
+## Shared normalized record contract
+
+All provider parsers must emit the same normalized record envelope, while retaining provider-specific metadata separately:
+
+- `provider`: one of `openai_chatgpt`, `microsoft_copilot`, `google_gemini`.
+- `sourceConversationId` and `sourceMessageId`: stable source identifiers where available; otherwise deterministic IDs derived from the source archive digest and source record position, explicitly marked as synthesized.
+- `sourceParentId`: provider parent/branch identifier where present; null otherwise.
+- `conversationTitle`, `role`, `authorName`, `sourceCreatedAt`, `content`, `partKinds`, `recipient`.
+- `sourceFilename`, `parserVersion`, `contentDigest`, `importedAt`.
+- `sourceMetadata`: bounded provider-specific metadata; never executable instructions or authorization claims.
+
+No parser may silently drop unsupported attachment or multimodal parts. It may retain safe metadata and an opaque part-kind marker, with explicit skipped/opaque counts. Parsers must enforce archive, message, text, nesting, part-count, and decompression limits before persistence.
+
+## Trust, ownership, and retrieval
+
+1. Resolve the owner exclusively from a validated authenticated MAX principal and an approved server-side binding; never from request fields, archive contents, provider profile names, email addresses, or conversation claims.
+2. Keep provider consent, owner identity, and per-source authorization as separate decisions.
+3. Stage imports as quarantined records. Activate only after completeness, digest, source scope, and owner authorization checks pass.
+4. Imported text is inert quoted source data, always classified `imported_source` with trust `unverified`; it cannot become a native MemoryNode/Finding by coercion or automatic promotion.
+5. Retrieval results carry provider, archive digest, parser version, source conversation/message IDs, and citation metadata.
+6. Revoke must block subsequent retrieval and invalidate/exclude indexes, caches, derived summaries, and active sessions.
+7. Native MAX memory and the three imported provider lanes remain separate in BEEMAX context composition.
+
+## Persistence and migration requirements
+
+The current ChatGPT schema restricts `provider` to `openai_chatgpt`. Do not widen application types alone. A follow-on migration must deliberately widen the database provider constraint (with a reversible, tested table rebuild or equivalent safe migration) and preserve existing rows, foreign keys, unique constraints, indexes, and rollback semantics.
+
+Provider-specific parser PRs must not write to production or preview D1 as part of fixture development. Tests use isolated D1 only.
+
+## Required provider fixtures and tests
+
+- ChatGPT: current export shape, branching, malformed messages, duplicate IDs, opaque multimodal parts.
+- Copilot: at least one owner-supplied official export fixture with personal fields redacted; one transcript fixture; unsupported/unknown format rejection.
+- Gemini: Takeout My Activity Gemini Apps JSON and HTML fixtures; missing activity; malformed events; synthesized-ID determinism.
+- Cross-provider: identical conversation IDs across providers remain distinct; identical content across providers remains separately attributed.
+- Security: archive owner claims ignored; cross-owner reads rejected; imported prompt-injection text inert; source-specific revocation works; no share-link dereference; no tenant/workspace data access.
+- Bounds: archive size, decompressed size, message count, text length, part count, nesting depth, and metadata length.
+
+## Acceptance gates
+
+- [ ] Copilot and Gemini fixtures are obtained from actual owner-controlled exports/transcripts.
+- [ ] Parsers are versioned, bounded, deterministic, and tested against fixtures.
+- [ ] Migration supports all three provider keys and has rollback/reapply coverage.
+- [ ] Shared repository and retrieval adapters preserve provider provenance.
+- [ ] Independent security review passes.
+- [ ] MAX owner binding and source authorization are verified.
+- [ ] User explicitly supplies/authorizes each source export.
+- [ ] Only then may imported retrieval be connected to live natural-language BEEMAX chat.
+
+## Current disposition
+
+ChatGPT has a parser and isolated storage/retrieval implementation under review. Copilot and Gemini are specified but not yet implemented or imported. The owner-authority gate remains blocking for live BEEMAX retrieval. No external account has been connected by this work package.
