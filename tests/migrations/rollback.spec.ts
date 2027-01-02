@@ -238,3 +238,22 @@ it("reapplies empty investigation storage and refuses to discard audit history",
   await expect(bindings.DB.exec(down)).rejects.toThrow(/CHECK/);
   expect(await bindings.DB.prepare("SELECT actor FROM sports_review_audit").first("actor")).toBe("fixture");
 });
+
+it("refuses to discard external history and reapplies an empty 0062 migration", async () => {
+  const now = "2027-01-02T00:00:00.000Z";
+  await bindings.DB.prepare(`INSERT INTO bemax_external_sources
+    (id,owner_id,provider,source_filename,parser_version,content_digest,imported_at,status,
+     conversation_count,message_count,skipped_count,authorization_basis,created_at,updated_at)
+    VALUES('history-rollback','owner-rollback','openai_chatgpt','export.zip','test-v1',?,?,'staged',0,0,0,'owner_supplied_export',?,?)`)
+    .bind("a".repeat(64), now, now, now).run();
+  const down = bindings.TEST_ROLLBACKS["0062_bemax_external_sources"]!;
+  await expect(bindings.DB.exec(down)).rejects.toThrow(/CHECK/);
+  expect(await bindings.DB.prepare("SELECT id FROM bemax_external_sources WHERE id='history-rollback'").first()).not.toBeNull();
+  await bindings.DB.prepare("DELETE FROM bemax_external_sources WHERE id='history-rollback'").run();
+  await bindings.DB.exec(down);
+  expect(await exists("bemax_external_sources")).toBe(false);
+  expect(await exists("bemax_external_messages")).toBe(false);
+  await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS);
+  expect(await exists("bemax_external_sources")).toBe(true);
+  expect(await exists("bemax_external_messages")).toBe(true);
+});

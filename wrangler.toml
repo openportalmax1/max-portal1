@@ -64,3 +64,60 @@ storage = "sqlite"
 [triggers]
 # Temporarily paused before release; restore the schedule "* * * * *" before launch.
 crons = []
+
+# Preview configuration is isolated from production resources.
+[previews.vars]
+ENV = "preview"
+ENVIRONMENT = "preview"
+BEEMAX_REASONING_PROVIDER = "workers-ai"
+BEEMAX_REASONING_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast"
+BEEMAX_DAILY_FREE_NEURON_LIMIT = "9000"
+BEEMAX_MAX_BILLED_USD = "0.00"
+BEEMAX_HIDE_COST_ESTIMATES_IN_UI = "true"
+ALLOWED_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+EXA_SEARCH_ENABLED = "false"
+ICVS_ENABLED = "true"
+CLOUDFLARE_ACCOUNT_ID = "3967f13e9c6ce899f4e177c113734a1e"
+PROJECT_ICV_EMBEDDED_ENABLED = "true"
+PROJECT_ICV_EXECUTOR_ENABLED = "true"
+PROJECT_ORCHESTRATION_ENABLED = "true"
+MAX_PROCESS_HEAP_BYTES = "2097152"
+RESEARCH_SOURCE_EMBEDDED_ENABLED = "false"
+RESEARCH_RUNTIME_ENABLED = "false"
+RESEARCH_READER_DAILY_LIMIT = "0"
+
+[[previews.d1_databases]]
+binding = "DB"
+database_name = "max-portal1-bridge-preview"
+database_id = "04b7af4c-8e94-401b-b1ab-e58ed1aafd4d"
+
+[previews.browser]
+binding = "BROWSER"
+
+[previews.ai]
+binding = "AI"
+
+# Preview bindings use per-Preview Durable Object namespaces and storage.
+[[previews.durable_objects.bindings]]
+name = "MICROKERNEL_ACTOR"
+class_name = "MicrokernelProcessActor"
+
+[[previews.durable_objects.bindings]]
+name = "FACTORY_ACTOR"
+class_name = "ProductFactoryActor"
+
+[[previews.durable_objects.bindings]]
+name = "INSTANT_SPACE"
+class_name = "InstantSpaceDurableObject"
+
+[[previews.durable_objects.bindings]]
+name = "EXA_SEARCH_QUOTA"
+class_name = "ExaSearchQuota"
+
+[[previews.durable_objects.bindings]]
+name = "WEB_DOMAIN_READER"
+class_name = "WebDomainReader"
+
+[[previews.durable_objects.bindings]]
+name = "RESEARCH_READER_QUOTA"
+class_name = "ResearchReaderQuota"
