@@ -74,7 +74,8 @@ async function shop() {
       withSession(mode: string) {
         expect(mode).toBe("first-primary");
         return { prepare(sql: string) {
-          expect(sql).toContain("commerce.exception.review:PERMANENT_HOLD");
+          expect(sql).toContain("marketplace_commerce_control");
+          expect(sql).toContain("state='clear'");
           return { first: async () => ({ clear: held ? 0 : 1 }) };
         } };
       },
