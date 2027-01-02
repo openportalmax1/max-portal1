@@ -29,7 +29,7 @@ function htmlText(html: string): { text: string; kinds: string[] } {
   return { text, kinds };
 }
 function promptText(title: string): string {
-  const match = title.match(/^\\s*(?:Prompted|Asked Gemini|Asked)\\s*[:\\-]?\\s*(.*)$/i);
+  const match = title.match(/^\s*(?:Prompted|Asked Gemini|Asked)\s*[:\-]?\s*(.*)$/i);
   if (!match?.[1]) return "";
   return match[1].trim().replace(/^["']|["']$/g, "");
 }
