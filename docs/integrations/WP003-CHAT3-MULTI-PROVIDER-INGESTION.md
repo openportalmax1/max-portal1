@@ -19,7 +19,7 @@ Allow BEEMAX to retrieve owner-authorized historical conversations from ChatGPT,
 
 ### Microsoft Copilot acquisition constraints
 
-Microsoft's privacy dashboard documents CSV export for personal Copilot apps and separate CSV export choices for Copilot in Microsoft 365 apps / Copilot Chat. The official help page does not publish a stable CSV column schema, so the parser recognizes prompt/response header aliases and rejects unknown schemas. The consumer parser is limited to owner-supplied personal-account exports; work/school exports require the relevant administrator-authorized process. The bridge does not assume a universal bulk-export API or scrape the signed-in Copilot UI.
+Microsoft's privacy dashboard documents CSV export for personal Copilot apps. The current parser is scoped to an owner-supplied personal Copilot activity CSV; it does not yet claim support for separate Copilot in Microsoft 365 apps / Copilot Chat exports or work/school accounts. The official help page does not publish a stable CSV column schema, so the parser recognizes prompt/response header aliases and rejects unknown schemas. Work/school exports require the relevant administrator-authorized process. The bridge does not assume a universal bulk-export API or scrape the signed-in Copilot UI.
 
 - Accept only an archive or transcript that the owner explicitly supplies.
 - Record whether the input is an official account activity export or a user-created per-conversation transcript.
