@@ -62,6 +62,7 @@ function textParts(content: unknown): { text: string; kinds: string[] } {
   const parts = Array.isArray(item?.parts) ? item.parts : [];
   const strings: string[] = [];
   const kinds: string[] = [];
+  if (parts.length > 256) throw new Error("ChatGPT message exceeds the part count limit");
   for (const part of parts) {
     if (typeof part === "string") {
       strings.push(part);
