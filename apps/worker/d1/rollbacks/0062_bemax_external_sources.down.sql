@@ -1,4 +1,3 @@
--- Refuse to remove imported source bodies or provenance during downgrade.
 DROP TABLE IF EXISTS _bemax_external_source_rollback_guard;
 CREATE TEMP TABLE _bemax_external_source_rollback_guard (n INTEGER CHECK (n = 0));
 INSERT INTO _bemax_external_source_rollback_guard SELECT COUNT(*) FROM bemax_external_sources;
