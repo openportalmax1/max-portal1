@@ -111,3 +111,28 @@ binding = "BROWSER"
 
 [previews.ai]
 binding = "AI"
+
+# Preview bindings use per-Preview Durable Object namespaces and storage.
+[[previews.durable_objects.bindings]]
+name = "MICROKERNEL_ACTOR"
+class_name = "MicrokernelProcessActor"
+
+[[previews.durable_objects.bindings]]
+name = "FACTORY_ACTOR"
+class_name = "ProductFactoryActor"
+
+[[previews.durable_objects.bindings]]
+name = "INSTANT_SPACE"
+class_name = "InstantSpaceDurableObject"
+
+[[previews.durable_objects.bindings]]
+name = "EXA_SEARCH_QUOTA"
+class_name = "ExaSearchQuota"
+
+[[previews.durable_objects.bindings]]
+name = "WEB_DOMAIN_READER"
+class_name = "WebDomainReader"
+
+[[previews.durable_objects.bindings]]
+name = "RESEARCH_READER_QUOTA"
+class_name = "ResearchReaderQuota"
