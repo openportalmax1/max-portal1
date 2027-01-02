@@ -145,7 +145,7 @@ export class D1MaxLibraryRepository {
         source_created_at,source_modified_at,retrieved_at,imported_at,digest_algorithm,content_digest,
         content_type,classification,rights_basis,retention_policy,permission_scope_ref,consent_ref,
         revocation_state,record_kind,derived_from_json,verification_state,index_state,content,metadata_json,created_at,updated_at)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?, 'sha256',?,?,?,?,NULL,NULL,'active',?,?, 'unreviewed','quarantined',?,?,?,?)`,
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?, 'sha256',?,?,?,?,?,NULL,NULL,'active',?,?, 'unreviewed','quarantined',?,?,?,?)`,
     ).bind(
       id, input.ownerId, input.provider, input.productSurface, input.connectorId ?? null, input.sourceItemId,
       input.sourceUri ?? "", input.sourceVersion ?? "", input.sourceCreatedAt ?? null, input.sourceModifiedAt ?? null,
