@@ -1,6 +1,5 @@
 import { projectLeaseMs } from "./project-plan.js";
 import { signProjectIcvRequest } from "./project-icv-contract.js";
-import { recoverCompletedProjectIcvOperation } from "./project-icv-gateway.js";
 import { brokenDependency, claimCount, readyDependencies } from "./project-evidence.js";
 import { allowsUnboundFixture } from "./session-write.js";
 import { parseDiscovery } from "./max-layer-discovery.js";
@@ -119,38 +118,30 @@ async function executeStep(env: Env, step: Step, project: Project): Promise<{ su
   const body = { projectId: step.project_id, stepId: step.id, workflowId: step.workflow_id, assignmentId: step.assignment_id,
     actorId: project.actor, icvId: step.icv_id, capability: step.capability, stepKey: step.step_key, task: step.name,
     leaseExpiresAt: step.lease_expires_at,
+    recoveryOnly: step.attempts > 1,
     maxLayer: discoveryProject && step.step_key === "discovery" ? { template: discoveryProject.template, rawIdea: discoveryProject.raw_idea, preferredFormat: discoveryProject.preferred_format } : null,
     reviewedInputs: parents.results.map((row) => ({ ...row, payload: JSON.parse(row.payload) })) };
   const unresolved = new ResearchSourceError("RECONCILIATION_REQUIRED", false);
+  if (!env.PROJECT_ICV_EXECUTOR || !env.PROJECT_ICV_EXECUTOR_SECRET) throw new ResearchSourceError("EXECUTOR_NOT_CONFIGURED", false);
   let data: unknown;
-  // On a reclaimed attempt, first consult the executor's immutable journal. Only an
-  // exact completed receipt may be replayed; a missing, uncertain, or drifted record
-  // is fenced rather than dispatched a second time.
-  const journal = await recoverCompletedProjectIcvOperation(env, body);
-  if (journal?.kind === "reconcile" || (step.attempts > 1 && !journal)) throw unresolved;
-  if (journal?.kind === "completed") data = journal.response;
-  else {
-    if (!env.PROJECT_ICV_EXECUTOR || !env.PROJECT_ICV_EXECUTOR_SECRET)
-      throw new ResearchSourceError("EXECUTOR_NOT_CONFIGURED", false);
-    try {
-      const requestBody = JSON.stringify(body);
-      const timestamp = String(Date.now());
-      const signature = await signProjectIcvRequest(env.PROJECT_ICV_EXECUTOR_SECRET, timestamp, step.id, requestBody);
-      const response = await env.PROJECT_ICV_EXECUTOR.fetch("https://project-icv.internal/execute", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Idempotency-Key": step.id,
-          "X-MAX-ICV-Timestamp": timestamp,
-          "X-MAX-ICV-Signature": signature,
-        },
-        body: requestBody,
-        signal: AbortSignal.timeout(20000),
-      });
-      if (response.status !== 200) throw unresolved;
-      data = await boundedJson(response, 65536);
-    } catch { throw unresolved; }
-  }
+  try {
+    const requestBody = JSON.stringify(body);
+    const timestamp = String(Date.now());
+    const signature = await signProjectIcvRequest(env.PROJECT_ICV_EXECUTOR_SECRET, timestamp, step.id, requestBody);
+    const response = await env.PROJECT_ICV_EXECUTOR.fetch("https://project-icv.internal/execute", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Idempotency-Key": step.id,
+        "X-MAX-ICV-Timestamp": timestamp,
+        "X-MAX-ICV-Signature": signature,
+      },
+      body: requestBody,
+      signal: AbortSignal.timeout(20000),
+    });
+    if (response.status !== 200) throw unresolved;
+    data = await boundedJson(response, 65536);
+  } catch { throw unresolved; }
   if (!data || typeof data !== "object" || Array.isArray(data)) throw new ResearchSourceError("INVALID_EXECUTOR_RESPONSE", false);
   const result = data as Record<string, unknown>;
   if ((result.workflowId !== undefined && result.workflowId !== step.workflow_id) || result.projectId !== step.project_id || result.stepId !== step.id || result.assignmentId !== step.assignment_id || result.icvId !== step.icv_id ||
