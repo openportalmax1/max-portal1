@@ -39,8 +39,12 @@ async function reconcileOwned(env: Env, step: Step, project: Project): Promise<v
   const now = new Date().toISOString();
   const failed = await env.DB.prepare(`UPDATE orchestration_steps SET status='failed',failure_code='RECONCILIATION_REQUIRED',
       updated_at=?,lease_owner=NULL,lease_expires_at=NULL
-    WHERE id=? AND status='running' AND lease_owner=?
-      AND NOT EXISTS (SELECT 1 FROM orchestration_results WHERE step_id=?)`)
+    WHERE id=? AND (
+      (status='running' AND lease_owner=?) OR
+      (status='pending' AND attempts>0 AND failure_code IN ('AUTHORIZATION_PAUSED','PROJECT_FAILURE_PAUSE')
+        AND EXISTS (SELECT 1 FROM orchestration_events e WHERE e.project_id=orchestration_steps.project_id
+          AND e.step_id=orchestration_steps.id AND e.event_type='inputs_bound'))
+    ) AND NOT EXISTS (SELECT 1 FROM orchestration_results WHERE step_id=?)`)
     .bind(now,step.id,step.lease_owner,step.id).run();
   if (!failed.meta.changes) return;
   await env.DB.prepare(`INSERT INTO orchestration_events(id,project_id,step_id,event_type,actor,correlation_id,details,created_at)
@@ -62,8 +66,12 @@ export async function reconcileProjectDispatches(env: Env, projectId: string): P
   const now = new Date().toISOString();
   const failed = await env.DB.prepare(`UPDATE orchestration_steps AS s SET status='failed',
       failure_code='RECONCILIATION_REQUIRED',updated_at=?,lease_owner=NULL,lease_expires_at=NULL
-    WHERE s.project_id=? AND s.status='running' AND s.attempts>0
-      AND NOT EXISTS (SELECT 1 FROM orchestration_results r WHERE r.step_id=s.id)`)
+    WHERE s.project_id=? AND s.attempts>0 AND (
+        s.status='running' OR
+        (s.status='pending' AND s.failure_code IN ('AUTHORIZATION_PAUSED','PROJECT_FAILURE_PAUSE')
+          AND EXISTS (SELECT 1 FROM orchestration_events e WHERE e.project_id=s.project_id
+            AND e.step_id=s.id AND e.event_type='inputs_bound'))
+      ) AND NOT EXISTS (SELECT 1 FROM orchestration_results r WHERE r.step_id=s.id)`)
     .bind(now,projectId).run();
   if (!failed.meta.changes) return;
   await env.DB.prepare(`INSERT INTO orchestration_events(id,project_id,step_id,event_type,actor,correlation_id,details,created_at)
