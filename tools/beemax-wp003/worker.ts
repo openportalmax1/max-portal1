@@ -7,7 +7,7 @@ import { projectsApi } from "../../apps/worker/src/routes/projects";
 import { ConversationRepository } from "../../apps/worker/src/bemax/conversation/repository";
 import { ChatTurn, chatTurnId } from "../../apps/worker/src/bemax/conversation/turn";
 import { liveWriter } from "../../apps/worker/src/session-write";
-import { operationHash } from "../../apps/worker/src/project-evidence";
+import { projectIcvOperationHash as operationHash } from "../../apps/worker/src/project-icv-contract";
 import { barrier, configured, currentGovernor, resolveHost, type LocalEnv, type Plan } from "./host";
 import { areaModel, dimensions, inputsFor, model, replay, reportRequested, transferKey, unitFor, stepFor, type Evidence } from "./replay";
 
