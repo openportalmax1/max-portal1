@@ -24,7 +24,15 @@ const input = (ownerId: string, content = "Gemini history: a source decision", s
   derivedFrom: [],
   content,
   metadata: { fixture: true },
+});
+const policy = {
+  authorizeRead: async (ownerId: string, record: { ownerId: string; permissionScopeRef: string | null; consentRef: string | null }) =>
+    ownerId === record.ownerId && record.permissionScopeRef === "scope:owner" && record.consentRef === "consent:owner",
+};
 
+beforeAll(async () => { await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS); });
+
+describe("D1MaxLibraryRepository", () => {
   it("expires contributions according to the recorded retention policy", async () => {
     const repo = new D1MaxLibraryRepository(bindings.DB, policy);
     const expired = {
@@ -40,15 +48,6 @@ const input = (ownerId: string, content = "Gemini history: a source decision", s
     expect(stored).toEqual({ revocation_state: "expired", index_state: "revoked" });
   });
 
-});
-const policy = {
-  authorizeRead: async (ownerId: string, record: { ownerId: string; permissionScopeRef: string | null; consentRef: string | null }) =>
-    ownerId === record.ownerId && record.permissionScopeRef === "scope:owner" && record.consentRef === "consent:owner",
-};
-
-beforeAll(async () => { await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS); });
-
-describe("D1MaxLibraryRepository", () => {
   it("stores imported contributions quarantined and keeps them out of retrieval until reviewed", async () => {
     const repo = new D1MaxLibraryRepository(bindings.DB, policy);
     const created = await repo.create(input("library-owner-a"));
