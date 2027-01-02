@@ -15,7 +15,7 @@ Allow BEEMAX to retrieve owner-authorized historical conversations from ChatGPT,
 |---|---|---|---|
 | `openai_chatgpt` | User-supplied ChatGPT data export | Existing `conversations.json` normalizer | Parser exists; import not performed |
 | `microsoft_copilot` | User-supplied official activity-history download where eligible; otherwise a user-supplied transcript file | Dedicated Copilot parser, versioned by detected export format | Format fixture and parser not yet implemented |
-| `google_gemini` | Google Takeout export of My Activity → Gemini Apps | Dedicated Takeout JSON/HTML parser | Format fixture and parser not yet implemented |
+| `google_gemini` | Google Takeout export of My Activity → Gemini Apps | Dedicated Takeout My Activity JSON parser; HTML pending | Format fixture and parser not yet implemented |
 
 ### Microsoft Copilot acquisition constraints
 
