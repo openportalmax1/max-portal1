@@ -192,9 +192,13 @@ async function execute(request: Request, env: LocalEnv, plan: Plan, ctx: Executi
     if (!await publish(env,plan,evidence,plan.session_id,false)) throw new Error("Final evidence was not published");
   } catch (error) {
     // Log only a bounded stage and error class; never expose request, provider or evidence data.
+    const safeTypeError = error instanceof TypeError &&
+      /^Cannot (?:read|set) properties of (?:undefined|null) \((?:reading|setting) '[A-Za-z0-9_]+'\)$/.test(error.message)
+      ? error.message : undefined;
     console.error("BEEMAX WP003 execution failed", {
       stage,
       errorType: error instanceof Error ? error.name : typeof error,
+      ...(safeTypeError ? { errorCode: safeTypeError } : {}),
     });
     // Preserve receipts after an uncertain outcome. This path never retries.
     await env.DB.prepare("UPDATE wp003_plans SET state='failed',message=? WHERE id=? AND state='executing'")
