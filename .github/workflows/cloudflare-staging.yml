@@ -125,9 +125,34 @@ jobs:
           test "$CLOUDFLARE_ACCOUNT_ID" = "3967f13e9c6ce899f4e177c113734a1e"
           : "${CLOUDFLARE_API_TOKEN:?Cloudflare API token with Access read permission is required}"
           : "${ACCESS_IDP_ID:?Verified one-time PIN identity provider ID is required}"
-          base="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/access"
-          curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$base/organizations" > access-org.json
-          curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$base/identity_providers" > access-idps.json
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          api="https://api.cloudflare.com/client/v4"
+          verify_status="$(curl --silent --show-error --output token-verify.json --write-out '%{http_code}' -H "$auth" "$api/user/tokens/verify")"
+          if [ "$verify_status" != "200" ]; then
+            echo "Cloudflare token verification failed (HTTP $verify_status); check that the staging environment secret contains an active API token."
+            node --input-type=module -e 'import fs from "node:fs"; const d=JSON.parse(fs.readFileSync("token-verify.json","utf8")); for (const e of d.errors ?? []) console.error("Cloudflare:", e.code, e.message);'
+            exit 1
+          fi
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const data = JSON.parse(fs.readFileSync("token-verify.json", "utf8"));
+          if (data.success !== true || data.result?.status !== "active")
+            throw new Error("Cloudflare API token is not active; replace the staging environment secret with an active token.");
+          console.log("Cloudflare API token is active.");
+          NODE
+          base="$api/accounts/$CLOUDFLARE_ACCOUNT_ID/access"
+          org_status="$(curl --silent --show-error --output access-org.json --write-out '%{http_code}' -H "$auth" "$base/organizations")"
+          if [ "$org_status" != "200" ]; then
+            echo "Cloudflare Access organization read failed (HTTP $org_status); token is active but lacks endpoint access or targets the wrong account."
+            node --input-type=module -e 'import fs from "node:fs"; const d=JSON.parse(fs.readFileSync("access-org.json","utf8")); for (const e of d.errors ?? []) console.error("Cloudflare:",e.code,e.message);'
+            exit 1
+          fi
+          idp_status="$(curl --silent --show-error --output access-idps.json --write-out '%{http_code}' -H "$auth" "$base/identity_providers")"
+          if [ "$idp_status" != "200" ]; then
+            echo "Cloudflare Access identity-provider read failed (HTTP $idp_status); token is active but lacks Identity Providers Read permission."
+            node --input-type=module -e 'import fs from "node:fs"; const d=JSON.parse(fs.readFileSync("access-idps.json","utf8")); for (const e of d.errors ?? []) console.error("Cloudflare:",e.code,e.message);'
+            exit 1
+          fi
           ACCESS_IDP_ID="$ACCESS_IDP_ID" node --input-type=module <<'NODE'
           import fs from "node:fs";
           const org = JSON.parse(fs.readFileSync("access-org.json", "utf8"));
