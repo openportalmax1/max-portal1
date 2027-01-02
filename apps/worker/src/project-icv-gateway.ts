@@ -38,7 +38,7 @@ export async function handleProjectICV(request:Request, env:Env, ctx:ExecutionCo
   try { raw=await boundedJson(new Response(requestBody),65536); } catch { return json({error:"Invalid request"},400); }
   if (!raw || typeof raw!=="object" || Array.isArray(raw)) return json({error:"Invalid request"},400);
   const body=raw as Record<string,unknown>;
-  const allowed=["projectId","stepId","workflowId","assignmentId","actorId","icvId","capability","stepKey","task","leaseExpiresAt","maxLayer","reviewedInputs"];
+  const allowed=["projectId","stepId","workflowId","assignmentId","actorId","icvId","capability","stepKey","task","leaseExpiresAt","maxLayer","reviewedInputs","recoveryOnly"];
   if (Object.keys(body).some((key)=>!allowed.includes(key)) ||
       ![body.projectId,body.stepId,body.workflowId,body.assignmentId,body.icvId].every(validId) ||
       !validActor(body.actorId) ||
@@ -47,6 +47,7 @@ export async function handleProjectICV(request:Request, env:Env, ctx:ExecutionCo
       typeof body.stepKey!=="string" || !body.stepKey.trim() || body.stepKey.length>120 ||
       typeof body.task!=="string" || !body.task.trim() || body.task.length>160 ||
       typeof body.leaseExpiresAt!=="string" ||
+      (body.recoveryOnly!==undefined && typeof body.recoveryOnly!=="boolean") ||
       request.headers.get("Idempotency-Key")!==body.stepId ||
       !Array.isArray(body.reviewedInputs) || body.reviewedInputs.length>7 ||
       !body.reviewedInputs.every((item)=>!!item && typeof item==="object" && !Array.isArray(item) &&
@@ -79,6 +80,7 @@ export async function handleProjectICV(request:Request, env:Env, ctx:ExecutionCo
   // Lease renewal changes only the authority window, not the operation identity.
   const stableBody={...body};
   delete stableBody.leaseExpiresAt;
+  delete stableBody.recoveryOnly;
   const hash=await projectIcvOperationHash(env,stableBody,maxLayer?.template ?? null);
   const existing=await env.DB.prepare("SELECT step_id FROM project_icv_operations WHERE step_id=?").bind(stepId).first();
   if (existing) {
@@ -93,6 +95,7 @@ export async function handleProjectICV(request:Request, env:Env, ctx:ExecutionCo
       .bind(current,stepId,current).run();
     return json({error:"Previous execution requires operator reconciliation"},409);
   }
+  if (body.recoveryOnly===true) return json({error:"No matching immutable execution receipt exists; reconciliation is required"},409);
   if (!Number.isFinite(leaseUntil) || leaseUntil<=nowMs || leaseUntil>nowMs+180_000)
     return json({error:"Project execution lease is invalid or expired"},409);
   if (providerId!=="workers-ai") {
@@ -161,26 +164,5 @@ export async function handleProjectICV(request:Request, env:Env, ctx:ExecutionCo
   return work;
 }
 
-
-/** Read-only recovery from the executor's immutable operation journal.
- * A mismatch or uncertain/running record is never permission to dispatch again.
- */
-export async function recoverCompletedProjectIcvOperation(env:Env, body:Record<string,unknown>):
-  Promise<{kind:"completed";response:unknown}|{kind:"reconcile"}|null> {
-  const stepId=body.stepId;
-  if (typeof stepId!=="string") return null;
-  const row=await env.DB.prepare("SELECT request_hash,model,status,response FROM project_icv_operations WHERE step_id=?")
-    .bind(stepId).first<Pick<Operation,"request_hash"|"model"|"status"|"response">>();
-  if (!row) return null;
-  const stableBody={...body}; delete stableBody.leaseExpiresAt;
-  const maxLayer=body.maxLayer && typeof body.maxLayer==="object" && !Array.isArray(body.maxLayer)
-    ? (body.maxLayer as Record<string,unknown>).template : null;
-  const hash=await projectIcvOperationHash(env,stableBody,maxLayer ?? null);
-  const model=env.PROJECT_ICV_MODEL ?? env.BEEMAX_REASONING_MODEL ?? FREE_TIER_BUDGET.defaultModel;
-  if (row.request_hash!==hash || row.model!==model || row.status!=="completed" || !row.response)
-    return {kind:"reconcile"};
-  try { return {kind:"completed",response:JSON.parse(row.response)}; }
-  catch { return {kind:"reconcile"}; }
-}
 
 export default { fetch:(request:Request,env:Env,ctx:ExecutionContext)=>handleProjectICV(request,env,ctx) } satisfies ExportedHandler<Env>;
