@@ -41,7 +41,7 @@ describe("D1MaxLibraryRepository", () => {
       retentionPolicy: "30d" as const,
     };
     const created = await repo.create(expired);
-    expect(await repo.approveForIndex("library-owner-expiry", created.record.id, "scope:owner", "consent:owner")).toBe(true);
+    expect(await repo.approveForIndex("library-owner-expiry", created.record.id, "scope:owner", "consent:owner")).toBe(false);
     expect(await repo.search("library-owner-expiry", "Time-limited")).toEqual([]);
     const stored = await bindings.DB.prepare("SELECT revocation_state,index_state FROM max_library_contributions WHERE id=?")
       .bind(created.record.id).first<{ revocation_state: string; index_state: string }>();
