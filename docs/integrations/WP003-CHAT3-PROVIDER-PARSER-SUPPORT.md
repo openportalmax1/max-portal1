@@ -6,7 +6,7 @@
 
 ## Microsoft Copilot
 
-Microsoft's privacy dashboard supports exporting Copilot activity history as CSV for personal Copilot apps, and separate CSV exports for Copilot in Microsoft 365 apps / Copilot Chat. This parser accepts a user-supplied CSV and recognizes prompt/response header aliases. It does not assume Microsoft has published a stable CSV schema.
+Microsoft's privacy dashboard supports exporting personal Copilot activity history as CSV. This parser currently targets that personal-account CSV only; separate Copilot in Microsoft 365 apps / Copilot Chat exports and work/school tenant exports require separate fixtures and authorization. It recognizes prompt/response header aliases and does not assume Microsoft has published a stable CSV schema.
 
 - The parser requires recognizable prompt and response columns; unknown schemas are rejected.
 - It preserves a stable conversation/session identifier when present. Without one, each row is an isolated conversation; it does not guess grouping.
