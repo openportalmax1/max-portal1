@@ -252,3 +252,19 @@ it("reapplies empty investigation storage and refuses to discard audit history",
   await expect(bindings.DB.exec(down)).rejects.toThrow(/CHECK/);
   expect(await bindings.DB.prepare("SELECT actor FROM sports_review_audit").first("actor")).toBe("fixture");
 });
+
+
+it("rolls back and reapplies the empty external-source migration 0062", async () => {
+  expect(await exists("bemax_external_sources")).toBe(true);
+  expect(await exists("bemax_external_messages")).toBe(true);
+  const sources = await bindings.DB.prepare("SELECT COUNT(*) AS count FROM bemax_external_sources").first<{ count: number }>();
+  const messages = await bindings.DB.prepare("SELECT COUNT(*) AS count FROM bemax_external_messages").first<{ count: number }>();
+  expect(sources?.count ?? 0).toBe(0);
+  expect(messages?.count ?? 0).toBe(0);
+  await bindings.DB.exec(bindings.TEST_ROLLBACKS["0062_bemax_external_sources"]!);
+  expect(await exists("bemax_external_sources")).toBe(false);
+  expect(await exists("bemax_external_messages")).toBe(false);
+  await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS);
+  expect(await exists("bemax_external_sources")).toBe(true);
+  expect(await exists("bemax_external_messages")).toBe(true);
+});
