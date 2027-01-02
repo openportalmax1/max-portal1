@@ -1,5 +1,5 @@
-DROP TABLE IF EXISTS _bemax_provider_rollback_guard;
-CREATE TEMP TABLE _bemax_provider_rollback_guard (n INTEGER CHECK (n = 0));
+CREATE TABLE IF NOT EXISTS _bemax_provider_rollback_guard (n INTEGER CHECK (n = 0));
+DELETE FROM _bemax_provider_rollback_guard;
 INSERT INTO _bemax_provider_rollback_guard
   SELECT COUNT(*) FROM bemax_external_sources WHERE provider <> 'openai_chatgpt';
 INSERT INTO _bemax_provider_rollback_guard
