@@ -41,6 +41,7 @@ import MaxSim from "./pages/MaxSim";
 import MaxSports from "./pages/MaxSports";
 import SportsPortalRouter from "./pages/sports/SportsPortalRouter";
 import MaxGames from "./pages/MaxGames";
+import MaxMobile from "./pages/MaxMobile";
 import "./style.css";
 import "./hud.css";
 import "./bemax-console.css";
@@ -110,6 +111,7 @@ createRoot(document.getElementById("root")!).render(
         <Route path="portal/domains/max-sports/suite/*" element={<SportsPortalRouter />} />
         <Route path="portal/domains/max-chess" element={<Suspense fallback={<p role="status">Opening Battle Studio…</p>}><MaxChessDesk /></Suspense>} />
         <Route path="portal/domains/max-games" element={<MaxGames />} />
+        <Route path="portal/domains/max-mobile" element={<MaxMobile />} />
         <Route path="dashboard" element={<PortalDashboard />} />
         <Route path="bemax" element={<BEEMAXHome />} />
         <Route path="beemax" element={<BEEMAXHome />} />
