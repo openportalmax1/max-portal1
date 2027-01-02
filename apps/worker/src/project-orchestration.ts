@@ -185,7 +185,9 @@ export async function processProject(env: Env, projectId: string): Promise<void>
     const reclaimed = await env.DB.prepare(`UPDATE orchestration_steps AS s SET status='failed',failure_code='RECONCILIATION_REQUIRED',updated_at=?,lease_owner=NULL,lease_expires_at=NULL
       WHERE s.project_id=? AND s.status='running' AND s.lease_expires_at<=? AND s.attempts>0
         AND NOT EXISTS (SELECT 1 FROM orchestration_results r WHERE r.step_id=s.id)
-        AND EXISTS (SELECT 1 FROM orchestration_projects p WHERE p.id=s.project_id AND p.status='running' AND p.session_id IS ? AND ${liveSession})`).bind(timestamp,project.id,timestamp,project.session_id).run();
+        AND NOT (?=1 AND s.capability!='research')
+        AND EXISTS (SELECT 1 FROM orchestration_projects p WHERE p.id=s.project_id AND p.status='running' AND p.session_id IS ? AND ${liveSession})`).bind(timestamp,project.id,timestamp,
+          env.PROJECT_ICV_EXECUTOR && env.PROJECT_ICV_EXECUTOR_SECRET ? 1 : 0,project.session_id).run();
     if (reclaimed.meta.changes) {
       await env.DB.prepare(`INSERT INTO orchestration_events(id,project_id,step_id,event_type,actor,correlation_id,details,created_at)
         SELECT ?,s.project_id,s.id,'step_reclaimed',p.actor,p.correlation_id,
