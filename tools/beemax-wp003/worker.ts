@@ -87,7 +87,8 @@ async function packet(env: LocalEnv, plan: Plan, projectId: string, parent?:Evid
   if (!project) throw new Error("No complete durable result, receipt and event were available");
   const p = project;
   const exactDispatch = { projectId, stepId: p.stepId, workflowId: p.workflowId, assignmentId: p.assignmentId,
-    icvId: p.icvId, capability: step.capability, task: step.name, reviewedInputs: inputsFor(parent) };
+    actorId: p.actor, icvId: p.icvId, capability: step.capability, stepKey: step.key, task: step.name,
+    maxLayer: null, reviewedInputs: inputsFor(parent) };
   if (p.requestHash !== await operationHash({ ...env, PROJECT_ICV_PROVIDER_ID:"workers-ai", PROJECT_ICV_MODEL:expectedModel }, exactDispatch, null))
     throw new Error("The executor request identity does not match the approved inputs");
   const transfer = parent && await env.DB.prepare(`SELECT v.id,v.actor,v.decision,v.reviewed_at AS at,
