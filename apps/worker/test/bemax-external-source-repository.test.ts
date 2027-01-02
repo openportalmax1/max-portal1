@@ -96,6 +96,52 @@ describe("ExternalSourceRepository", () => {
     expect(await repo.getBatch("owner-lifecycle", staged.batch.id)).toBeNull();
   });
 
+  it("preserves more than 32 part-kind labels within the agreed bound", async () => {
+    const repo = repository();
+    const base = input("owner-many-parts");
+    base.contentDigest = digest("1");
+    base.messages[0]!.partKinds = Array.from({ length: 33 }, (_, index) => `part-${index}`);
+    const staged = await repo.stageBatch(base);
+    expect(staged.batch.status).toBe("staged");
+  });
+
+  it("resumes a partially staged batch after a later chunk fails validation", async () => {
+    const repo = repository();
+    const base = input("owner-resume");
+    base.contentDigest = digest("2");
+    base.messageCount = 41;
+    base.messages = Array.from({ length: 41 }, (_, index) => ({
+      ...base.messages[0]!,
+      sourceMessageId: `message-${index}`,
+      text: `historical message ${index}`,
+      contentDigest: digest((index % 9).toString(16)),
+      partKinds: ["text"],
+    }));
+    base.messages[40]!.partKinds = Array.from({ length: 257 }, () => "too-many");
+    await expect(repo.stageBatch(base)).rejects.toThrow("Invalid external source part kinds");
+    const stagedCount = await bindings.DB.prepare(
+      "SELECT COUNT(*) AS count FROM bemax_external_messages WHERE owner_id=?",
+    ).bind("owner-resume").first<{ count: number }>();
+    expect(stagedCount?.count).toBe(40);
+
+    base.messages[40]!.partKinds = ["text"];
+    const resumed = await repo.stageBatch(base);
+    expect(resumed.batch.status).toBe("staged");
+    expect(await bindings.DB.prepare(
+      "SELECT COUNT(*) AS count FROM bemax_external_messages WHERE owner_id=?",
+    ).bind("owner-resume").first<{ count: number }>()).toMatchObject({ count: 41 });
+  });
+
+  it("converges concurrent duplicate imports on one staged batch", async () => {
+    const repo = repository();
+    const base = { ...input("owner-concurrent"), contentDigest: digest("3") };
+    const [left, right] = await Promise.all([repo.stageBatch(base), repo.stageBatch(base)]);
+    expect(left.batch.id).toBe(right.batch.id);
+    expect(await bindings.DB.prepare(
+      "SELECT COUNT(*) AS count FROM bemax_external_sources WHERE owner_id=? AND content_digest=?",
+    ).bind("owner-concurrent", digest("3")).first<{ count: number }>()).toMatchObject({ count: 1 });
+  });
+
   it("rejects a batch whose supplied counts do not match its bounded message set", async () => {
     const repo = repository();
     await expect(repo.stageBatch({ ...input("owner-invalid"), messageCount: 2 })).rejects.toThrow("counts are inconsistent");
