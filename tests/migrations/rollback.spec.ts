@@ -254,17 +254,21 @@ it("reapplies empty investigation storage and refuses to discard audit history",
 });
 
 
-it("rolls back and reapplies the empty external-source migration 0062", async () => {
-  expect(await exists("bemax_external_sources")).toBe(true);
-  expect(await exists("bemax_external_messages")).toBe(true);
-  const sources = await bindings.DB.prepare("SELECT COUNT(*) AS count FROM bemax_external_sources").first<{ count: number }>();
-  const messages = await bindings.DB.prepare("SELECT COUNT(*) AS count FROM bemax_external_messages").first<{ count: number }>();
-  expect(sources?.count ?? 0).toBe(0);
-  expect(messages?.count ?? 0).toBe(0);
-  await bindings.DB.exec(bindings.TEST_ROLLBACKS["0062_bemax_external_sources"]!);
+it("refuses to discard external history and reapplies an empty 0062 migration", async () => {
+  await bindings.DB.prepare(`INSERT INTO bemax_external_sources
+    (id,owner_id,provider,source_filename,parser_version,content_digest,imported_at,status,
+     conversation_count,message_count,skipped_count,authorization_basis,created_at,updated_at)
+    VALUES('history-rollback','owner-rollback','openai_chatgpt','export.zip','test-v1',?,?,'staged',0,0,0,'owner_supplied_export',?,?)`)
+    .bind("a".repeat(64), "2027-01-02T00:00:00.000Z", "2027-01-02T00:00:00.000Z", "2027-01-02T00:00:00.000Z").run();
+  const down = bindings.TEST_ROLLBACKS["0062_bemax_external_sources"]!;
+  await expect(bindings.DB.exec(down)).rejects.toThrow(/CHECK/);
+  expect(await bindings.DB.prepare("SELECT id FROM bemax_external_sources WHERE id='history-rollback'").first()).not.toBeNull();
+  await bindings.DB.prepare("DELETE FROM bemax_external_sources WHERE id='history-rollback'").run();
+  await bindings.DB.exec(down);
   expect(await exists("bemax_external_sources")).toBe(false);
   expect(await exists("bemax_external_messages")).toBe(false);
   await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS);
   expect(await exists("bemax_external_sources")).toBe(true);
   expect(await exists("bemax_external_messages")).toBe(true);
 });
+
