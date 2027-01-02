@@ -171,12 +171,10 @@ export async function processProject(env: Env, projectId: string): Promise<void>
     await env.DB.prepare(`UPDATE orchestration_steps SET status='failed',failure_code='RETRIES_EXHAUSTED',updated_at=?,lease_owner=NULL,lease_expires_at=NULL
       WHERE project_id=? AND ((status='running' AND lease_expires_at<=?) OR (status='pending' AND next_attempt_at<=?)) AND attempts>=3
       AND EXISTS (SELECT 1 FROM orchestration_projects p WHERE p.id=project_id AND p.status='running' AND p.session_id IS ? AND ${liveSession})`).bind(timestamp, project.id, timestamp,timestamp,project.session_id).run();
-    // An expired lease after inputs were bound is an uncertain external dispatch.
-    // Never invoke the adapter a second time merely because its response was delayed.
+    // Any expired claimed attempt may have crossed the service boundary before its
+    // dispatch journal was committed. Fail closed instead of risking a duplicate call.
     const reclaimed = await env.DB.prepare(`UPDATE orchestration_steps AS s SET status='failed',failure_code='RECONCILIATION_REQUIRED',updated_at=?,lease_owner=NULL,lease_expires_at=NULL
       WHERE s.project_id=? AND s.status='running' AND s.lease_expires_at<=? AND s.attempts>0
-        AND (EXISTS (SELECT 1 FROM orchestration_events e WHERE e.project_id=s.project_id AND e.step_id=s.id
-          AND e.event_type='inputs_bound') OR s.attempts>0)
         AND NOT EXISTS (SELECT 1 FROM orchestration_results r WHERE r.step_id=s.id)
         AND EXISTS (SELECT 1 FROM orchestration_projects p WHERE p.id=s.project_id AND p.status='running' AND p.session_id IS ? AND ${liveSession})`).bind(timestamp,project.id,timestamp,project.session_id).run();
     if (reclaimed.meta.changes) {
