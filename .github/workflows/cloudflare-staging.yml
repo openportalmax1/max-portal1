@@ -130,7 +130,7 @@ jobs:
           verify_status="$(curl --silent --show-error --output token-verify.json --write-out '%{http_code}' -H "$auth" "$api/user/tokens/verify")"
           if [ "$verify_status" != "200" ]; then
             echo "Cloudflare token verification failed (HTTP $verify_status); check that the staging environment secret contains an active API token."
-            node --input-type=module -e 'const d=JSON.parse(require("node:fs").readFileSync("token-verify.json","utf8")); for (const e of d.errors ?? []) console.error("Cloudflare:", e.code, e.message);'
+            node --input-type=module -e 'import fs from "node:fs"; const d=JSON.parse(fs.readFileSync("token-verify.json","utf8")); for (const e of d.errors ?? []) console.error("Cloudflare:", e.code, e.message);'
             exit 1
           fi
           node --input-type=module <<'NODE'
@@ -144,13 +144,13 @@ jobs:
           org_status="$(curl --silent --show-error --output access-org.json --write-out '%{http_code}' -H "$auth" "$base/organizations")"
           if [ "$org_status" != "200" ]; then
             echo "Cloudflare Access organization read failed (HTTP $org_status); token is active but lacks endpoint access or targets the wrong account."
-            node --input-type=module -e 'const d=JSON.parse(require("node:fs").readFileSync("access-org.json","utf8")); for (const e of d.errors ?? []) console.error("Cloudflare:",e.code,e.message);'
+            node --input-type=module -e 'import fs from "node:fs"; const d=JSON.parse(fs.readFileSync("access-org.json","utf8")); for (const e of d.errors ?? []) console.error("Cloudflare:",e.code,e.message);'
             exit 1
           fi
           idp_status="$(curl --silent --show-error --output access-idps.json --write-out '%{http_code}' -H "$auth" "$base/identity_providers")"
           if [ "$idp_status" != "200" ]; then
             echo "Cloudflare Access identity-provider read failed (HTTP $idp_status); token is active but lacks Identity Providers Read permission."
-            node --input-type=module -e 'const d=JSON.parse(require("node:fs").readFileSync("access-idps.json","utf8")); for (const e of d.errors ?? []) console.error("Cloudflare:",e.code,e.message);'
+            node --input-type=module -e 'import fs from "node:fs"; const d=JSON.parse(fs.readFileSync("access-idps.json","utf8")); for (const e of d.errors ?? []) console.error("Cloudflare:",e.code,e.message);'
             exit 1
           fi
           ACCESS_IDP_ID="$ACCESS_IDP_ID" node --input-type=module <<'NODE'
