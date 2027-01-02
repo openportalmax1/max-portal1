@@ -1,4 +1,5 @@
 -- Refuse downgrade if any non-ChatGPT source has been persisted.
+DROP TABLE IF EXISTS _bemax_provider_rollback_guard;
 CREATE TEMP TABLE _bemax_provider_rollback_guard (n INTEGER CHECK (n = 0));
 INSERT INTO _bemax_provider_rollback_guard
   SELECT COUNT(*) FROM bemax_external_sources WHERE provider <> 'openai_chatgpt';
@@ -81,3 +82,5 @@ CREATE INDEX bemax_external_messages_owner_batch
   ON bemax_external_messages(owner_id, batch_id, status);
 CREATE INDEX bemax_external_messages_owner_imported
   ON bemax_external_messages(owner_id, status, imported_at DESC);
+
+DELETE FROM d1_migrations WHERE name='0063_bemax_external_provider_support.sql';
