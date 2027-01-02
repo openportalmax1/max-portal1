@@ -5,7 +5,7 @@ CREATE TABLE max_library_contributions (
   owner_id TEXT NOT NULL,
   provider TEXT NOT NULL CHECK (provider IN (
     'openai_chatgpt','microsoft_copilot','google_gemini',
-    'microsoft_365','google_drive','native_max'
+    'microsoft_365','google_drive'
   )),
   product_surface TEXT NOT NULL CHECK (length(trim(product_surface)) BETWEEN 1 AND 120),
   connector_id TEXT,
@@ -21,7 +21,8 @@ CREATE TABLE max_library_contributions (
   content_type TEXT NOT NULL CHECK (length(trim(content_type)) BETWEEN 1 AND 160),
   classification TEXT NOT NULL CHECK (classification IN ('public','internal','confidential','sovereign')),
   rights_basis TEXT NOT NULL CHECK (rights_basis IN ('user-authored','licensed','authorized-access','unknown')),
-  retention_policy TEXT NOT NULL CHECK (length(trim(retention_policy)) BETWEEN 1 AND 160),
+  retention_policy TEXT NOT NULL CHECK (retention_policy IN ('owner-controlled','until-revoked','30d','90d','365d')),
+  expires_at TEXT,
   permission_scope_ref TEXT,
   consent_ref TEXT,
   revocation_state TEXT NOT NULL CHECK (revocation_state IN ('active','revoked','expired')),
@@ -46,7 +47,7 @@ CREATE TABLE max_library_contributions (
 );
 
 CREATE INDEX max_library_owner_index_state
-  ON max_library_contributions(owner_id, index_state, revocation_state, imported_at DESC);
+  ON max_library_contributions(owner_id, index_state, revocation_state, expires_at, imported_at DESC);
 CREATE INDEX max_library_owner_provider
   ON max_library_contributions(owner_id, provider, product_surface, imported_at DESC);
 CREATE INDEX max_library_owner_source
