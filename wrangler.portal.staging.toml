@@ -54,18 +54,6 @@ bindings = [
 tag = "v1"
 new_sqlite_classes = ["MicrokernelProcessActor", "ProductFactoryActor", "InstantSpaceDurableObject"]
 
-[exports.MicrokernelProcessActor]
-type = "durable-object"
-storage = "sqlite"
-
-[exports.ProductFactoryActor]
-type = "durable-object"
-storage = "sqlite"
-
-[exports.InstantSpaceDurableObject]
-type = "durable-object"
-storage = "sqlite"
-
 [[services]]
 binding = "RESEARCH_SOURCE"
 service = "beemax-research-source-staging"
