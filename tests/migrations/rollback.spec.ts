@@ -17,6 +17,20 @@ describe("guarded D1 rollbacks", () => {
     await bindings.DB.prepare("DELETE FROM orchestration_events WHERE project_id='sequential-test'").run();
     await bindings.DB.prepare("DELETE FROM orchestration_projects WHERE id='sequential-test'").run();
   });
+  it("rolls back and reapplies the empty external-source migration", async () => {
+    expect(await exists("bemax_external_sources")).toBe(true);
+    expect(await exists("bemax_external_messages")).toBe(true);
+    const sources = await bindings.DB.prepare("SELECT COUNT(*) AS count FROM bemax_external_sources").first<{ count: number }>();
+    const messages = await bindings.DB.prepare("SELECT COUNT(*) AS count FROM bemax_external_messages").first<{ count: number }>();
+    expect(sources?.count ?? 0).toBe(0);
+    expect(messages?.count ?? 0).toBe(0);
+    await bindings.DB.exec(bindings.TEST_ROLLBACKS["0061_bemax_external_sources"]!);
+    expect(await exists("bemax_external_sources")).toBe(false);
+    expect(await exists("bemax_external_messages")).toBe(false);
+    await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS);
+    expect(await exists("bemax_external_sources")).toBe(true);
+    expect(await exists("bemax_external_messages")).toBe(true);
+  });
   it("preserves BEEMAX command proposals and events before rolling back an empty schema", async () => {
     await bindings.DB.prepare(`INSERT INTO bemax_command_proposals(id,actor_id,tool_id,input_json,input_hash,snapshot_json,status,expires_at,created_at,updated_at)
       VALUES('rollback-command','governor','tool','{}','hash','{}','pending','2099-01-01','2026-01-01','2026-01-01')`).run();
