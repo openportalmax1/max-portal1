@@ -4,6 +4,7 @@ export type MaxLibraryProvider =
 export type MaxLibraryRecordKind = "source-original" | "provider-response" | "max-synthesis" | "annotation" | "evidence";
 export type MaxLibraryClassification = "public" | "internal" | "confidential" | "sovereign";
 export type MaxLibraryRightsBasis = "user-authored" | "licensed" | "authorized-access" | "unknown";
+export type MaxLibraryRetentionPolicy = "owner-controlled" | "until-revoked" | "30d" | "90d" | "365d";
 
 export interface MaxLibraryCreateInput {
   /** Must come from the authenticated MAX principal, never the source archive/request body. */
@@ -21,7 +22,7 @@ export interface MaxLibraryCreateInput {
   contentType: string;
   classification: MaxLibraryClassification;
   rightsBasis: MaxLibraryRightsBasis;
-  retentionPolicy: string;
+  retentionPolicy: MaxLibraryRetentionPolicy;
   recordKind: MaxLibraryRecordKind;
   derivedFrom?: string[];
   content: string;
@@ -45,7 +46,8 @@ export interface MaxLibraryRecord {
   contentType: string;
   classification: MaxLibraryClassification;
   rightsBasis: MaxLibraryRightsBasis;
-  retentionPolicy: string;
+  retentionPolicy: MaxLibraryRetentionPolicy;
+  expiresAt: string | null;
   permissionScopeRef: string | null;
   consentRef: string | null;
   revocationState: "active" | "revoked" | "expired";
@@ -63,7 +65,7 @@ interface LibraryRow {
   connector_id: string | null; source_item_id: string; source_uri: string; source_version: string;
   source_created_at: string | null; source_modified_at: string | null; retrieved_at: string; imported_at: string;
   content_digest: string; content_type: string; classification: MaxLibraryClassification;
-  rights_basis: MaxLibraryRightsBasis; retention_policy: string; permission_scope_ref: string | null;
+  rights_basis: MaxLibraryRightsBasis; retention_policy: MaxLibraryRetentionPolicy; expires_at: string | null; permission_scope_ref: string | null;
   consent_ref: string | null; revocation_state: MaxLibraryRecord["revocationState"];
   record_kind: MaxLibraryRecordKind; derived_from_json: string; verification_state: MaxLibraryRecord["verificationState"];
   index_state: MaxLibraryRecord["indexState"]; content: string; metadata_json: string;
@@ -95,7 +97,7 @@ function toRecord(row: LibraryRow): MaxLibraryRecord {
     sourceVersion: row.source_version, sourceCreatedAt: row.source_created_at, sourceModifiedAt: row.source_modified_at,
     retrievedAt: row.retrieved_at, importedAt: row.imported_at, contentDigest: row.content_digest,
     contentType: row.content_type, classification: row.classification, rightsBasis: row.rights_basis,
-    retentionPolicy: row.retention_policy, permissionScopeRef: row.permission_scope_ref, consentRef: row.consent_ref,
+    retentionPolicy: row.retention_policy, expiresAt: row.expires_at, permissionScopeRef: row.permission_scope_ref, consentRef: row.consent_ref,
     revocationState: row.revocation_state, recordKind: row.record_kind, derivedFrom: JSON.parse(row.derived_from_json),
     verificationState: row.verification_state, indexState: row.index_state, content: row.content,
     metadata: JSON.parse(row.metadata_json), trust: "imported_source",
@@ -117,7 +119,7 @@ export class D1MaxLibraryRepository {
     bounded(input.sourceUri ?? "", 2048, "source URI", true);
     bounded(input.sourceVersion ?? "", 500, "source version", true);
     bounded(input.contentType, 160, "content type");
-    bounded(input.retentionPolicy, 160, "retention policy");
+    if (!["owner-controlled", "until-revoked", "30d", "90d", "365d"].includes(input.retentionPolicy)) throw new Error("Invalid MAX Library retention policy");
     bounded(input.content, 200_000, "content");
     bounded(input.connectorId ?? "", 200, "connector ID", true);
     if (input.sourceUri && !/^https:\/\//i.test(input.sourceUri)) throw new Error("MAX Library source URI must use HTTPS");
@@ -138,19 +140,21 @@ export class D1MaxLibraryRepository {
     if (metadataJson.length > 16_000) throw new Error("MAX Library metadata exceeds the safe limit");
     const digest = await sha256(input.content);
     const now = new Date().toISOString();
+    const days = input.retentionPolicy === "30d" ? 30 : input.retentionPolicy === "90d" ? 90 : input.retentionPolicy === "365d" ? 365 : null;
+    const expiresAt = days === null ? null : new Date(Date.parse(input.importedAt) + days * 86_400_000).toISOString();
     const id = crypto.randomUUID();
     await this.db.prepare(
       `INSERT OR IGNORE INTO max_library_contributions
        (id,owner_id,provider,product_surface,connector_id,source_item_id,source_uri,source_version,
         source_created_at,source_modified_at,retrieved_at,imported_at,digest_algorithm,content_digest,
-        content_type,classification,rights_basis,retention_policy,permission_scope_ref,consent_ref,
+        content_type,classification,rights_basis,retention_policy,expires_at,permission_scope_ref,consent_ref,
         revocation_state,record_kind,derived_from_json,verification_state,index_state,content,metadata_json,created_at,updated_at)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?, 'sha256',?,?,?,?,?,NULL,NULL,'active',?,?, 'unreviewed','quarantined',?,?,?,?)`,
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?, 'sha256',?,?,?,?,?,?,NULL,NULL,'active',?,?, 'unreviewed','quarantined',?,?,?,?)`,
     ).bind(
       id, input.ownerId, input.provider, input.productSurface, input.connectorId ?? null, input.sourceItemId,
       input.sourceUri ?? "", input.sourceVersion ?? "", input.sourceCreatedAt ?? null, input.sourceModifiedAt ?? null,
       input.retrievedAt, input.importedAt, digest, input.contentType, input.classification, input.rightsBasis,
-      input.retentionPolicy, input.recordKind, JSON.stringify(derivedFrom), input.content, metadataJson, now, now,
+      input.retentionPolicy, expiresAt, input.recordKind, JSON.stringify(derivedFrom), input.content, metadataJson, now, now,
     ).run();
     const row = await this.db.prepare(
       `SELECT * FROM max_library_contributions WHERE owner_id=? AND provider=? AND product_surface=?
@@ -190,8 +194,14 @@ export class D1MaxLibraryRepository {
     return result.meta.changes === 1;
   }
 
+  private async expireDue(ownerId: string): Promise<void> {
+    const now = new Date().toISOString();
+    await this.db.prepare("UPDATE max_library_contributions SET revocation_state='expired',index_state='revoked',updated_at=? WHERE owner_id=? AND revocation_state='active' AND expires_at IS NOT NULL AND expires_at<=?").bind(now, ownerId, now).run();
+  }
+
   async get(ownerId: string, id: string): Promise<MaxLibraryRecord | null> {
     if (!this.readPolicy) return null;
+    await this.expireDue(ownerId);
     const row = await this.db.prepare(
       `SELECT * FROM max_library_contributions WHERE id=? AND owner_id=?
        AND index_state='indexed' AND revocation_state='active'`,
@@ -203,6 +213,7 @@ export class D1MaxLibraryRepository {
 
   async search(ownerId: string, query: string, provider?: MaxLibraryProvider, limit = 20): Promise<MaxLibraryRecord[]> {
     if (!this.readPolicy) return [];
+    await this.expireDue(ownerId);
     bounded(ownerId, 200, "owner");
     bounded(query, 500, "query");
     const boundedLimit = Math.max(1, Math.min(Math.floor(limit), 50));
