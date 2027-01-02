@@ -11,6 +11,7 @@ const digest = (char: string) => char.repeat(64);
 function input(ownerId: string, text = "A historical decision"): ExternalSourceBatchInput {
   return {
     ownerId,
+    provider: "openai_chatgpt",
     sourceFilename: "conversations.json",
     parserVersion: "chatgpt-export-v1",
     contentDigest: digest("a"),
@@ -94,6 +95,27 @@ describe("ExternalSourceRepository", () => {
     expect(await repo.getBatch("owner-lifecycle", staged.batch.id)).toMatchObject({ status: "revoked" });
     expect(await repo.deleteBatch("owner-lifecycle", staged.batch.id)).toBe(true);
     expect(await repo.getBatch("owner-lifecycle", staged.batch.id)).toBeNull();
+  });
+
+  it("keeps identical export digests isolated across provider lanes", async () => {
+    const repo = repository();
+    const chatgpt = await repo.stageBatch({ ...input("owner-provider"), contentDigest: digest("4") });
+    const copilot = await repo.stageBatch({
+      ...input("owner-provider"),
+      provider: "microsoft_copilot",
+      contentDigest: digest("4"),
+      sourceFilename: "copilot-export.json",
+    });
+    const gemini = await repo.stageBatch({
+      ...input("owner-provider"),
+      provider: "google_gemini",
+      contentDigest: digest("4"),
+      sourceFilename: "gemini-takeout.json",
+    });
+    expect(new Set([chatgpt.batch.id, copilot.batch.id, gemini.batch.id]).size).toBe(3);
+    expect(chatgpt.batch.provider).toBe("openai_chatgpt");
+    expect(copilot.batch.provider).toBe("microsoft_copilot");
+    expect(gemini.batch.provider).toBe("google_gemini");
   });
 
   it("preserves more than 32 part-kind labels within the agreed bound", async () => {
