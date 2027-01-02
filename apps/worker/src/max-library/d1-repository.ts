@@ -1,6 +1,6 @@
 export type MaxLibraryProvider =
   | "openai_chatgpt" | "microsoft_copilot" | "google_gemini"
-  | "microsoft_365" | "google_drive" | "native_max";
+  | "microsoft_365" | "google_drive";
 export type MaxLibraryRecordKind = "source-original" | "provider-response" | "max-synthesis" | "annotation" | "evidence";
 export type MaxLibraryClassification = "public" | "internal" | "confidential" | "sovereign";
 export type MaxLibraryRightsBasis = "user-authored" | "licensed" | "authorized-access" | "unknown";
