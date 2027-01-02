@@ -44,3 +44,13 @@ BEGIN
   INSERT INTO marketplace_commerce_control_events(id,previous_state,next_state,source,proof_digest,reason,updated_at)
   VALUES(lower(hex(randomblob(16))),OLD.state,NEW.state,NEW.source,NEW.proof_digest,NEW.reason,NEW.updated_at);
 END;
+
+-- Nonce receipts belong to Marketplace; never depend on Portal access_audit.
+CREATE TABLE marketplace_control_receipts (
+  id TEXT PRIMARY KEY,
+  actor TEXT NOT NULL,
+  action TEXT NOT NULL,
+  resource TEXT NOT NULL,
+  status INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
