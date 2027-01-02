@@ -16,6 +16,20 @@ Microsoft's privacy dashboard supports exporting personal Copilot activity histo
 
 Official export guidance: https://support.microsoft.com/en-us/privacy/manage-your-copilot-activity-history-in-the-privacy-dashboard
 
+## Microsoft 365 Copilot Graph export
+
+Microsoft documents the Copilot Activity Export API at `GET /v1.0/copilot/users/{id}/interactionHistory/getAllEnterpriseInteractions`. It returns paired `userPrompt` and `aiResponse` records with session IDs, request IDs, timestamps, body content, contexts, attachments, and links.
+
+- Requires a Microsoft 365 Copilot licence with the Graph-grounded chat service plan.
+- Requires application permission `AiEnterpriseInteraction.Read.All`; delegated user permissions are not supported.
+- This is tenant-wide application authority. It must not be enabled without explicit tenant-administrator consent, a validated Entra user/tenant binding, audit controls, and server-side filtering to the authorized user.
+- The parser requires trusted MAX owner, Entra user ID, and tenant ID inputs. It verifies each user prompt against that exact user/tenant and pairs responses by `sessionId` + `requestId`.
+- HTML and adaptive-card text are sanitized/extracted; attachment URLs and context links are never dereferenced.
+- The API does not support delta queries and does not retrieve Copilot Studio agent interactions. Only returned supported app classes are ingested.
+- The parser handles API response JSON only; it does not acquire tokens or call Microsoft Graph.
+
+Official API and permission requirements: https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/api/ai-services/interaction-export/aiinteractionhistory-getallenterpriseinteractions
+
 ## Google Gemini
 
 Google Takeout exports Gemini Apps activity through **My Activity → Gemini Apps**. The standalone Gemini product selection is for other Gemini data and should not be treated as a complete chat export.
