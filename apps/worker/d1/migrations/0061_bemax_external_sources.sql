@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS bemax_external_messages (
   created_at TEXT NOT NULL,
   FOREIGN KEY (batch_id, owner_id)
     REFERENCES bemax_external_sources(id, owner_id) ON DELETE CASCADE,
-  UNIQUE (owner_id, provider, source_conversation_id, source_message_id, content_digest)
+  UNIQUE (owner_id, batch_id, provider, source_conversation_id, source_message_id, content_digest)
 );
 
 CREATE INDEX IF NOT EXISTS bemax_external_messages_owner_status_conversation
