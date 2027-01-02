@@ -24,7 +24,7 @@ describe("guarded D1 rollbacks", () => {
     const messages = await bindings.DB.prepare("SELECT COUNT(*) AS count FROM bemax_external_messages").first<{ count: number }>();
     expect(sources?.count ?? 0).toBe(0);
     expect(messages?.count ?? 0).toBe(0);
-    await bindings.DB.exec(bindings.TEST_ROLLBACKS["0061_bemax_external_sources"]!);
+    await bindings.DB.exec(bindings.TEST_ROLLBACKS["0062_bemax_external_sources"]!);
     expect(await exists("bemax_external_sources")).toBe(false);
     expect(await exists("bemax_external_messages")).toBe(false);
     await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS);
