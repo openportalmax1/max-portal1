@@ -160,7 +160,7 @@ it("authenticates private aggregate reads and denies replay, credential coupling
         isolated,
       )
     ).status,
-  ).toBe(401);
+  ).toBe(404); // Staging is catalogue-only; customer identity routes are deliberately absent.
 });
 
 import { createExecutionContext,waitOnExecutionContext } from "cloudflare:test";
