@@ -296,3 +296,23 @@ it("preserves ChatGPT rows and refuses provider downgrade while Copilot or Gemin
   expect(widened?.sql).toContain("'google_gemini'");
   expect(await bindings.DB.prepare("SELECT id FROM bemax_external_sources WHERE id='chatgpt-rollback'").first()).not.toBeNull();
 });
+
+it("refuses to roll back persisted MAX Library contributions", async () => {
+  const now = new Date().toISOString();
+  const content = "MAX Library rollback fixture";
+  const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(content))), b => b.toString(16).padStart(2, "0")).join("");
+  await bindings.DB.prepare(`INSERT INTO max_library_contributions
+    (id,owner_id,provider,product_surface,source_item_id,retrieved_at,imported_at,digest_algorithm,content_digest,
+     content_type,classification,rights_basis,retention_policy,revocation_state,record_kind,derived_from_json,
+     verification_state,index_state,content,metadata_json,created_at,updated_at)
+    VALUES('library-rollback','owner','google_gemini','gemini-apps','source',?,?,'sha256',?,
+      'text/plain','internal','user-authored','owner-controlled','active','source-original','[]',
+      'unreviewed','quarantined',?,'{}',?,?)`).bind(now, now, digest, content, now, now).run();
+  await expect(bindings.DB.exec(bindings.TEST_ROLLBACKS["0064_max_library_contributions"]!)).rejects.toThrow(/CHECK/);
+  expect(await exists("max_library_contributions")).toBe(true);
+  await bindings.DB.prepare("DELETE FROM max_library_contributions WHERE id='library-rollback'").run();
+  await bindings.DB.exec(bindings.TEST_ROLLBACKS["0064_max_library_contributions"]!);
+  expect(await exists("max_library_contributions")).toBe(false);
+  await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS);
+  expect(await exists("max_library_contributions")).toBe(true);
+});
