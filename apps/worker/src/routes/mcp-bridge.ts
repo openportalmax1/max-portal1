@@ -5,6 +5,7 @@ import { MemoryRetrievalService } from "../bemax/retrieval/service.js";
 
 const ENDPOINT = "/api/mcp";
 const PROTOCOL_VERSION = "2025-03-26";
+const SUPPORTED_PROTOCOL_VERSIONS = new Set(["2024-11-05", PROTOCOL_VERSION]);
 const MAX_BODY_BYTES = 16_384;
 const json = (body: unknown, status = 200) => Response.json(body, {
   status,
@@ -50,6 +51,7 @@ export async function mcpBridgeApi(request: Request, env: Env): Promise<Response
   const url = new URL(request.url);
   if (url.pathname !== ENDPOINT) return null;
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  if (!request.headers.get("Content-Type")?.toLowerCase().includes("application/json")) return json({ error: "Content-Type must be application/json" }, 415);
   const identity = await staffIdentity(request, env);
   if (!identity) return rpcError(null, -32001, "Authentication required", 401);
 
@@ -71,7 +73,7 @@ export async function mcpBridgeApi(request: Request, env: Env): Promise<Response
   } catch {
     return rpcError(null, -32700, "Parse error");
   }
-  if (rpc.jsonrpc !== "2.0" || typeof rpc.method !== "string" || (rpc.id !== undefined && !(typeof rpc.id === "string" || typeof rpc.id === "number" || rpc.id === null))) {
+  if (rpc.jsonrpc !== "2.0" || typeof rpc.method !== "string" || (rpc.id !== undefined && !(typeof rpc.id === "string" || typeof rpc.id === "number"))) {
     return rpcError(rpc.id, -32600, "Invalid JSON-RPC request");
   }
 
@@ -82,7 +84,7 @@ export async function mcpBridgeApi(request: Request, env: Env): Promise<Response
   if (rpc.method === "initialize") {
     const params = rpc.params && typeof rpc.params === "object" ? rpc.params as Record<string, unknown> : {};
     const requested = params.protocolVersion;
-    const protocolVersion = typeof requested === "string" && requested <= PROTOCOL_VERSION ? requested : PROTOCOL_VERSION;
+    const protocolVersion = typeof requested === "string" && SUPPORTED_PROTOCOL_VERSIONS.has(requested) ? requested : PROTOCOL_VERSION;
     return json({ jsonrpc: "2.0", id: rpc.id, result: {
       protocolVersion,
       capabilities: { tools: { listChanged: false } },
