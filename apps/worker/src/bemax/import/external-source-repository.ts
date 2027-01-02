@@ -122,7 +122,7 @@ export class ExternalSourceRepository {
       const statements = input.messages.slice(offset, offset + 40).map((message) => {
         bounded(message.sourceConversationId, 200, "conversation ID");
         bounded(message.sourceMessageId, 240, "message ID");
-        bounded(message.sourceParentId ?? "", 240, "parent ID");
+        bounded(message.branchParentId ?? "", 240, "parent ID");
         bounded(message.conversationTitle, 500, "conversation title");
         bounded(message.role, 80, "role");
         bounded(message.authorName ?? "", 120, "author name");
