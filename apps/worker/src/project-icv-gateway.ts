@@ -81,7 +81,7 @@ export async function handleProjectICV(request:Request, env:Env, ctx:ExecutionCo
   const stableBody={...body};
   delete stableBody.leaseExpiresAt;
   delete stableBody.recoveryOnly;
-  const hash=await projectIcvOperationHash(env,stableBody,maxLayer?.template ?? null);
+  const hash=await projectIcvOperationHash(env,stableBody,maxLayer ? MAX_LAYER : null);
   const existing=await env.DB.prepare("SELECT step_id FROM project_icv_operations WHERE step_id=?").bind(stepId).first();
   if (existing) {
     const saved=await env.DB.prepare("SELECT request_hash,model,status,response,lease_until FROM project_icv_operations WHERE step_id=?").bind(stepId).first<Operation>();
