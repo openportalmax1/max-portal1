@@ -158,9 +158,11 @@ export async function processProject(env: Env, projectId: string): Promise<void>
   const project = await env.DB.prepare("SELECT id,actor,session_id,status FROM orchestration_projects WHERE id=?").bind(projectId).first<Project>();
   if (!project || project.status !== "running") return;
   if (!await authorized(env, project)) {
-    await reconcileProjectDispatches(env, project.id);
+    // Pause the project before fencing uncertain dispatches. Otherwise a
+    // "all steps failed" trigger can turn a revoked-session pause into failure.
     await env.DB.prepare("UPDATE orchestration_projects SET status='paused',updated_at=? WHERE id=? AND status='running' AND session_id IS ?")
       .bind(new Date().toISOString(),project.id,project.session_id).run();
+    await reconcileProjectDispatches(env, project.id);
     return;
   }
   for (let iteration = 0; iteration < 8; iteration++) {
