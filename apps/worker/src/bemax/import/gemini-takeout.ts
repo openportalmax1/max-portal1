@@ -69,10 +69,12 @@ export async function parseGeminiTakeoutJson(json: string, options: GeminiTakeou
   const obj = asObj(root);
   const records = Array.isArray(root) ? root : Array.isArray(obj?.activities) ? obj.activities : Array.isArray(obj?.items) ? obj.items : null;
   if (!records) throw new Error("Unsupported Gemini Takeout JSON: activity array not found");
-  if (records.length > (options.maxActivities ?? 100_000)) throw new Error("Gemini Takeout exceeds the activity limit");
+  const maxActivities = options.maxActivities ?? 100_000;
+  if (!Number.isSafeInteger(maxActivities) || maxActivities < 1 || maxActivities > 100_000 || records.length > maxActivities) throw new Error("Gemini Takeout exceeds the activity limit");
   const messages: ExternalSourceBatchInput["messages"] = [];
   const conversations = new Set<string>();
   const maxText = options.maxTextCharsPerMessage ?? 100_000;
+  if (!Number.isSafeInteger(maxText) || maxText < 1 || maxText > 100_000) throw new Error("Invalid Gemini message text limit");
   let skipped = 0, totalText = 0;
   for (let i = 0; i < records.length; i++) {
     const item = asObj(records[i]);
