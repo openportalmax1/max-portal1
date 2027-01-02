@@ -104,18 +104,21 @@ export class ExternalSourceRepository {
       throw new Error("External source filename must be a basename");
     }
 
-    const existing = await this.db.prepare(
-      "SELECT id, owner_id, provider, source_filename, parser_version, content_digest, imported_at, status, conversation_count, message_count, skipped_count FROM bemax_external_sources WHERE owner_id=? AND provider='openai_chatgpt' AND content_digest=?",
-    ).bind(input.ownerId, input.contentDigest).first<BatchRow>();
-    if (existing) return { batch: toBatch(existing), created: false };
-
     const batchId = crypto.randomUUID();
     const now = new Date().toISOString();
+    // Conflict-safe batch creation lets concurrent identical imports converge
+    // on one owner/provider/digest row. A staged batch can be resumed safely.
     await this.db.prepare(
-      "INSERT INTO bemax_external_sources (id,owner_id,provider,source_filename,parser_version,content_digest,imported_at,status,conversation_count,message_count,skipped_count,authorization_basis,created_at,updated_at) VALUES (?,?,'openai_chatgpt',?,?,?,?,'staged',?,?,?,'owner_supplied_export',?,?)",
+      "INSERT OR IGNORE INTO bemax_external_sources (id,owner_id,provider,source_filename,parser_version,content_digest,imported_at,status,conversation_count,message_count,skipped_count,authorization_basis,created_at,updated_at) VALUES (?,?,'openai_chatgpt',?,?,?,?,'staged',?,?,?,'owner_supplied_export',?,?)",
     ).bind(batchId, input.ownerId, filename, input.parserVersion, input.contentDigest, importedAt,
       input.conversationCount, input.messageCount, input.skippedCount, now, now).run();
 
+    const savedBatch = await this.db.prepare(
+      "SELECT id, owner_id, provider, source_filename, parser_version, content_digest, imported_at, status, conversation_count, message_count, skipped_count FROM bemax_external_sources WHERE owner_id=? AND provider='openai_chatgpt' AND content_digest=?",
+    ).bind(input.ownerId, input.contentDigest).first<BatchRow>();
+    if (!savedBatch) throw new Error("External source batch creation failed");
+    if (savedBatch.status !== "staged") return { batch: toBatch(savedBatch), created: false };
+    const activeBatchId = savedBatch.id;
     // Keep batches of statements small. A partially staged batch remains
     // invisible until activateBatch verifies the complete expected row count.
     for (let offset = 0; offset < input.messages.length; offset += 40) {
@@ -130,7 +133,7 @@ export class ExternalSourceRepository {
         bounded(message.recipient ?? "", 200, "recipient");
         if (!digestPattern.test(message.contentDigest)) throw new Error("Invalid external source message digest");
         if (message.createdAt !== null && !iso(message.createdAt)) throw new Error("Invalid external source message timestamp");
-        if (!Array.isArray(message.partKinds) || message.partKinds.length > 32 ||
+        if (!Array.isArray(message.partKinds) || message.partKinds.length > 256 ||
             message.partKinds.some((kind) => typeof kind !== "string" || kind.length > 80)) {
           throw new Error("Invalid external source part kinds");
         }
@@ -146,15 +149,15 @@ export class ExternalSourceRepository {
 
     const saved = await this.db.prepare(
       "SELECT id, owner_id, provider, source_filename, parser_version, content_digest, imported_at, status, conversation_count, message_count, skipped_count FROM bemax_external_sources WHERE id=? AND owner_id=?",
-    ).bind(batchId, input.ownerId).first<BatchRow>();
+    ).bind(activeBatchId, input.ownerId).first<BatchRow>();
     if (!saved) throw new Error("External source staging failed");
     const count = await this.db.prepare(
       "SELECT COUNT(*) AS count FROM bemax_external_messages WHERE batch_id=? AND owner_id=?",
-    ).bind(batchId, input.ownerId).first<{ count: number }>();
+    ).bind(activeBatchId, input.ownerId).first<{ count: number }>();
     if ((count?.count ?? 0) !== input.messageCount) {
       throw new Error("External source staging is incomplete; batch remains quarantined");
     }
-    return { batch: toBatch(saved), created: true };
+    return { batch: toBatch(saved), created: savedBatch.id === batchId };
   }
 
   async activateBatch(ownerId: string, batchId: string): Promise<boolean> {
