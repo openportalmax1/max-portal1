@@ -15,6 +15,7 @@ import { D1EscalationRepository } from "../../../services/security/d1-escalation
 import { runEscalationWorker } from "../../../services/security/escalation-worker.js";
 import kernel from "./kernel.js";
 import { routeApi } from "./routes/api.js";
+import { mcpBridgeApi } from "./routes/mcp-bridge.js";
 import { recoverProjects } from "./project-orchestration.js";
 import { recoverResearchExecutions } from "./research-execution.js";
 import { recoverResearchStartups } from "./research-startup.js";
@@ -172,6 +173,8 @@ export default {
         const tick = createEdgeRuntime(env).simulation.executeTick(body as Record<string, unknown>); ctx.waitUntil(auditAccess(env, request, access, 200)); return Response.json({ success: true, tick }, { headers });
       }
       if (path === "/sim/provenance" && request.method === "GET") return Response.json({ provenance: createEdgeRuntime(env).simulation.getReplayProvenance() }, { headers });
+      const mcpBridge = path === "/api/mcp" ? await mcpBridgeApi(request, env) : null;
+      if (mcpBridge) { headers.forEach((value, key) => mcpBridge.headers.set(key, value)); ctx.waitUntil(auditAccess(env, request, access, mcpBridge.status)); return mcpBridge; }
       const bemaxConsole = path.startsWith("/api/bemax") ? await bemaxConsoleApi(request, env) : null;
       const compat = bemaxConsole ?? (path.startsWith("/api/bemax") || path.startsWith("/api/providers") || path.startsWith("/api/governor") || path.startsWith("/api/uss") ? await compatibilityApi(request, env) : null);
       const upstream = path === "/api/session" ? Response.json(access) : compat ?? (path.startsWith("/api/bemax") ? (await bemaxApi(request, env)) ?? (await routeApi(request, env, ctx)) : !path.startsWith("/api/") || path.startsWith("/api/kernel/") ? await kernel.fetch(request, env, ctx) : await routeApi(request, env, ctx));
