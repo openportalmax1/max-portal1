@@ -1,4 +1,5 @@
 -- Refuse to remove Library records or their provenance during downgrade.
+DROP TABLE IF EXISTS _max_library_rollback_guard;
 CREATE TEMP TABLE _max_library_rollback_guard (n INTEGER CHECK (n = 0));
 INSERT INTO _max_library_rollback_guard SELECT COUNT(*) FROM max_library_contributions;
 DROP TABLE _max_library_rollback_guard;
