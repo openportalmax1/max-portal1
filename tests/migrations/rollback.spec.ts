@@ -17,20 +17,6 @@ describe("guarded D1 rollbacks", () => {
     await bindings.DB.prepare("DELETE FROM orchestration_events WHERE project_id='sequential-test'").run();
     await bindings.DB.prepare("DELETE FROM orchestration_projects WHERE id='sequential-test'").run();
   });
-  it("rolls back and reapplies the empty external-source migration", async () => {
-    expect(await exists("bemax_external_sources")).toBe(true);
-    expect(await exists("bemax_external_messages")).toBe(true);
-    const sources = await bindings.DB.prepare("SELECT COUNT(*) AS count FROM bemax_external_sources").first<{ count: number }>();
-    const messages = await bindings.DB.prepare("SELECT COUNT(*) AS count FROM bemax_external_messages").first<{ count: number }>();
-    expect(sources?.count ?? 0).toBe(0);
-    expect(messages?.count ?? 0).toBe(0);
-    await bindings.DB.exec(bindings.TEST_ROLLBACKS["0062_bemax_external_sources"]!);
-    expect(await exists("bemax_external_sources")).toBe(false);
-    expect(await exists("bemax_external_messages")).toBe(false);
-    await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS);
-    expect(await exists("bemax_external_sources")).toBe(true);
-    expect(await exists("bemax_external_messages")).toBe(true);
-  });
   it("preserves BEEMAX command proposals and events before rolling back an empty schema", async () => {
     await bindings.DB.prepare(`INSERT INTO bemax_command_proposals(id,actor_id,tool_id,input_json,input_hash,snapshot_json,status,expires_at,created_at,updated_at)
       VALUES('rollback-command','governor','tool','{}','hash','{}','pending','2099-01-01','2026-01-01','2026-01-01')`).run();
@@ -253,13 +239,13 @@ it("reapplies empty investigation storage and refuses to discard audit history",
   expect(await bindings.DB.prepare("SELECT actor FROM sports_review_audit").first("actor")).toBe("fixture");
 });
 
-
 it("refuses to discard external history and reapplies an empty 0062 migration", async () => {
+  const now = "2027-01-02T00:00:00.000Z";
   await bindings.DB.prepare(`INSERT INTO bemax_external_sources
     (id,owner_id,provider,source_filename,parser_version,content_digest,imported_at,status,
      conversation_count,message_count,skipped_count,authorization_basis,created_at,updated_at)
     VALUES('history-rollback','owner-rollback','openai_chatgpt','export.zip','test-v1',?,?,'staged',0,0,0,'owner_supplied_export',?,?)`)
-    .bind("a".repeat(64), "2027-01-02T00:00:00.000Z", "2027-01-02T00:00:00.000Z", "2027-01-02T00:00:00.000Z").run();
+    .bind("a".repeat(64), now, now, now).run();
   const down = bindings.TEST_ROLLBACKS["0062_bemax_external_sources"]!;
   await expect(bindings.DB.exec(down)).rejects.toThrow(/CHECK/);
   expect(await bindings.DB.prepare("SELECT id FROM bemax_external_sources WHERE id='history-rollback'").first()).not.toBeNull();
@@ -278,7 +264,7 @@ it("preserves ChatGPT rows and refuses provider downgrade while Copilot or Gemin
   const insert = (id: string, provider: string) => bindings.DB.prepare(`INSERT INTO bemax_external_sources
     (id,owner_id,provider,source_filename,parser_version,content_digest,imported_at,status,
      conversation_count,message_count,skipped_count,authorization_basis,created_at,updated_at)
-    VALUES(?,? ,?,'export.zip','test-v1',?,?,'staged',0,0,0,'owner_supplied_export',?,?)`)
+    VALUES(?,?,?,'export.zip','test-v1',?,?,'staged',0,0,0,'owner_supplied_export',?,?)`)
     .bind(id, "owner-provider-rollback", provider, id.padEnd(64,"a").slice(0,64), now, now, now);
   await insert("chatgpt-rollback","openai_chatgpt").run();
   await insert("gemini-rollback","google_gemini").run();
