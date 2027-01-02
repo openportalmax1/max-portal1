@@ -105,7 +105,7 @@ export async function parseCopilotGraphInteractionsJson(json: string, options: C
     const body = graphObj(item.body);
     const bodyContent = typeof body?.content === "string" ? body.content : "";
     const contentType = typeof body?.contentType === "string" ? body.contentType.toLowerCase() : "text";
-    const parsedBody = contentType === "html" ? graphHtmlText(bodyContent) : { text: graphHtmlText(bodyContent).text, kinds: ["text"] };
+    const parsedBody = contentType === "html" ? graphHtmlText(bodyContent) : { text: bodyContent.replace(/&lt;attachment\\b[^&]*&gt;.*?&lt;\\/attachment&gt;/gi, " ").trim(), kinds: ["text"] };
     const extra: string[] = [];
     const kinds = [...parsedBody.kinds];
     const attachments = Array.isArray(item.attachments) ? item.attachments : [];
