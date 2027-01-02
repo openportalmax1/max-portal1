@@ -63,8 +63,6 @@ export async function reconcileProjectDispatches(env: Env, projectId: string): P
   const failed = await env.DB.prepare(`UPDATE orchestration_steps AS s SET status='failed',
       failure_code='RECONCILIATION_REQUIRED',updated_at=?,lease_owner=NULL,lease_expires_at=NULL
     WHERE s.project_id=? AND s.status='running' AND s.attempts>0
-      AND EXISTS (SELECT 1 FROM orchestration_events e WHERE e.project_id=s.project_id AND e.step_id=s.id
-        AND e.event_type='inputs_bound')
       AND NOT EXISTS (SELECT 1 FROM orchestration_results r WHERE r.step_id=s.id)`)
     .bind(now,projectId).run();
   if (!failed.meta.changes) return;
@@ -171,8 +169,19 @@ export async function processProject(env: Env, projectId: string): Promise<void>
     await env.DB.prepare(`UPDATE orchestration_steps SET status='failed',failure_code='RETRIES_EXHAUSTED',updated_at=?,lease_owner=NULL,lease_expires_at=NULL
       WHERE project_id=? AND ((status='running' AND lease_expires_at<=?) OR (status='pending' AND next_attempt_at<=?)) AND attempts>=3
       AND EXISTS (SELECT 1 FROM orchestration_projects p WHERE p.id=project_id AND p.status='running' AND p.session_id IS ? AND ${liveSession})`).bind(timestamp, project.id, timestamp,timestamp,project.session_id).run();
-    // Any expired claimed attempt may have crossed the service boundary before its
-    // dispatch journal was committed. Fail closed instead of risking a duplicate call.
+    // A claim that never crossed the dispatch journal can be classified as not-ready
+    // when its capability was withdrawn. Once dispatch may have started, reconciliation
+    // remains mandatory and must not be downgraded to an ordinary readiness failure.
+    await env.DB.prepare(`UPDATE orchestration_steps AS s SET status='failed',failure_code='STEP_NOT_READY',
+      updated_at=?,lease_owner=NULL,lease_expires_at=NULL
+      WHERE s.project_id=? AND s.status='running' AND s.lease_expires_at<=? AND s.attempts>0
+        AND NOT EXISTS (SELECT 1 FROM orchestration_events e WHERE e.project_id=s.project_id AND e.step_id=s.id AND e.event_type='inputs_bound')
+        AND NOT EXISTS (SELECT 1 FROM capability_registry c JOIN icv_registry i ON i.id=c.default_icv_id
+          WHERE c.capability_name=s.capability AND i.id=s.icv_id AND i.role=s.capability AND i.status='active')
+        AND NOT EXISTS (SELECT 1 FROM orchestration_results r WHERE r.step_id=s.id)`)
+      .bind(timestamp,project.id,timestamp).run();
+    // Any remaining expired claimed attempt may have crossed the service boundary.
+    // Fail closed instead of risking a duplicate call.
     const reclaimed = await env.DB.prepare(`UPDATE orchestration_steps AS s SET status='failed',failure_code='RECONCILIATION_REQUIRED',updated_at=?,lease_owner=NULL,lease_expires_at=NULL
       WHERE s.project_id=? AND s.status='running' AND s.lease_expires_at<=? AND s.attempts>0
         AND NOT EXISTS (SELECT 1 FROM orchestration_results r WHERE r.step_id=s.id)
