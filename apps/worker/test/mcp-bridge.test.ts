@@ -20,7 +20,7 @@ async function callMcp(body: unknown, token = "synthetic-test-token") {
   const ctx = createExecutionContext();
   const response = await worker.fetch(new Request("https://portal.test/api/mcp", {
     method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "MCP-Protocol-Version": "2025-03-26", Accept: "application/json, text/event-stream" },
     body: JSON.stringify(body),
   }), bindings, ctx);
   await waitOnExecutionContext(ctx);
