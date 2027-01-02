@@ -254,14 +254,17 @@ it("reapplies empty investigation storage and refuses to discard audit history",
 });
 
 
-it("rolls back and reapplies the empty external-source migration 0062", async () => {
-  expect(await exists("bemax_external_sources")).toBe(true);
-  expect(await exists("bemax_external_messages")).toBe(true);
-  const sources = await bindings.DB.prepare("SELECT COUNT(*) AS count FROM bemax_external_sources").first<{ count: number }>();
-  const messages = await bindings.DB.prepare("SELECT COUNT(*) AS count FROM bemax_external_messages").first<{ count: number }>();
-  expect(sources?.count ?? 0).toBe(0);
-  expect(messages?.count ?? 0).toBe(0);
-  await bindings.DB.exec(bindings.TEST_ROLLBACKS["0062_bemax_external_sources"]!);
+it("refuses to discard external history and reapplies an empty 0062 migration", async () => {
+  await bindings.DB.prepare(`INSERT INTO bemax_external_sources
+    (id,owner_id,provider,source_filename,parser_version,content_digest,imported_at,status,
+     conversation_count,message_count,skipped_count,authorization_basis,created_at,updated_at)
+    VALUES('history-rollback','owner-rollback','openai_chatgpt','export.zip','test-v1',?,?,'staged',0,0,0,'owner_supplied_export',?,?)`)
+    .bind("a".repeat(64), "2027-01-02T00:00:00.000Z", "2027-01-02T00:00:00.000Z", "2027-01-02T00:00:00.000Z").run();
+  const down = bindings.TEST_ROLLBACKS["0062_bemax_external_sources"]!;
+  await expect(bindings.DB.exec(down)).rejects.toThrow(/CHECK/);
+  expect(await bindings.DB.prepare("SELECT id FROM bemax_external_sources WHERE id='history-rollback'").first()).not.toBeNull();
+  await bindings.DB.prepare("DELETE FROM bemax_external_sources WHERE id='history-rollback'").run();
+  await bindings.DB.exec(down);
   expect(await exists("bemax_external_sources")).toBe(false);
   expect(await exists("bemax_external_messages")).toBe(false);
   await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS);
@@ -269,14 +272,27 @@ it("rolls back and reapplies the empty external-source migration 0062", async ()
   expect(await exists("bemax_external_messages")).toBe(true);
 });
 
-it("rolls back and reapplies the provider-support migration 0063", async () => {
-  expect(await exists("bemax_external_sources")).toBe(true);
-  await bindings.DB.exec(bindings.TEST_ROLLBACKS["0063_bemax_external_provider_support"]!);
-  const sql = await bindings.DB.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='bemax_external_sources'").first<{ sql: string }>();
-  expect(sql?.sql).toContain("'openai_chatgpt'");
-  expect(sql?.sql).not.toContain("'google_gemini'");
+
+it("preserves ChatGPT rows and refuses provider downgrade while Copilot or Gemini rows exist", async () => {
+  const now = "2027-01-02T00:00:00.000Z";
+  const insert = (id: string, provider: string) => bindings.DB.prepare(`INSERT INTO bemax_external_sources
+    (id,owner_id,provider,source_filename,parser_version,content_digest,imported_at,status,
+     conversation_count,message_count,skipped_count,authorization_basis,created_at,updated_at)
+    VALUES(?,? ,?,'export.zip','test-v1',?,?,'staged',0,0,0,'owner_supplied_export',?,?)`)
+    .bind(id, "owner-provider-rollback", provider, id.padEnd(64,"a").slice(0,64), now, now, now);
+  await insert("chatgpt-rollback","openai_chatgpt").run();
+  await insert("gemini-rollback","google_gemini").run();
+  const down = bindings.TEST_ROLLBACKS["0063_bemax_external_provider_support"]!;
+  await expect(bindings.DB.exec(down)).rejects.toThrow(/CHECK/);
+  expect(await bindings.DB.prepare("SELECT id FROM bemax_external_sources WHERE id='gemini-rollback'").first()).not.toBeNull();
+  await bindings.DB.prepare("DELETE FROM bemax_external_sources WHERE id='gemini-rollback'").run();
+  await bindings.DB.exec(down);
+  const retained = await bindings.DB.prepare("SELECT provider FROM bemax_external_sources WHERE id='chatgpt-rollback'").first<{provider:string}>();
+  expect(retained?.provider).toBe("openai_chatgpt");
+  const narrowed = await bindings.DB.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='bemax_external_sources'").first<{sql:string}>();
+  expect(narrowed?.sql).not.toContain("'google_gemini'");
   await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS);
-  const widened = await bindings.DB.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='bemax_external_sources'").first<{ sql: string }>();
+  const widened = await bindings.DB.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='bemax_external_sources'").first<{sql:string}>();
   expect(widened?.sql).toContain("'google_gemini'");
-  expect(widened?.sql).toContain("'microsoft_copilot'");
+  expect(await bindings.DB.prepare("SELECT id FROM bemax_external_sources WHERE id='chatgpt-rollback'").first()).not.toBeNull();
 });
