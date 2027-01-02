@@ -24,6 +24,22 @@ const input = (ownerId: string, content = "Gemini history: a source decision", s
   derivedFrom: [],
   content,
   metadata: { fixture: true },
+
+  it("expires contributions according to the recorded retention policy", async () => {
+    const repo = new D1MaxLibraryRepository(bindings.DB, policy);
+    const expired = {
+      ...input("library-owner-expiry", "Time-limited contribution"),
+      importedAt: "2026-10-01T00:00:00.000Z",
+      retentionPolicy: "30d" as const,
+    };
+    const created = await repo.create(expired);
+    expect(await repo.approveForIndex("library-owner-expiry", created.record.id, "scope:owner", "consent:owner")).toBe(true);
+    expect(await repo.search("library-owner-expiry", "Time-limited")).toEqual([]);
+    const stored = await bindings.DB.prepare("SELECT revocation_state,index_state FROM max_library_contributions WHERE id=?")
+      .bind(created.record.id).first<{ revocation_state: string; index_state: string }>();
+    expect(stored).toEqual({ revocation_state: "expired", index_state: "revoked" });
+  });
+
 });
 const policy = {
   authorizeRead: async (ownerId: string, record: { ownerId: string; permissionScopeRef: string | null; consentRef: string | null }) =>
