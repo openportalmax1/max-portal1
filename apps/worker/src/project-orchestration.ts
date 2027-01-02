@@ -55,7 +55,10 @@ async function reconcileOwned(env: Env, step: Step, project: Project): Promise<v
  * resumed. A still-running adapter is an uncertain external operation even when
  * its lease has time remaining; a new Governor session must not dispatch it again.
  */
-async function reconcileProjectDispatches(env: Env, project: Project): Promise<void> {
+export async function reconcileProjectDispatches(env: Env, projectId: string): Promise<void> {
+  const project = await env.DB.prepare("SELECT id,actor,session_id,status FROM orchestration_projects WHERE id=?")
+    .bind(projectId).first<Project>();
+  if (!project) return;
   const now = new Date().toISOString();
   const failed = await env.DB.prepare(`UPDATE orchestration_steps AS s SET status='failed',
       failure_code='RECONCILIATION_REQUIRED',updated_at=?,lease_owner=NULL,lease_expires_at=NULL
@@ -63,14 +66,14 @@ async function reconcileProjectDispatches(env: Env, project: Project): Promise<v
       AND EXISTS (SELECT 1 FROM orchestration_events e WHERE e.project_id=s.project_id AND e.step_id=s.id
         AND e.event_type='inputs_bound' AND json_extract(e.details,'$.attempt')=s.attempts)
       AND NOT EXISTS (SELECT 1 FROM orchestration_results r WHERE r.step_id=s.id)`)
-    .bind(now,project.id).run();
+    .bind(now,projectId).run();
   if (!failed.meta.changes) return;
   await env.DB.prepare(`INSERT INTO orchestration_events(id,project_id,step_id,event_type,actor,correlation_id,details,created_at)
     SELECT lower(hex(randomblob(16))),p.id,s.id,'step_reclaimed',p.actor,p.correlation_id,
       json_object('failureCode','RECONCILIATION_REQUIRED','attempt',s.attempts),?
     FROM orchestration_steps s JOIN orchestration_projects p ON p.id=s.project_id
     WHERE s.project_id=? AND s.status='failed' AND s.failure_code='RECONCILIATION_REQUIRED' AND s.updated_at=?`)
-    .bind(now,project.id,now).run();
+    .bind(now,projectId,now).run();
 }
 
 /** A trusted adapter must deduplicate by step id. Its outputs remain unapproved until reviewed. */
@@ -155,7 +158,7 @@ export async function processProject(env: Env, projectId: string): Promise<void>
   const project = await env.DB.prepare("SELECT id,actor,session_id,status FROM orchestration_projects WHERE id=?").bind(projectId).first<Project>();
   if (!project || project.status !== "running") return;
   if (!await authorized(env, project)) {
-    await reconcileProjectDispatches(env, project);
+    await reconcileProjectDispatches(env, project.id);
     await env.DB.prepare("UPDATE orchestration_projects SET status='paused',updated_at=? WHERE id=? AND status='running' AND session_id IS ?")
       .bind(new Date().toISOString(),project.id,project.session_id).run();
     return;
