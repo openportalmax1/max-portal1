@@ -254,7 +254,18 @@ export async function processProject(env: Env, projectId: string): Promise<void>
         await env.DB.prepare(`UPDATE orchestration_steps AS s SET status='pending',failure_code=?,next_attempt_at=?,updated_at=?,lease_owner=NULL,lease_expires_at=NULL
           WHERE id=? AND status='running' AND lease_owner=? AND lease_expires_at>max(?,strftime('%Y-%m-%dT%H:%M:%fZ','now')) AND ${liveProject} AND ${activeCapability}`)
           .bind(code, next.toISOString(), current.toISOString(), step.id, token, current.toISOString(),project.session_id).run();
-      } else await failOwned(env, step, code, project);
+      } else {
+        await failOwned(env, step, code, project);
+        if (code === "RECONCILIATION_REQUIRED") {
+          const reconciledAt = new Date().toISOString();
+          await env.DB.prepare(`INSERT INTO orchestration_events(id,project_id,step_id,event_type,actor,correlation_id,details,created_at)
+            SELECT ?,p.id,s.id,'step_reclaimed',p.actor,p.correlation_id,
+              json_object('failureCode','RECONCILIATION_REQUIRED','attempt',s.attempts),?
+            FROM orchestration_steps s JOIN orchestration_projects p ON p.id=s.project_id
+            WHERE s.id=? AND s.status='failed' AND s.failure_code='RECONCILIATION_REQUIRED'`)
+            .bind(crypto.randomUUID(),reconciledAt,step.id).run();
+        }
+      }
       return;
     }
   }
