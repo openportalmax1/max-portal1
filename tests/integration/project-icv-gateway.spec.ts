@@ -90,11 +90,12 @@ describe("project ICV executor",()=>{
     await waitOnExecutionContext(ctx);
     // Crash after operation persistence but before the runner's result insert.
     await bindings.DB.prepare("UPDATE orchestration_steps SET lease_expires_at='2000-01-01' WHERE id=?").bind(step.id).run();
-    const fetch=vi.fn(async()=>new Response(null,{status:500}));
-    const recovery={...runtime,...(drift?{PROJECT_ICV_MODEL:"different"}:{}),PROJECT_ICV_EXECUTOR:{fetch} as unknown as Fetcher};
+    const recovery={...runtime,...(drift?{PROJECT_ICV_MODEL:"different"}:{})};
+    const fetch=vi.fn(async(url:string,init:RequestInit)=>{const serviceCtx=createExecutionContext();const response=await handleProjectICV(new Request(url,init),recovery,serviceCtx,infer);await waitOnExecutionContext(serviceCtx);return response;});
+    recovery.PROJECT_ICV_EXECUTOR={fetch} as unknown as Fetcher;
     await Promise.all([processProject(recovery,project.id),processProject(recovery,project.id)]);
     await processProject(recovery,project.id);
-    expect(fetch).not.toHaveBeenCalled();expect(infer).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledTimes(1);expect(infer).toHaveBeenCalledTimes(1);
     expect(await bindings.DB.prepare(`SELECT s.status,s.failure_code,count(r.id) n FROM orchestration_steps s
       LEFT JOIN orchestration_results r ON r.step_id=s.id WHERE s.id=?`).bind(step.id).first()).toEqual(
       drift?{status:"failed",failure_code:"RECONCILIATION_REQUIRED",n:0}:{status:"review",failure_code:null,n:1});
