@@ -44,7 +44,7 @@ Official export guidance: https://support.google.com/gemini/answer/16920332
 
 ## Trust and ingestion boundary
 
-Both parsers:
+All provider parsers:
 - require an owner ID supplied by a trusted MAX caller, never from the export;
 - require the SHA-256 digest of the complete source archive;
 - enforce archive, row/activity, field, message, and total-text bounds;
@@ -56,9 +56,10 @@ Imported text remains inert `imported_source` content and is not promoted to nat
 
 ## Fixture and release gates
 
-The current tests use synthetic fixtures shaped around the documented export descriptions. They do **not** establish compatibility with every current or future Microsoft CSV or Google Takeout schema.
+The current tests use synthetic fixtures shaped around the documented export descriptions. They do **not** establish compatibility with every current or future Microsoft CSV, Graph interaction response, or Google Takeout schema.
 
-- [ ] Validate against an actual, owner-supplied Copilot CSV with personal data redacted.
+- [ ] Validate against an actual, owner-supplied personal Copilot CSV with personal data redacted.
+- [ ] Validate the Graph parser against an actual, administrator-authorized Microsoft 365 Copilot interaction export with personal data redacted; verify prompt identity and response pairing against the returned schema.
 - [ ] Validate against an actual, owner-supplied Gemini My Activity JSON archive with personal data redacted.
 - [ ] Record detected headers/schema version and parser output counts for each real fixture.
 - [ ] Add sanitized fixtures to tests only after owner approval and privacy review.
