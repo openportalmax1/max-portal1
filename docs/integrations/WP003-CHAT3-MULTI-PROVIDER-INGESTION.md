@@ -1,10 +1,11 @@
-# WP003-CHAT.3 — Multi-provider history ingestion
+# WP003-UB History Export Supplement — Copilot and Gemini conversation archives
 
-**Status:** Design contract and implementation plan. No Copilot or Gemini account connection is active.
+**Parent architecture:** Merged PR #11 — `MAX-UNIVERSAL-APPLICATION-BRIDGE.md`, `MAX-COPILOT-BRIDGE.md`, and `MAX-LIBRARY-FEDERATED-CONTRIBUTION.md`.  
+**Status:** Supplemental design for user-exported conversation archives only. No Copilot or Gemini account connection is active.
 **Base:** ChatGPT external-source storage/retrieval work in PR #19–#21.
-**Scope:** OpenAI ChatGPT, Microsoft Copilot, and Google Gemini history as three distinct external-source lanes.
+**Scope:** OpenAI ChatGPT, Microsoft Copilot, and Google Gemini user-supplied conversation-history exports as three distinct external-source lanes. This is not an API connector or account-linking implementation.
 
-## Objective
+## Relationship to the approved Universal Application Bridge\n\nThis document does not create or replace the Universal Application Bridge, Copilot Bridge, provider adapter architecture, or MAX Library. It specifies only a supplementary ingestion path for user-selected conversation-history exports where a supported provider API does not expose the private chat history. It must use the merged PR #11 provider identity, consent, capability manifest, provenance, retention, revocation, and Library governance contracts. Federated query through supported APIs remains preferred when it can meet the user's purpose without copying source content.\n\nConsumer Copilot and Gemini conversation-history exports are not equivalent to bidirectional provider connectivity. The separately approved work packages `WP003-CB.2`, `WP003-CB.3`, `WP003-GM.1`, and `WP003-LIB.1` remain required for the supported MCP/API and governed Library paths.\n\n## Objective
 
 Allow BEEMAX to retrieve owner-authorized historical conversations from ChatGPT, Copilot, and Gemini through one source-aware interface without merging provider provenance, promoting imported text into native MAX memory, or bypassing MAX owner authorization.
 
