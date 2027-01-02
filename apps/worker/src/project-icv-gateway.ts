@@ -67,8 +67,6 @@ export async function handleProjectICV(request:Request, env:Env, ctx:ExecutionCo
   }
   const leaseUntil=Date.parse(body.leaseExpiresAt);
   const nowMs=Date.now();
-  if (!Number.isFinite(leaseUntil) || leaseUntil<=nowMs || leaseUntil>nowMs+180_000)
-    return json({error:"Project execution lease is invalid or expired"},409);
 
   const projectId=body.projectId as string, stepId=body.stepId as string, workflowId=body.workflowId as string;
   const assignmentId=body.assignmentId as string, icvId=body.icvId as string, capability=body.capability as string;
@@ -83,7 +81,21 @@ export async function handleProjectICV(request:Request, env:Env, ctx:ExecutionCo
   delete stableBody.leaseExpiresAt;
   const hash=await projectIcvOperationHash(env,stableBody,maxLayer?.template ?? null);
   const existing=await env.DB.prepare("SELECT step_id FROM project_icv_operations WHERE step_id=?").bind(stepId).first();
-  if (!existing && providerId!=="workers-ai") {
+  if (existing) {
+    const saved=await env.DB.prepare("SELECT request_hash,model,status,response,lease_until FROM project_icv_operations WHERE step_id=?").bind(stepId).first<Operation>();
+    if (!saved) return json({error:"Project operation journal is unavailable"},503);
+    if (saved.request_hash!==hash || saved.model!==model) return json({error:"Idempotency key conflicts"},409);
+    if (saved.status==="completed" && saved.response) return json(JSON.parse(saved.response));
+    if (saved.status==="uncertain") return json({error:"Previous execution requires operator reconciliation"},409);
+    const current=new Date().toISOString();
+    if (saved.lease_until>current) return json({status:"running"},202);
+    await env.DB.prepare("UPDATE project_icv_operations SET status='uncertain',updated_at=? WHERE step_id=? AND status='running' AND lease_until<=?")
+      .bind(current,stepId,current).run();
+    return json({error:"Previous execution requires operator reconciliation"},409);
+  }
+  if (!Number.isFinite(leaseUntil) || leaseUntil<=nowMs || leaseUntil>nowMs+180_000)
+    return json({error:"Project execution lease is invalid or expired"},409);
+  if (providerId!=="workers-ai") {
     const limit=Number(env.BEEMAX_MAX_BILLED_USD);
     if (env.PROJECT_ICV_ALLOW_BILLABLE_PROVIDER!=="true" || !Number.isFinite(limit) || limit<=0)
       return json({error:"Project provider is not approved for billing"},503);
@@ -98,17 +110,7 @@ export async function handleProjectICV(request:Request, env:Env, ctx:ExecutionCo
     (step_id,project_id,request_hash,model,status,lease_until,created_at,updated_at)
     VALUES(?,?,?,?,'running',?,?,?) RETURNING step_id`)
     .bind(stepId,projectId,hash,model,leaseUntilIso,now,now).first();
-  if (!inserted) {
-    const saved=await env.DB.prepare("SELECT request_hash,model,status,response,lease_until FROM project_icv_operations WHERE step_id=?").bind(stepId).first<Operation>();
-    if (!saved) return json({error:"Project operation journal is unavailable"},503);
-    if (saved.request_hash!==hash || saved.model!==model) return json({error:"Idempotency key conflicts"},409);
-    if (saved.status==="completed" && saved.response) return json(JSON.parse(saved.response));
-    if (saved.status==="uncertain") return json({error:"Previous execution requires operator reconciliation"},409);
-    if (saved.lease_until>now) return json({status:"running"},202);
-    await env.DB.prepare("UPDATE project_icv_operations SET status='uncertain',updated_at=? WHERE step_id=? AND status='running' AND lease_until<=?")
-      .bind(now,stepId,now).run();
-    return json({error:"Previous execution requires operator reconciliation"},409);
-  }
+  if (!inserted) return json({error:"Project operation journal changed during claim"},409);
 
   const development=Object.hasOwn(developmentInstructions,stepKey)
     ? `\nTrusted project instructions: ${developmentInstructions[stepKey]} This is a planning draft.` : "";
