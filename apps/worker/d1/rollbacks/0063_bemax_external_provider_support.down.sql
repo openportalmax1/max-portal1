@@ -1,4 +1,3 @@
--- Refuse downgrade if any non-ChatGPT source has been persisted.
 DROP TABLE IF EXISTS _bemax_provider_rollback_guard;
 CREATE TEMP TABLE _bemax_provider_rollback_guard (n INTEGER CHECK (n = 0));
 INSERT INTO _bemax_provider_rollback_guard
