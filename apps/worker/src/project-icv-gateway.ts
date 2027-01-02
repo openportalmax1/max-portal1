@@ -110,7 +110,14 @@ export async function handleProjectICV(request:Request, env:Env, ctx:ExecutionCo
     (step_id,project_id,request_hash,model,status,lease_until,created_at,updated_at)
     VALUES(?,?,?,?,'running',?,?,?) RETURNING step_id`)
     .bind(stepId,projectId,hash,model,leaseUntilIso,now,now).first();
-  if (!inserted) return json({error:"Project operation journal changed during claim"},409);
+  if (!inserted) {
+    const saved=await env.DB.prepare("SELECT request_hash,model,status,response,lease_until FROM project_icv_operations WHERE step_id=?").bind(stepId).first<Operation>();
+    if (!saved) return json({error:"Project operation journal is unavailable"},503);
+    if (saved.request_hash!==hash || saved.model!==model) return json({error:"Idempotency key conflicts"},409);
+    if (saved.status==="completed" && saved.response) return json(JSON.parse(saved.response));
+    if (saved.status==="uncertain") return json({error:"Previous execution requires operator reconciliation"},409);
+    return json({status:"running"},202);
+  }
 
   const development=Object.hasOwn(developmentInstructions,stepKey)
     ? `\nTrusted project instructions: ${developmentInstructions[stepKey]} This is a planning draft.` : "";
