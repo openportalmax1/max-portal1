@@ -1,5 +1,7 @@
 import type { ChatGPTExportMessage } from "./chatgpt-export.js";
 
+export type ExternalSourceProvider = "openai_chatgpt";
+
 export interface ExternalSourceBatchInput {
   ownerId: string;
   sourceFilename: string;
@@ -19,7 +21,7 @@ export interface ExternalSourceBatchInput {
 export interface ExternalSourceBatch {
   id: string;
   ownerId: string;
-  provider: "openai_chatgpt";
+  provider: ExternalSourceProvider;
   sourceFilename: string;
   parserVersion: string;
   contentDigest: string;
@@ -33,7 +35,7 @@ export interface ExternalSourceBatch {
 export interface ExternalSourceMessage {
   id: string;
   batchId: string;
-  provider: "openai_chatgpt";
+  provider: ExternalSourceProvider;
   sourceConversationId: string;
   sourceMessageId: string;
   sourceParentId: string | null;
@@ -51,12 +53,12 @@ export interface ExternalSourceMessage {
 }
 
 interface BatchRow {
-  id: string; owner_id: string; provider: "openai_chatgpt"; source_filename: string;
+  id: string; owner_id: string; provider: ExternalSourceProvider; source_filename: string;
   parser_version: string; content_digest: string; imported_at: string; status: ExternalSourceBatch["status"];
   conversation_count: number; message_count: number; skipped_count: number;
 }
 interface MessageRow {
-  id: string; batch_id: string; provider: "openai_chatgpt"; source_conversation_id: string;
+  id: string; batch_id: string; provider: ExternalSourceProvider; source_conversation_id: string;
   source_message_id: string; source_parent_id: string | null; conversation_title: string;
   role: string; author_name: string | null; source_created_at: string | null; imported_at: string;
   content: string; part_kinds_json: string; recipient: string | null; content_digest: string;
