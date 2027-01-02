@@ -405,7 +405,7 @@ describe("project authorization changes during execution",()=>{
     await bindings.DB.prepare("UPDATE orchestration_projects SET status='running',session_id=? WHERE id=?").bind(firstSession,project.id).run();
     let unblock!:()=>void, entered!:()=>void, calls=0;
     const waiting=new Promise<void>((resolve)=>{unblock=resolve;}), started=new Promise<void>((resolve)=>{entered=resolve;});
-    const adapter={fetch:async (_url:string,init:RequestInit)=>{const body=JSON.parse(init.body as string);if(body.recoveryOnly)return new Response("reconciliation required",{status:409});constattempt=++calls;
+    const adapter={fetch:async (_url:string,init:RequestInit)=>{const body=JSON.parse(init.body as string);if(body.recoveryOnly)return new Response("reconciliation required",{status:409});const attempt = ++calls;
       if (attempt===1) {entered();await waiting;}
       return Response.json({projectId:body.projectId,stepId:body.stepId,assignmentId:body.assignmentId,icvId:body.icvId,summary:`Session ${attempt}`,payload:{attempt}});
     }} as unknown as Fetcher;
