@@ -31,6 +31,26 @@ async function failOwned(env: Env, step: Step, code: string, project: Project): 
     WHERE id=? AND status='running' AND lease_owner=? AND lease_expires_at>max(?,strftime('%Y-%m-%dT%H:%M:%fZ','now')) AND ${liveProject}`).bind(code, now, step.id, step.lease_owner, now, project.session_id).run();
 }
 
+/** An adapter has already run but the project/session fence no longer permits its result.
+ * Preserve the uncertain dispatch as a reconciliation incident; never leave a live lease
+ * available for another adapter invocation or let a stale result enter the review queue.
+ */
+async function reconcileOwned(env: Env, step: Step, project: Project): Promise<void> {
+  const now = new Date().toISOString();
+  const failed = await env.DB.prepare(`UPDATE orchestration_steps SET status='failed',failure_code='RECONCILIATION_REQUIRED',
+      updated_at=?,lease_owner=NULL,lease_expires_at=NULL
+    WHERE id=? AND status='running' AND lease_owner=?
+      AND NOT EXISTS (SELECT 1 FROM orchestration_results WHERE step_id=?)`)
+    .bind(now,step.id,step.lease_owner,step.id).run();
+  if (!failed.meta.changes) return;
+  await env.DB.prepare(`INSERT INTO orchestration_events(id,project_id,step_id,event_type,actor,correlation_id,details,created_at)
+    SELECT ?,p.id,s.id,'step_reclaimed',p.actor,p.correlation_id,
+      json_object('failureCode','RECONCILIATION_REQUIRED','attempt',s.attempts),?
+    FROM orchestration_steps s JOIN orchestration_projects p ON p.id=s.project_id
+    WHERE s.id=? AND s.status='failed' AND s.failure_code='RECONCILIATION_REQUIRED' AND s.updated_at=?`)
+    .bind(crypto.randomUUID(),now,step.id,now).run();
+}
+
 /** A trusted adapter must deduplicate by step id. Its outputs remain unapproved until reviewed. */
 async function executeStep(env: Env, step: Step, project: Project): Promise<{ summary: string; payload: unknown }> {
   // Journal the exact approved inputs under the current lease, before crossing a service boundary.
@@ -175,6 +195,7 @@ export async function processProject(env: Env, projectId: string): Promise<void>
       if (!await authorized(env, project)) {
         await env.DB.prepare("UPDATE orchestration_projects SET status='paused',updated_at=? WHERE id=? AND status='running' AND session_id IS ?")
           .bind(new Date().toISOString(),project.id,project.session_id).run();
+        await reconcileOwned(env,step,project);
         return;
       }
       const committed = new Date().toISOString();
@@ -183,7 +204,7 @@ export async function processProject(env: Env, projectId: string): Promise<void>
         WHERE s.id=? AND ${activeCapability} AND ${readyDependencies} AND s.status='running' AND s.lease_owner=? AND s.lease_expires_at>max(?,strftime('%Y-%m-%dT%H:%M:%fZ','now')) AND p.status='running' AND p.session_id IS ? AND ${liveSession}`)
         .bind(crypto.randomUUID(), token, result.summary, JSON.stringify(result.payload), committed, step.id, token, committed, project.session_id).run();
       if (!inserted.meta.changes) {
-        await failOwned(env, step, "STEP_NOT_READY", project);
+        await reconcileOwned(env,step,project);
         return;
       }
     } catch (error) {
