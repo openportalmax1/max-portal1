@@ -193,17 +193,17 @@ async function execute(request: Request, env: LocalEnv, plan: Plan, ctx: Executi
   } catch (error) {
     // Log only a bounded stage and error class; never expose request, provider or evidence data.
     const errorName = error && typeof error === "object" && "name" in error ? String(error.name) : typeof error;
-    const errorMessage = error && typeof error === "object" && "message" in error ? String(error.message) : "";
-    // Worker test errors can cross isolate realms; classify by stable name/message,
-    // never by instanceof, and emit only bounded non-sensitive diagnostic codes.
+    const errorText = String(error);
+    // Cross-isolate errors may not expose message as an own/inherited property.
+    // Derive only a bounded code from the engine's string representation.
     const safeTypeError = errorName === "TypeError"
-      ? (/^Cannot (?:read|set) properties of (?:undefined|null) \\((?:reading|setting) '[A-Za-z0-9_]+'\\)$/.test(errorMessage)
+      ? /Cannot (?:read|set) properties of (?:undefined|null)/.test(errorText)
         ? "NULLISH_PROPERTY_ACCESS"
-        : /^Cannot convert (?:undefined|null) to object$/.test(errorMessage)
+        : /Cannot convert (?:undefined|null) to object/.test(errorText)
           ? "NULLISH_OBJECT_CONVERSION"
-          : /^([A-Za-z_$][A-Za-z0-9_$]*) is not (?:a function|iterable)$/.test(errorMessage)
+          : / is not (?:a function|iterable)/.test(errorText)
             ? "INVALID_VALUE_OPERATION"
-            : undefined)
+            : "UNCLASSIFIED_TYPE_ERROR"
       : undefined;
     console.error("BEEMAX WP003 execution failed", {
       stage,
