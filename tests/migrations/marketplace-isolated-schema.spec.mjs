@@ -51,6 +51,7 @@ test("Marketplace staging migration is independently executable and contains onl
     "commerce_events",
     "marketplace_commerce_control",
     "marketplace_commerce_control_events",
+    "marketplace_control_receipts",
   ]) assert.ok(tables.has(name), "missing Marketplace-owned table: " + name);
 
   for (const forbidden of [
