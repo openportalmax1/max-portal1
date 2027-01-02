@@ -161,4 +161,26 @@ export async function handleProjectICV(request:Request, env:Env, ctx:ExecutionCo
   return work;
 }
 
+
+/** Read-only recovery from the executor's immutable operation journal.
+ * A mismatch or uncertain/running record is never permission to dispatch again.
+ */
+export async function recoverCompletedProjectIcvOperation(env:Env, body:Record<string,unknown>):
+  Promise<{kind:"completed";response:unknown}|{kind:"reconcile"}|null> {
+  const stepId=body.stepId;
+  if (typeof stepId!=="string") return null;
+  const row=await env.DB.prepare("SELECT request_hash,model,status,response FROM project_icv_operations WHERE step_id=?")
+    .bind(stepId).first<Pick<Operation,"request_hash"|"model"|"status"|"response">>();
+  if (!row) return null;
+  const stableBody={...body}; delete stableBody.leaseExpiresAt;
+  const maxLayer=body.maxLayer && typeof body.maxLayer==="object" && !Array.isArray(body.maxLayer)
+    ? (body.maxLayer as Record<string,unknown>).template : null;
+  const hash=await projectIcvOperationHash(env,stableBody,maxLayer ?? null);
+  const model=env.PROJECT_ICV_MODEL ?? env.BEEMAX_REASONING_MODEL ?? FREE_TIER_BUDGET.defaultModel;
+  if (row.request_hash!==hash || row.model!==model || row.status!=="completed" || !row.response)
+    return {kind:"reconcile"};
+  try { return {kind:"completed",response:JSON.parse(row.response)}; }
+  catch { return {kind:"reconcile"}; }
+}
+
 export default { fetch:(request:Request,env:Env,ctx:ExecutionContext)=>handleProjectICV(request,env,ctx) } satisfies ExportedHandler<Env>;
