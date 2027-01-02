@@ -1,9 +1,10 @@
 import type { ChatGPTExportMessage } from "./chatgpt-export.js";
 
-export type ExternalSourceProvider = "openai_chatgpt";
+export type ExternalSourceProvider = "openai_chatgpt" | "microsoft_copilot" | "google_gemini";
 
 export interface ExternalSourceBatchInput {
   ownerId: string;
+  provider: ExternalSourceProvider;
   sourceFilename: string;
   parserVersion: string;
   contentDigest: string;
@@ -111,13 +112,13 @@ export class ExternalSourceRepository {
     // Conflict-safe batch creation lets concurrent identical imports converge
     // on one owner/provider/digest row. A staged batch can be resumed safely.
     await this.db.prepare(
-      "INSERT OR IGNORE INTO bemax_external_sources (id,owner_id,provider,source_filename,parser_version,content_digest,imported_at,status,conversation_count,message_count,skipped_count,authorization_basis,created_at,updated_at) VALUES (?,?,'openai_chatgpt',?,?,?,?,'staged',?,?,?,'owner_supplied_export',?,?)",
-    ).bind(batchId, input.ownerId, filename, input.parserVersion, input.contentDigest, importedAt,
+      "INSERT OR IGNORE INTO bemax_external_sources (id,owner_id,provider,source_filename,parser_version,content_digest,imported_at,status,conversation_count,message_count,skipped_count,authorization_basis,created_at,updated_at) VALUES (?,?,?,?,?,?,?,'staged',?,?,?,'owner_supplied_export',?,?)",
+    ).bind(batchId, input.ownerId, input.provider, filename, input.parserVersion, input.contentDigest, importedAt,
       input.conversationCount, input.messageCount, input.skippedCount, now, now).run();
 
     const savedBatch = await this.db.prepare(
-      "SELECT id, owner_id, provider, source_filename, parser_version, content_digest, imported_at, status, conversation_count, message_count, skipped_count FROM bemax_external_sources WHERE owner_id=? AND provider='openai_chatgpt' AND content_digest=?",
-    ).bind(input.ownerId, input.contentDigest).first<BatchRow>();
+      "SELECT id, owner_id, provider, source_filename, parser_version, content_digest, imported_at, status, conversation_count, message_count, skipped_count FROM bemax_external_sources WHERE owner_id=? AND provider=? AND content_digest=?",
+    ).bind(input.ownerId, input.provider, input.contentDigest).first<BatchRow>();
     if (!savedBatch) throw new Error("External source batch creation failed");
     if (savedBatch.status !== "staged") return { batch: toBatch(savedBatch), created: false };
     const activeBatchId = savedBatch.id;
@@ -140,8 +141,8 @@ export class ExternalSourceRepository {
           throw new Error("Invalid external source part kinds");
         }
         return this.db.prepare(
-          "INSERT OR IGNORE INTO bemax_external_messages (id,owner_id,batch_id,provider,source_conversation_id,source_message_id,source_parent_id,conversation_title,role,author_name,source_created_at,imported_at,content,part_kinds_json,recipient,content_digest,parser_version,source_filename,status,created_at) SELECT ?,?,?,'openai_chatgpt',?,?,?,?,?,?,?,?,?,?,?,?,?,?,'staged',? WHERE EXISTS (SELECT 1 FROM bemax_external_sources WHERE id=? AND owner_id=? AND status='staged')",
-        ).bind(crypto.randomUUID(), input.ownerId, activeBatchId, message.sourceConversationId, message.sourceMessageId,
+          "INSERT OR IGNORE INTO bemax_external_messages (id,owner_id,batch_id,provider,source_conversation_id,source_message_id,source_parent_id,conversation_title,role,author_name,source_created_at,imported_at,content,part_kinds_json,recipient,content_digest,parser_version,source_filename,status,created_at) SELECT ?,?,?,?, ?,?,?,?,?,?,?,?,?,?,?,?,?,?,'staged',? WHERE EXISTS (SELECT 1 FROM bemax_external_sources WHERE id=? AND owner_id=? AND status='staged')",
+        ).bind(crypto.randomUUID(), input.ownerId, activeBatchId, input.provider, message.sourceConversationId, message.sourceMessageId,
           message.branchParentId, message.conversationTitle, message.role, message.authorName, message.createdAt,
           importedAt, message.text, JSON.stringify(message.partKinds), message.recipient, message.contentDigest,
           input.parserVersion, filename, now, activeBatchId, input.ownerId);
