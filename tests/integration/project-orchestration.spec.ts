@@ -409,7 +409,7 @@ describe("project authorization changes during execution",()=>{
       if (attempt===1) {entered();await waiting;}
       return Response.json({projectId:body.projectId,stepId:body.stepId,assignmentId:body.assignmentId,icvId:body.icvId,summary:`Session ${attempt}`,payload:{attempt}});
     }} as unknown as Fetcher;
-    const production={...runtime,ENV:"production",ENVIRONMENT:"production",PROJECT_ORCHESTRATION_ENABLED:"true",STAFF_JWT_SECRET:"synthetic-only-signing-key-at-least-32-characters",PROJECT_ICV_EXECUTOR:adapter};
+    const production={...runtime,ENV:"production",ENVIRONMENT:"production",PROJECT_ORCHESTRATION_ENABLED:"true",GOVERNOR_API_TOKEN:"synthetic-governor-api-token",STAFF_JWT_SECRET:"synthetic-only-signing-key-at-least-32-characters",PROJECT_ICV_EXECUTOR:adapter};
     const stale=processProject(production,project.id);await started;
     await bindings.DB.prepare("UPDATE staff_sessions SET revoked_at=? WHERE id=?").bind(Date.now(),firstSession).run();
     await processProject(production,project.id);
