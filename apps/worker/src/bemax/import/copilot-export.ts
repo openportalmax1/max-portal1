@@ -12,6 +12,7 @@ export interface CopilotCsvOptions {
 
 function parseCsv(input: string, maxRows: number): string[][] {
   if (typeof input !== "string" || input.length > 25_000_000) throw new Error("Copilot export exceeds the size limit");
+  if (!Number.isSafeInteger(maxRows) || maxRows < 1 || maxRows > 100_000) throw new Error("Invalid Copilot row limit");
   const rows: string[][] = [];
   let row: string[] = [], field = "", quoted = false;
   for (let i = input.charCodeAt(0) === 0xfeff ? 1 : 0; i < input.length; i++) {
@@ -29,6 +30,7 @@ function parseCsv(input: string, maxRows: number): string[][] {
       row = [];
       if (rows.length > maxRows + 1) throw new Error("Copilot export exceeds the row limit");
     } else field += ch;
+    if (field.length > 250_000) throw new Error("Copilot CSV field exceeds the safe limit");
   }
   if (quoted) throw new Error("Malformed Copilot CSV: unterminated quoted field");
   row.push(field);
@@ -74,6 +76,7 @@ export async function parseCopilotActivityCsv(csv: string, options: CopilotCsvOp
   const timeCol = findColumn(headers, ["timestamp", "createdat", "activitytime", "time", "date"]);
   const titleCol = findColumn(headers, ["title", "conversationtitle", "chattitle"]);
   const maxText = options.maxTextCharsPerMessage ?? 100_000;
+  if (!Number.isSafeInteger(maxText) || maxText < 1 || maxText > 100_000) throw new Error("Invalid Copilot message text limit");
   const messages: ExternalSourceBatchInput["messages"] = [];
   const conversations = new Set<string>();
   let skipped = 0, totalText = 0;
