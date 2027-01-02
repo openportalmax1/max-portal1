@@ -258,7 +258,6 @@ it("refuses to discard external history and reapplies an empty 0062 migration", 
   expect(await exists("bemax_external_messages")).toBe(true);
 });
 
-
 it("preserves ChatGPT rows and refuses provider downgrade while Copilot or Gemini rows exist", async () => {
   const now = "2027-01-02T00:00:00.000Z";
   const insert = (id: string, provider: string) => bindings.DB.prepare(`INSERT INTO bemax_external_sources
